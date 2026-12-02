@@ -1,0 +1,336 @@
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+###
+###   This is the beginning of a SYSTEMIC file.
+###
+###   SYSTEMIC is a Systematic YAML-based Standard for Targeted Explication,
+###   Monitoring, Impact, and Co-creation
+###
+###   SYSTEMIC allows specifying entities ('things that exist') as well as how
+###   they are related to each other. SYSTEMIC support entities on multiple
+###   levels, as well as linking entities to CoRes and ontologies, specifying
+###   how they can be monitored and changed, and documenting cocreative
+###   processes.
+###
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+
+SYSTEMIC:
+
+  systemic_version: "1.0"
+
+  metadata:
+
+    project_title: "Loneliness"
+
+    project_url: "bla"
+
+    project_version: "1.0"
+
+    project_id: loneliness_86791dlf
+
+    project_contributors:
+
+      - person_id: some_person_id   ### e.g. ShORCID, see https://shorcid.opens.science
+        person_name: "name 1"
+        person_url: "e.g. https://orcid.org/0000-0002-3501-4096"
+
+      - person_id: some_person_id   ### e.g. ShORCID, see https://shorcid.opens.science
+        person_name: "name 2"
+        person_url: "e.g. https://orcid.org/0000-0002-3501-4096"
+
+    project_repositories:
+
+      - repo_id: some_id
+        repo_label: "bla"
+        repo_url: "bla"
+        repo_description: >
+          some more explanation
+
+  iteration:
+
+    iteration_cycle: 1
+
+    iteration_contributors:
+
+      - person_id: some_person_id   ### e.g. ShORCID, see https://shorcid.opens.science
+        person_name: "name 1"
+        person_url: "e.g. https://orcid.org/0000-0002-3501-4096"
+
+      - person_id: some_person_id   ### e.g. ShORCID, see https://shorcid.opens.science
+        person_name: "name 2"
+        person_url: "e.g. https://orcid.org/0000-0002-3501-4096"
+
+  sources:
+
+    - source_id: some_unique_id
+      source_label: "e.g. title"
+      source_url: "bla"
+
+    - source_id: another_unique_id
+      source_label: "e.g. title"
+      source_url: "bla"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  entities:
+
+    - entity_id: loneliness_86796mcc               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
+      entity_label: "A person's experienced loneliness"
+      entity_description: >            ### Can be any text string
+        Some description
+      entity_definition: >             ### Can be any text string
+        Comprehensive definition
+
+      entity_temporality: "state"      ### Text string, e.g. 'state' vs 'process'
+      entity_type: "psych_construct"           ### Text string: identifier of a types defined elsewhere
+      entity_level: "personal"         ### Text string; e.g. 'personal', 'societal'
+
+    - entity_id: mental_health_problems_86798bhc               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
+      entity_label: "Mental health problems"
+      entity_description: >            ### Can be any text string
+        Some description
+      entity_definition: >             ### Can be any text string
+        Comprehensive definition
+
+      entity_temporality: "state"      ### Text string, e.g. 'state' vs 'process'
+      entity_type: "psych_construct"           ### Text string: identifier of a types defined elsewhere
+      entity_level: "personal"         ### Text string; e.g. 'personal', 'societal'
+
+    - entity_id: physical_health_problems_867976zl               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
+      entity_label: "Physical health problems"
+      entity_description: >            ### Can be any text string
+        Some description
+      entity_definition: >             ### Can be any text string
+        Comprehensive definition
+
+      entity_temporality: "state"      ### Text string, e.g. 'state' vs 'process'
+      entity_type: "psych_construct"           ### Text string: identifier of a types defined elsewhere
+      entity_level: "personal"         ### Text string; e.g. 'personal', 'societal'
+
+    - entity_id: literacy_86798xl7               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
+      entity_label: "Low literacy"
+      entity_description: >            ### Can be any text string
+        Some description
+      entity_definition: >             ### Can be any text string
+        Comprehensive definition
+
+      entity_temporality: "state"      ### Text string, e.g. 'state' vs 'process'
+      entity_type: "psych_construct"           ### Text string: identifier of a types defined elsewhere
+      entity_level: "personal"         ### Text string; e.g. 'personal', 'societal'
+
+    - entity_id: local_facilities_86797d86               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
+      entity_label: "Few local facilitees"
+      entity_description: >            ### Can be any text string
+        Some description
+      entity_definition: >             ### Can be any text string
+        Comprehensive definition
+
+      entity_temporality: "state"      ### Text string, e.g. 'state' vs 'process'
+      entity_type: "env_condition"           ### Text string: identifier of a types defined elsewhere
+      entity_level: "neighbourhood"         ### Text string; e.g. 'personal', 'societal'
+
+    - entity_id: mild_intellectual_disability_86797ksg               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
+      entity_label: "Mild intellectual disability"
+      entity_description: >            ### Can be any text string
+        Some description
+      entity_definition: >             ### Can be any text string
+        Comprehensive definition
+
+      entity_temporality: "state"      ### Text string, e.g. 'state' vs 'process'
+      entity_type: "env_condition"           ### Text string: identifier of a types defined elsewhere
+      entity_level: "neighbourhood"         ### Text string; e.g. 'personal', 'societal'
+
+    - entity_id: social_network_size_86797pmp               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
+      entity_label: "Small social network"
+      entity_description: >            ### Can be any text string
+        Some description
+      entity_definition: >             ### Can be any text string
+        Comprehensive definition
+
+      entity_temporality: "state"      ### Text string, e.g. 'state' vs 'process'
+      entity_type: "env_condition"           ### Text string: identifier of a types defined elsewhere
+      entity_level: "neighbourhood"         ### Text string; e.g. 'personal', 'societal'
+
+    - entity_id: employment_opportunities_86797rz1               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
+      entity_label: "Low employment opportunities"
+      entity_description: >            ### Can be any text string
+        Some description
+      entity_definition: >             ### Can be any text string
+        Comprehensive definition
+
+      entity_temporality: "state"      ### Text string, e.g. 'state' vs 'process'
+      entity_type: "env_condition"           ### Text string: identifier of a types defined elsewhere
+      entity_level: "neighbourhood"         ### Text string; e.g. 'personal', 'societal'
+
+      entity_monitoring:               ### Sequence with zero or more YAML nodes
+        - entity_mon_descr: >          ### Can be any text string
+            The national statistics agency has these data available.
+
+      ### Co-creation documentation
+
+      entity_status: "new"             ### Must be "new", "updated", or "removed"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  relationships:
+
+    - relationship_id: rel_01
+      relationship_from: "employment_opportunities_86797rz1"
+      relationship_to: "loneliness_86796mcc"
+      relationship_type: "causal"
+
+    - relationship_id: rel_02
+      relationship_from: "social_network_size_86797pmp"
+      relationship_to: "loneliness_86796mcc"
+      relationship_type: "causal"
+
+    - relationship_id: rel_03
+      relationship_from: "mild_intellectual_disability_86797ksg"
+      relationship_to: "loneliness_86796mcc"
+      relationship_type: "causal"
+
+    - relationship_id: rel_04
+      relationship_from: "local_facilities_86797d86"
+      relationship_to: "loneliness_86796mcc"
+      relationship_type: "causal"
+
+    - relationship_id: rel_05
+      relationship_from: "literacy_86798xl7"
+      relationship_to: "loneliness_86796mcc"
+      relationship_type: "causal"
+
+    - relationship_id: rel_06
+      relationship_from: "loneliness_86796mcc"
+      relationship_to: "mental_health_problems_86798bhc"
+      relationship_type: "causal"
+
+    - relationship_id: rel_7
+      relationship_from: "loneliness_86796mcc"
+      relationship_to: "physical_health_problems_867976zl"
+      relationship_type: "causal"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  entityTypes:
+
+    - entityType_id: psych_construct
+      entityType_label: "Psychological construct"
+      entityType_description: >
+        Something in the person
+
+      entityType_aesthetics:
+        fgcolor: "black"
+        fillfolor: "#3F7D3F"
+
+    - entityType_id: env_condition
+      entityType_label: "Environmental condition"
+      entityType_description: >
+        Something in the environment
+
+      entityType_aesthetics:
+        fgcolor: "black"
+        fillfolor: "#443399"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  relationshipTypes:
+
+    - relationshipType_id: causal
+      relationshipType_label: "A causal relationship"
+      relationshipType_description: >
+        Cause and effect and all that
+
+      relationshipType_aesthetics:
+        color: "black"
+
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  levels:
+
+    ### Levels are the levels at which entities can exist (e.g. the individual
+    ### or personal level, the community level, the national level, etc).
+    ### (There are no hardcoded levels; users can specify these themselves)
+
+    - level_id: level_id_1
+      level_label: "some label"
+      level_description: >
+        some description
+
+      ### Level aesthetics are specified using Dot attribute values
+
+      level_aesthetics:
+        color: "black"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  clusters:
+
+    ### Clusters are used to visually group entities together when producing
+    ### a visual representation of the system map.
+
+    - cluster_id: some_id
+      cluster_label: "some label"
+      cluster_description: >
+        some description
+
+      ### Cluster aesthetics are specified using Dot attribute
+      ### values: see https://graphviz.org/Gallery/directed/cluster.html
+      ### Note that cluster-level aesthetics override global aesthetics, but
+      ### not entity type, relationship type, and entity-level and
+      ### relationship-level aesthetics.
+
+      entity_cluster_aesthetics:
+        color: "black"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  global_aesthetics:
+
+    ### Global aesthetics are overridden in the following order (with lower
+    ### levels taking precedence):
+    ### - Global Aesthetics
+    ### - Level Aesthetics
+    ### - Cluster Aesthetics
+    ### - Type Aesthetics (i.e., entity types and relationship types)
+    ### - Entity-level or Relationship-level aesthetics
+
+    aesthetics_graph:
+
+      ### Graph aesthetics are specified using Dot graph attribute values: see
+      ### https://graphviz.org/docs/graph/
+
+      engine: "fdp"
+      bgcolor: "white"
+
+    aesthetics_node:
+
+      ### Default aesthetics to use to visualize nodes (entities), unless
+      ### overwritten by values specified for a node's level, cluster, type, or
+      ### at the entity specification itself.
+
+      fgcolor: "black"
+
+    aesthetics_edge:
+
+      ### Default aesthetics to use to visualize edges (relationships), unless
+      ### overwritten by values specified for a edge's level, cluster, type, or
+      ### at the relationship specification itself.
+
+      fgcolor: "black"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+###
+###   This is the end of a SYSTEMIC file.
+###
+###   SYSTEMIC is a Systematic YAML-based Standard for Targeted Explication,
+###   Monitoring, Impact, and Co-creation
+###
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
