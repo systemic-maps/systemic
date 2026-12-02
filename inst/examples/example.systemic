@@ -223,7 +223,7 @@ SYSTEMIC:
 
       entityType_aesthetics:
         fgcolor: "black"
-        fillfolor: "#3F7D3F"
+        fillcolor: "#3F7D3F"
 
     - entityType_id: env_condition
       entityType_label: "Environmental condition"
@@ -232,7 +232,7 @@ SYSTEMIC:
 
       entityType_aesthetics:
         fgcolor: "black"
-        fillfolor: "#443399"
+        fillcolor: "#443399"
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
