@@ -1,0 +1,107 @@
+### This is a template for the {systemic} app to work with SYSTEMIC system maps.
+### It specifies the default aesthetics used to display a SYSTEMIC map. These
+### can be considered as the fallback values when no aesthetics are specified in
+### the SYSTEMIC specification. Specifically, SYSTEMplate aesthetics are overridden
+### in the following order (with lower levels taking precedence):
+### - SYSTEMplate Aesthetics
+### - Global Aesthetics
+### - Level Aesthetics
+### - Cluster Aesthetics
+### - Type Aesthetics (i.e., entity types and relationship types)
+### - Entity-level or Relationship-level aesthetics
+
+### For Cytoscape properties, see
+### https://manual.cytoscape.org/en/stable/Styles.html#list-of-node-edge-network-and-column-properties
+###
+### For GraphViz properties, see https://graphviz.org/docs/nodes/ for
+### nodes, https://graphviz.org/docs/edges/ for edges, and
+### https://graphviz.org/docs/graph/ for the graph.
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### Beginning of SYSTEMplate specification
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+SYSTEMplate:
+
+  systemplate_version: "1.0"  ### The version of the SYSTEMplate 'data model'
+
+  identifier: impact_86fxw5q9
+  version: "1.0"
+  label: "IMPACT SYSTEMplate (light)"
+  description: >
+    This is a SYSTEMplate for the Group for IMPACT in the light version.
+  url: "some optional URL"
+  
+  contributors:
+    
+      - person_id: some_person_id   ### e.g. ShORCID, see https://shorcid.opens.science
+        person_name: "name 1"
+        person_url: "e.g. https://orcid.org/0000-0002-3501-4096"
+    
+      - person_id: some_person_id   ### e.g. ShORCID, see https://shorcid.opens.science
+        person_name: "name 1"
+        person_url: "e.g. https://orcid.org/0000-0002-3501-4096"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  graph:
+  
+    bgcolor: "#000000FF"    ### Background color, valid values:
+                            ### any hex color (with optional alpha channel)
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+  entities:
+  
+    shape: "hexagon"        ### Valid values:
+                            ###   "rectangle", "ellipse", "hexagon",
+                            ###   "round rectangle", "diamond",
+                            ###   "octagon", "triangle"
+                          
+    fillcolor: "#FFFFFFFF"  ### Valid values: any hex color (with
+                            ### optional alpha channel)
+
+    pencolor: "#000000FF"   ### Pen/stroke/border color, valid values:
+                            ### any hex color (with optional alpha channel)
+
+    fontcolor: "#000000FF"  ### Font color, valid values: any hex
+                            ### color (with optional alpha channel)
+
+    fontname: "Lexend Deca" ### The font's name
+    
+    ### `fonturl` is either a tilde (~; NULL in YAML) if the font is included
+    ### with the {systemic} app or a URL to a webfont;
+    ### see e.g. https://fonts.google.com/specimen/Lexend+Deca
+    
+    fonturl: "https://fonts.googleapis.com/css2?family=Lexend+Deca:wght@100..900&display=swap"
+
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+               
+  relationships:
+  
+    linetype: "solid"       ### Valid values:
+                            ###   "solid", "dashed", "dotted",
+                            ###   "invis" (invisible)
+                            
+    penwidth: "2"           ### Pen/stroke 'size', a number (can be
+                            ### floating point I guess?)
+
+    pencolor: "#000000FF"   ### Pen/stroke/border color, valid values:
+                            ### any hex color (with optional alpha channel)
+    
+    arrowhead: "arrow"      ### Arrow head, same valid values as arrowtail
+    arrowtail: "none"       ### Arrow tail, valid values:
+                            ###   "arrow" (dot: "open" | cytoscape: "arrow")
+                            ###   "none"  (dot: "none" | cytoscape: "none")
+                            ###   "triangle" (dot: "normal" | cytoscape: "delta")
+                            ###   "circle" (dot: "dot" | cytoscape: "circle")
+                            ###   "diamond" (dot: "diamond" | cytoscape: "diamond")
+                            ###   "square" (dot: "box" | cytoscape: "square")
+                            ###   "tee" (dot: "tee" | cytoscape: "T")
+  
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+### End of SYSTEMplate specification
+### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
