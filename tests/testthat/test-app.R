@@ -70,3 +70,35 @@ test_that("versions are recorded and restored", {
     expect_identical(saved$map, map())
   })
 })
+
+test_that("unsaved changes are known, and not lost without asking", {
+  shiny::testServer(app_server(example_document), {
+    session$setInputs(map_ready = "en")
+    session$setInputs(map_placed = list(loneliness_86796mcc = list(x = 1, y = 1)))
+    expect_false(unsaved())
+
+    session$setInputs(map_remove = id, confirm_remove = 1)
+    expect_true(unsaved())
+    session$setInputs(example_obesity = 1)
+    expect_length(map()$entities, 7)
+
+    output$export
+    expect_false(unsaved())
+    session$setInputs(version_record = "a")
+    expect_true(unsaved())
+    output$export
+    expect_true(unsaved())
+    output$save_sysmap
+    expect_false(unsaved())
+
+    session$setInputs(map_remove = "literacy_86798xl7", confirm_remove = 2)
+    session$setInputs(new_map = 1)
+    expect_length(map()$entities, 6)
+    session$setInputs(confirm_open = 1)
+    expect_length(map()$entities, 0)
+    expect_false(unsaved())
+
+    session$setInputs(example_obesity = 2)
+    expect_length(map()$relationships, 12)
+  })
+})

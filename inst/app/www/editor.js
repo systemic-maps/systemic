@@ -363,6 +363,22 @@ $(function () {
     input.click();
   });
 
+  // Unsaved changes -------------------------------------------------------
+
+  let unsaved = false;
+
+  Shiny.addCustomMessageHandler('systemic:unsaved', function (value) {
+    unsaved = value;
+    document.getElementById('systemic-unsaved').hidden = !value;
+  });
+
+  window.addEventListener('beforeunload', function (event) {
+    if (unsaved) {
+      event.preventDefault();
+      event.returnValue = ''; // needed by some browsers
+    }
+  });
+
   // Language --------------------------------------------------------------
 
   Shiny.addCustomMessageHandler('systemic:labels', function (message) {

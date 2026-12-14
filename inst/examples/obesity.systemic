@@ -1,0 +1,112 @@
+### The core ("energy balance") of the Foresight Obesity System Map, by the UK
+### Government Office for Science (2007). This is an excerpt, transcribed by hand:
+### the full map has about 100 entities.
+###
+### https://www.gov.uk/government/publications/reducing-obesity-obesity-system-map
+###
+### Contains public sector information licensed under the Open Government
+### Licence v3.0, https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/
+
+SYSTEMIC:
+  systemic_version: "1.0"
+  metadata:
+    project_title: "Obesity: energy balance"
+    project_description: "Excerpt of the Foresight Obesity System Map (Government Office for Science, 2007). Contains public sector information licensed under the Open Government Licence v3.0."
+  sources:
+    - source_id: foresight
+      source_label: "Foresight, Obesity System Map"
+      source_url: "https://assets.publishing.service.gov.uk/government/uploads/system/uploads/attachment_data/file/296290/obesity-map-full-hi-res.pdf"
+  entities:
+    - entity_id: physical_need
+      entity_label: "Importance of Physical Need"
+      entity_type: biological
+      entity_position: {x: 416, y: 556}
+    - entity_id: acquire_energy
+      entity_label: "Effort to Acquire Energy"
+      entity_type: biological
+      entity_position: {x: 758, y: 556}
+    - entity_id: preserve_energy
+      entity_label: "Tendency to Preserve Energy"
+      entity_type: biological
+      entity_position: {x: 985, y: 556}
+    - entity_id: available_energy
+      entity_label: "Level of Available Energy"
+      entity_type: biological
+      entity_position: {x: 587, y: 970}
+    - entity_id: lock_in
+      entity_label: "Strength of Lock-in to Accumulate Energy"
+      entity_type: food
+      entity_position: {x: 128, y: 728}
+    - entity_id: conscious_control
+      entity_label: "Conscious Control of Accumulation"
+      entity_type: psychological
+      entity_position: {x: 585, y: 95}
+  relationships:
+    - relationship_id: rel_01
+      relationship_from: physical_need
+      relationship_to: conscious_control
+      relationship_type: negative
+    - relationship_id: rel_02
+      relationship_from: physical_need
+      relationship_to: acquire_energy
+      relationship_type: positive
+    - relationship_id: rel_03
+      relationship_from: physical_need
+      relationship_to: preserve_energy
+      relationship_type: positive
+    - relationship_id: rel_04
+      relationship_from: lock_in
+      relationship_to: acquire_energy
+      relationship_type: positive
+    - relationship_id: rel_05
+      relationship_from: lock_in
+      relationship_to: preserve_energy
+      relationship_type: positive
+    - relationship_id: rel_06
+      relationship_from: conscious_control
+      relationship_to: acquire_energy
+      relationship_type: negative
+    - relationship_id: rel_07
+      relationship_from: conscious_control
+      relationship_to: preserve_energy
+      relationship_type: negative
+    - relationship_id: rel_08
+      relationship_from: available_energy
+      relationship_to: physical_need
+      relationship_type: negative
+    - relationship_id: rel_09
+      relationship_from: acquire_energy
+      relationship_to: available_energy
+      relationship_type: positive
+    - relationship_id: rel_10
+      relationship_from: preserve_energy
+      relationship_to: available_energy
+      relationship_type: positive
+    - relationship_id: rel_11
+      relationship_from: acquire_energy
+      relationship_to: lock_in
+      relationship_type: positive
+    - relationship_id: rel_12
+      relationship_from: preserve_energy
+      relationship_to: lock_in
+      relationship_type: positive
+  entityTypes:
+    - entityType_id: biological
+      entityType_label: "Biological"
+      entityType_aesthetics: {fillcolor: "#C5D6EA", fgcolor: "#222222", color: "#8FA6BF", shape: "round rectangle"}
+    - entityType_id: food
+      entityType_label: "Food"
+      entityType_aesthetics: {fillcolor: "#EDE9F1", fgcolor: "#222222", color: "#B9B0C4", shape: "round rectangle"}
+    - entityType_id: psychological
+      entityType_label: "Psychological"
+      entityType_aesthetics: {fillcolor: "#F6F4DA", fgcolor: "#222222", color: "#C9C58F", shape: "round rectangle"}
+  relationshipTypes:
+    - relationshipType_id: positive
+      relationshipType_label: "Positive influence"
+      relationshipType_aesthetics: {color: "#E8862E", penwidth: 3, style: solid, arrowhead: triangle}
+    - relationshipType_id: negative
+      relationshipType_label: "Negative influence"
+      relationshipType_aesthetics: {color: "#E8862E", penwidth: 3, style: dashed, arrowhead: square}
+  global_aesthetics:
+    aesthetics_graph:
+      splines: curved

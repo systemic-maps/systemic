@@ -1,14 +1,26 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 08:43\n"
-"PO-Revision-Date: 2026-12-14 08:43\n"
+"POT-Creation-Date: 2026-12-14 08:49\n"
+"PO-Revision-Date: 2026-12-14 08:49\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Unsaved changes"
+msgstr "Niet-opgeslagen wijzigingen"
+
+msgid "The changes made since the map was last saved will be lost."
+msgstr "De wijzigingen sinds de kaart voor het laatst is opgeslagen, gaan verloren."
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Continue without saving"
+msgstr "Doorgaan zonder op te slaan"
 
 msgid "Opened %s"
 msgstr "%s geopend"
@@ -33,9 +45,6 @@ msgstr "Entiteit verwijderen?"
 
 msgid "Remove relationship?"
 msgstr "Relatie verwijderen?"
-
-msgid "Cancel"
-msgstr "Annuleren"
 
 msgid "Remove"
 msgstr "Verwijderen"
@@ -229,8 +238,11 @@ msgstr "Nieuw"
 msgid "Open..."
 msgstr "Openen..."
 
-msgid "Open the example"
-msgstr "Voorbeeld openen"
+msgid "Example: loneliness"
+msgstr "Voorbeeld: eenzaamheid"
+
+msgid "Example: obesity"
+msgstr "Voorbeeld: obesitas"
 
 msgid "Save with history (.sysmap)"
 msgstr "Opslaan met geschiedenis (.sysmap)"

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 08:43\n"
+"POT-Creation-Date: 2026-12-14 08:49\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -10,6 +10,18 @@ msgstr ""
 "Content-Type: text/plain; charset=CHARSET\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+
+msgid "Unsaved changes"
+msgstr ""
+
+msgid "The changes made since the map was last saved will be lost."
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Continue without saving"
+msgstr ""
 
 msgid "Opened %s"
 msgstr ""
@@ -33,9 +45,6 @@ msgid "Remove entity?"
 msgstr ""
 
 msgid "Remove relationship?"
-msgstr ""
-
-msgid "Cancel"
 msgstr ""
 
 msgid "Remove"
@@ -230,7 +239,10 @@ msgstr ""
 msgid "Open..."
 msgstr ""
 
-msgid "Open the example"
+msgid "Example: loneliness"
+msgstr ""
+
+msgid "Example: obesity"
 msgstr ""
 
 msgid "Save with history (.sysmap)"

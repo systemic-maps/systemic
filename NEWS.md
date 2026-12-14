@@ -10,3 +10,5 @@
 * The text of entities is always readable on their fill.
 * Relationship types can have a line style and an arrow. Relationships are curved
   when the `aesthetics_graph` of the map has `splines: curved`.
+* `example_systemic("obesity")` is an excerpt of the Foresight Obesity System Map.
+* The editor asks before unsaved changes are lost.

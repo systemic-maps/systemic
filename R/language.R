@@ -43,7 +43,8 @@ static_labels <- function(language) {
     file = gettext("File"),
     new = gettext("New"),
     open = gettext("Open..."),
-    open_example = gettext("Open the example"),
+    example_loneliness = gettext("Example: loneliness"),
+    example_obesity = gettext("Example: obesity"),
     save_sysmap = gettext("Save with history (.sysmap)"),
     save_systemic = gettext("Save as YAML (.systemic)"),
     arrange = gettext("Arrange"),
@@ -58,6 +59,7 @@ static_labels <- function(language) {
     types = gettext("Types"),
     project = gettext("Project"),
     history = gettext("History"),
+    unsaved = gettext("Unsaved changes"),
     connect = gettext("Drag to another entity to relate them"),
     remove = gettext("Remove")
   )

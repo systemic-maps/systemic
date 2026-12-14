@@ -84,19 +84,28 @@ systemic_tables <- function(x) {
   data
 }
 
-#' Example SYSTEMIC file
+#' Example SYSTEMIC files
+#'
+#' @param name `"loneliness"`, a small map that shows the parts of the
+#'   format, or `"obesity"`, the core of the Foresight Obesity System Map: an
+#'   excerpt with feedback loops, and positive and negative influences.
 #'
 #' @return The path to an example SYSTEMIC file.
+#' @source `"obesity"` is from the [obesity system
+#'   map](https://www.gov.uk/government/publications/reducing-obesity-obesity-system-map)
+#'   of the Government Office for Science (2007). It contains public sector
+#'   information licensed under the Open Government Licence v3.0.
 #' @export
 #'
 #' @examples
 #' example_systemic()
-example_systemic <- function() {
-  system.file(
-    "examples", "example.systemic",
-    package = "systemic",
-    mustWork = TRUE
+#' example_systemic("obesity")
+example_systemic <- function(name = c("loneliness", "obesity")) {
+  file <- switch(match.arg(name),
+    loneliness = "example.systemic",
+    obesity = "obesity.systemic"
   )
+  system.file("examples", file, package = "systemic", mustWork = TRUE)
 }
 
 new_systemic <- function() {

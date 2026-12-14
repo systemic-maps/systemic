@@ -25,7 +25,7 @@ pak::pak("git::https://codeberg.org/R-packages/systemic.git")
 library(systemic)
 
 run_systemic()                    # start from an empty map
-run_systemic(example_systemic())  # or open a file
+run_systemic(example_systemic("obesity"))  # or open a file
 ```
 
 - Double-click the background to add an entity.
