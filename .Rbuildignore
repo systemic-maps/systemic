@@ -4,3 +4,4 @@
 ^README\.Rmd$
 ^dev$
 ^po/README\.md$
+^\.github$

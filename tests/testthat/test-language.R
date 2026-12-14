@@ -35,6 +35,16 @@ test_that("every message is translated in every language", {
     lines <- readLines(test_path("../../po", file), encoding = "UTF-8")
     sort(sub("^msgid\\s+", "", grep("^msgid\\s", lines, value = TRUE)))
   }
+
+  # The template has the messages that are in the code now.
+  template <- withr::local_tempfile(fileext = ".pot")
+  tools::xgettext2pot(test_path("../.."), template)
+  messages <- function(lines) sort(sub("^msgid\\s+", "", grep("^msgid\\s", lines, value = TRUE)))
+  expect_identical(
+    messages(readLines(template, encoding = "UTF-8")), ids("R-systemic.pot"),
+    info = "Run tools::update_pkg_po(), see po/README.md"
+  )
+
   for (language in setdiff(names(languages), "en")) {
     file <- sprintf("R-%s.po", language)
     expect_identical(ids(file), ids("R-systemic.pot"))
