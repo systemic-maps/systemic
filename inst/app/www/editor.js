@@ -404,7 +404,8 @@ $(function () {
       [connectButton, 'connect'],
       [removeButton, 'remove'],
       [document.getElementById('systemic-zoom-in'), 'zoom_in'],
-      [document.getElementById('systemic-zoom-out'), 'zoom_out']
+      [document.getElementById('systemic-zoom-out'), 'zoom_out'],
+      [document.getElementById('systemic-fit'), 'fit']
     ].forEach(function (pair) {
       pair[0].title = message.labels[pair[1]];
       pair[0].setAttribute('aria-label', message.labels[pair[1]]);

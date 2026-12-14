@@ -78,15 +78,14 @@ app_ui <- function(language = "en") {
         menu_item(NULL, label("force"), `data-layout` = "cose"),
         menu_item(NULL, label("circle"), `data-layout` = "circle"),
         menu_item(NULL, label("concentric"), `data-layout` = "concentric"),
-        menu_item(NULL, label("grid"), `data-layout` = "grid"),
-        shiny::tags$hr(class = "dropdown-divider"),
-        menu_item("systemic-fit", label("fit"))
+        menu_item(NULL, label("grid"), `data-layout` = "grid")
       ),
       shiny::tags$button(
         id = "add_entity", type = "button", class = "btn btn-sm btn-primary", label("add_entity")
       ),
       icon_button("systemic-zoom-in", "magnifying-glass-plus", labels$zoom_in),
       icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
+      icon_button("systemic-fit", "expand", labels$fit),
       shiny::div(class = "systemic-title", shiny::textOutput("title", inline = TRUE)),
       do.call(menu, c(
         list(label("language")),
