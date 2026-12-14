@@ -8,7 +8,7 @@ Description: Read, write, check and edit system maps that follow 'SYSTEMIC',
     the Systematic YAML-based Standard for Targeted Explication, Monitoring,
     Impact, and Co-creation. Includes a 'shiny' application to edit the
     entities and relationships of a map visually.
-License: MIT + file LICENSE
+License: AGPL-3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
