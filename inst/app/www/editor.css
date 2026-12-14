@@ -60,3 +60,6 @@
 #systemic-view { display: flex; gap: 0.25rem; }
 .driver-popover { max-width: 340px; }
 #systemic-tour-target { position: absolute; }
+.driver-popover.systemic-tour-end { max-width: 420px; width: 420px; }
+.systemic-tour-end .driver-popover-footer button { font: 12px/1.3 sans-serif; white-space: nowrap; padding: 3px 7px; border: 1px solid #ccc; border-radius: 3px; background: #fff; color: #2d2d2d; text-shadow: none; }
+.systemic-tour-end .driver-popover-footer button:hover { background: #f7f7f7; }

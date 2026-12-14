@@ -186,8 +186,8 @@ app_server <- function(open) {
     # of versions, the name of the file, and when it was saved. What came since
     # would be lost by leaving.
     saved <- shiny::reactiveVal(NULL)
-    pending_open <- NULL
-    # The user's own document during the tour.
+    pending <- NULL
+    # The document that was open before the tour, until the tour is ended.
     set_aside <- shiny::reactiveVal(NULL)
 
     send_map <- function(reset = FALSE) {
@@ -229,9 +229,9 @@ app_server <- function(open) {
     })
 
     # What is not saved, in words.
-    unsaved_changes <- function() {
-      new_versions <- length(versions()) - saved()$versions
-      changes <- count_changes(saved()$map, map())
+    unsaved_changes <- function(doc = list(map = map(), versions = versions(), saved = saved())) {
+      new_versions <- length(doc$versions) - doc$saved$versions
+      changes <- count_changes(doc$saved$map, doc$map)
       c(
         if (has_changes(changes)) format_changes(changes),
         if (new_versions > 0L) sprintf(ngettext(
@@ -244,26 +244,59 @@ app_server <- function(open) {
       saved(list(map = map(), versions = versions, name = name, time = Sys.time()))
     }
 
-    # Asks first when there are unsaved changes. A file that cannot be read
-    # fails before the question.
-    open_safely <- function(doc, done = function() NULL) {
-      open <- function() {
-        open_document(doc)
-        done()
-      }
-      force(doc)
-      if (!unsaved()) return(open())
-      pending_open <<- open
+    # Runs `go` now, or after a question when changes would be lost.
+    ask_first <- function(go, changes = if (unsaved()) unsaved_changes(), ask = unsaved()) {
+      if (!ask) return(go())
+      pending <<- go
       shiny::showModal(shiny::modalDialog(
         title = gettext("Unsaved changes"),
         shiny::p(gettext("The changes made since the map was last saved will be lost.")),
-        shiny::tags$ul(lapply(unsaved_changes(), shiny::tags$li)),
+        shiny::tags$ul(lapply(changes, shiny::tags$li)),
         footer = shiny::tagList(
           shiny::modalButton(gettext("Cancel")),
           shiny::actionButton("confirm_open", gettext("Continue without saving"), class = "btn-danger")
         ),
         easyClose = TRUE
       ))
+    }
+
+    # A file that cannot be read fails before the question. Opening a map ends
+    # the tour, and would lose the changes of the user's own map too.
+    open_safely <- function(doc, done = function() NULL) {
+      force(doc)
+      open <- function() {
+        open_document(doc)
+        done()
+      }
+      own <- set_aside()
+      if (is.null(own)) return(ask_first(open))
+      ask_first(
+        function() {
+          end_tour()
+          open()
+        },
+        changes = c(
+          if (own$unsaved) {
+            gettextf("Your own map: %s", paste(unsaved_changes(own), collapse = ", "))
+          },
+          if (unsaved()) {
+            gettextf("The example: %s", paste(unsaved_changes(), collapse = ", "))
+          }
+        ),
+        ask = own$unsaved || unsaved()
+      )
+    }
+
+    end_tour <- function() {
+      own <- set_aside()
+      set_aside(NULL)
+      map(own$map)
+      versions(own$versions)
+      recorded(own$recorded)
+      saved(own$saved)
+      selected(own$selected)
+      forms(forms() + 1L)
+      send_map(reset = TRUE)
     }
 
     show_map <- function(x) {
@@ -320,9 +353,9 @@ app_server <- function(open) {
     }))
     shiny::observeEvent(input$confirm_open, attempt({
       shiny::removeModal()
-      open <- shiny::req(pending_open)
-      pending_open <<- NULL
-      open()
+      go <- shiny::req(pending)
+      pending <<- NULL
+      go()
     }))
 
     # The browser asks before the page is left.
@@ -335,27 +368,21 @@ app_server <- function(open) {
     shiny::observeEvent(input$tour_start, attempt({
       shiny::req(is.null(set_aside()))
       own_map <- unsaved() || sum(count_items(map())) > 0L
-      if (own_map) {
-        set_aside(list(
-          map = map(), versions = versions(), recorded = recorded(), saved = saved(),
-          selected = selected(), unsaved = unsaved()
-        ))
-      }
+      set_aside(list(
+        map = map(), versions = versions(), recorded = recorded(), saved = saved(),
+        selected = selected(), unsaved = unsaved()
+      ))
       open_document(read_document(example_systemic("loneliness")))
       session$sendCustomMessage("systemic:tour", tour_steps(own_map))
     }))
 
-    shiny::observeEvent(input$tour_end, {
-      own <- shiny::req(set_aside())
-      set_aside(NULL)
-      map(own$map)
-      versions(own$versions)
-      recorded(own$recorded)
-      saved(own$saved)
-      selected(own$selected)
-      forms(forms() + 1L)
-      send_map(reset = TRUE)
-    })
+    # The example may have been changed since.
+    shiny::observeEvent(input$tour_end, attempt({
+      shiny::req(set_aside())
+      ask_first(end_tour)
+    }))
+
+    shiny::observe(session$sendCustomMessage("systemic:touring", !is.null(set_aside())))
 
     file_name <- function(extension) {
       name <- gsub("[^A-Za-z0-9]+", "-", as_text(map()$metadata$project_title))

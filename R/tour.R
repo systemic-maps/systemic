@@ -5,7 +5,8 @@
 #   it is what the step shows on the map
 # - `tab`: the tab of the sidebar to open
 #
-# `own_map` is whether the user has a map, which comes back after the tour.
+# `own_map` is whether the user has a map, or an empty one. It comes back when
+# the tour is ended, from its last step or later.
 tour_steps <- function(own_map) {
   step <- function(title, text, element = NULL, item = NULL, tab = NULL) {
     list(title = title, text = text, element = element, item = item, tab = tab)
@@ -18,9 +19,9 @@ tour_steps <- function(own_map) {
     step(
       gettext("Welcome"),
       if (own_map) {
-        gettext("This tour uses an example, a map about loneliness. Your own map is set aside, and comes back at the end.")
+        gettext("This tour uses an example, a map about loneliness. Your own map is set aside, and comes back when you end the tour.")
       } else {
-        gettext("This tour uses an example, a map about loneliness. It stays open at the end, so that you can try things.")
+        gettext("This tour uses an example, a map about loneliness. You are back to an empty map when you end the tour.")
       }
     ),
     step(
@@ -80,8 +81,16 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("Is it saved?"),
-      gettext("The file, and the changes that are not saved yet. That is all: you can take this tour again with the Tour button at the top."),
+      gettext("The file, and the changes that are not saved yet."),
       element = ".systemic-status"
+    ),
+    step(
+      gettext("Your turn"),
+      if (own_map) {
+        gettext("End the tour to go back to your own map. Or keep the example for now, to try things: the button at the top ends the tour when you are ready.")
+      } else {
+        gettext("End the tour to go back to an empty map. Or keep the example for now, to try things: the button at the top ends the tour when you are ready.")
+      }
     )
   )
 }

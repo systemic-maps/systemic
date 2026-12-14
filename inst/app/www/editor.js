@@ -423,20 +423,58 @@ $(function () {
     }
   }
 
-  document.getElementById('systemic-tour').addEventListener('click', function () {
+  // The tour lasts until it is ended, which brings back the map that was open
+  // before. Closing its last step, or any other, keeps the example.
+  const tourButton = document.getElementById('systemic-tour');
+  let touring = false;
+  let tabBefore = null;
+
+  function labelTourButton() {
+    tourButton.dataset.label = touring ? 'end_tour' : 'tour';
+    tourButton.textContent = labels[tourButton.dataset.label] || tourButton.textContent;
+    tourButton.classList.toggle('btn-outline-secondary', !touring);
+    tourButton.classList.toggle('btn-warning', touring);
+  }
+
+  tourButton.addEventListener('click', function () {
     this.blur();
-    send('tour_start', true);
+    send(touring ? 'tour_end' : 'tour_start', true);
+  });
+
+  Shiny.addCustomMessageHandler('systemic:touring', function (value) {
+    if (touring && !value && tabBefore) {
+      showTab(tabBefore);
+    }
+    touring = value;
+    labelTourButton();
   });
 
   Shiny.addCustomMessageHandler('systemic:tour', function (steps) {
-    const tab = activeTab();
+    tabBefore = activeTab();
 
-    window.driver.js.driver({
-      steps: steps.map(function (step) {
+    const guide = window.driver.js.driver({
+      steps: steps.map(function (step, i) {
         const item = step.item ? cy.getElementById(step.item) : null;
+        const popover = { title: step.title, description: step.text };
+        if (i === steps.length - 1) {
+          popover.showProgress = false;
+          popover.popoverClass = 'systemic-tour-end';
+          popover.onNextClick = function () {
+            guide.destroy();
+            send('tour_end', true);
+          };
+          popover.onPopoverRender = function (parts) {
+            const keep = document.createElement('button');
+            keep.type = 'button';
+            keep.id = 'systemic-tour-keep';
+            keep.textContent = labels.keep_example;
+            keep.addEventListener('click', function () { guide.destroy(); });
+            parts.footerButtons.insertBefore(keep, parts.nextButton);
+          };
+        }
         return {
           element: step.element || (item ? '#systemic-tour-target' : undefined),
-          popover: { title: step.title, description: step.text },
+          popover: popover,
           onHighlightStarted: function () {
             if (item) {
               if (!item.selected()) {
@@ -455,14 +493,11 @@ $(function () {
       progressText: '{{current}} / {{total}}',
       nextBtnText: labels.next_step,
       prevBtnText: labels.previous_step,
-      doneBtnText: labels.last_step,
+      doneBtnText: labels.end_tour,
       disableActiveInteraction: true,
-      stagePadding: 4,
-      onDestroyed: function () {
-        showTab(tab);
-        send('tour_end', true);
-      }
-    }).drive();
+      stagePadding: 4
+    });
+    guide.drive();
   });
 
   // Language --------------------------------------------------------------

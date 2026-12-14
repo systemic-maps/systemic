@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:44\n"
-"PO-Revision-Date: 2026-12-14 09:44\n"
+"POT-Creation-Date: 2026-12-14 09:58\n"
+"PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -21,6 +21,12 @@ msgstr "Annuleren"
 
 msgid "Continue without saving"
 msgstr "Doorgaan zonder op te slaan"
+
+msgid "Your own map: %s"
+msgstr "Je eigen kaart: %s"
+
+msgid "The example: %s"
+msgstr "Het voorbeeld: %s"
 
 msgid "Opened %s"
 msgstr "%s geopend"
@@ -307,8 +313,11 @@ msgstr "Volgende"
 msgid "Back"
 msgstr "Terug"
 
-msgid "Done"
-msgstr "Klaar"
+msgid "End the tour"
+msgstr "Rondleiding beëindigen"
+
+msgid "Keep the example"
+msgstr "Voorbeeld houden"
 
 msgid "Drag to another entity to relate them"
 msgstr "Sleep naar een andere entiteit om ze te verbinden"
@@ -346,11 +355,11 @@ msgstr "Bestand {.file {file}} bestaat niet"
 msgid "Welcome"
 msgstr "Welkom"
 
-msgid "This tour uses an example, a map about loneliness. Your own map is set aside, and comes back at the end."
-msgstr "Deze rondleiding gebruikt een voorbeeld, een kaart over eenzaamheid. Je eigen kaart wordt opzijgezet en komt aan het eind terug."
+msgid "This tour uses an example, a map about loneliness. Your own map is set aside, and comes back when you end the tour."
+msgstr "Deze rondleiding gebruikt een voorbeeld, een kaart over eenzaamheid. Je eigen kaart wordt opzijgezet en komt terug als je de rondleiding beëindigt."
 
-msgid "This tour uses an example, a map about loneliness. It stays open at the end, so that you can try things."
-msgstr "Deze rondleiding gebruikt een voorbeeld, een kaart over eenzaamheid. Die blijft aan het eind open, zodat je dingen kunt uitproberen."
+msgid "This tour uses an example, a map about loneliness. You are back to an empty map when you end the tour."
+msgstr "Deze rondleiding gebruikt een voorbeeld, een kaart over eenzaamheid. Als je de rondleiding beëindigt, ga je terug naar een lege kaart."
 
 msgid "A system map"
 msgstr "Een systeemkaart"
@@ -409,8 +418,17 @@ msgstr "Begin een nieuwe kaart, open een bestand of open een van de voorbeelden.
 msgid "Is it saved?"
 msgstr "Is het opgeslagen?"
 
-msgid "The file, and the changes that are not saved yet. That is all: you can take this tour again with the Tour button at the top."
-msgstr "Het bestand, en de wijzigingen die nog niet zijn opgeslagen. Dat was het: met de knop Rondleiding bovenaan kun je deze rondleiding opnieuw volgen."
+msgid "The file, and the changes that are not saved yet."
+msgstr "Het bestand, en de wijzigingen die nog niet zijn opgeslagen."
+
+msgid "Your turn"
+msgstr "Nu jij"
+
+msgid "End the tour to go back to your own map. Or keep the example for now, to try things: the button at the top ends the tour when you are ready."
+msgstr "Beëindig de rondleiding om terug te gaan naar je eigen kaart. Of houd het voorbeeld nog even om dingen uit te proberen: met de knop bovenaan beëindig je de rondleiding wanneer je klaar bent."
+
+msgid "End the tour to go back to an empty map. Or keep the example for now, to try things: the button at the top ends the tour when you are ready."
+msgstr "Beëindig de rondleiding om terug te gaan naar een lege kaart. Of houd het voorbeeld nog even om dingen uit te proberen: met de knop bovenaan beëindig je de rondleiding wanneer je klaar bent."
 
 msgid "Item %d has no %s."
 msgstr "Item %d heeft geen %s."

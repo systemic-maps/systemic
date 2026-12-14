@@ -132,20 +132,43 @@ test_that("the status bar says what is not saved", {
   })
 })
 
-test_that("the tour brings back the map that was open, or keeps the example", {
+test_that("ending the tour brings back what was open, own map or empty", {
+  for (open in list(
+    function() read_document(example_systemic("obesity")), new_document
+  )) {
+    shiny::testServer(app_server(open), {
+      session$setInputs(map_ready = "en", map_remove = "lock_in", confirm_remove = 1)
+      own <- list(map(), versions(), saved(), unsaved())
+      session$setInputs(tour_start = 1)
+      expect_length(map()$entities, 8)
+      session$setInputs(tour_end = 1)
+      expect_identical(list(map(), versions(), saved(), unsaved()), own)
+      expect_null(set_aside())
+    })
+  }
+})
+
+test_that("ending the tour asks first when the example was changed", {
+  shiny::testServer(app_server(new_document), {
+    session$setInputs(map_ready = "en", tour_start = 1)
+    session$setInputs(map_remove = id, confirm_remove = 1, tour_end = 1)
+    expect_length(map()$entities, 7)
+    session$setInputs(confirm_open = 1)
+    expect_length(map()$entities, 0)
+  })
+})
+
+test_that("opening a map during the tour does not lose the user's own", {
   shiny::testServer(app_server(function() read_document(example_systemic("obesity"))), {
     session$setInputs(map_ready = "en", map_remove = "lock_in", confirm_remove = 1)
-    own <- list(map(), versions(), saved())
-    session$setInputs(tour_start = 1)
+    own <- map()
+    session$setInputs(tour_start = 1, new_map = 1)
+    # Nothing happens until the question is answered.
+    expect_identical(set_aside()$map, own)
     expect_length(map()$entities, 8)
-    expect_true(set_aside()$unsaved)
-    session$setInputs(tour_end = 1)
-    expect_identical(list(map(), versions(), saved()), own)
-    expect_true(unsaved())
-  })
-  shiny::testServer(app_server(new_document), {
-    session$setInputs(map_ready = "en", tour_start = 1, tour_end = 1)
-    expect_length(map()$entities, 8)
+    session$setInputs(confirm_open = 1)
+    expect_length(map()$entities, 0)
+    expect_null(set_aside())
   })
 })
 

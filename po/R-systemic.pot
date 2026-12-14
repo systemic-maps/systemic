@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:44\n"
+"POT-Creation-Date: 2026-12-14 09:58\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -21,6 +21,12 @@ msgid "Cancel"
 msgstr ""
 
 msgid "Continue without saving"
+msgstr ""
+
+msgid "Your own map: %s"
+msgstr ""
+
+msgid "The example: %s"
 msgstr ""
 
 msgid "Opened %s"
@@ -308,7 +314,10 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-msgid "Done"
+msgid "End the tour"
+msgstr ""
+
+msgid "Keep the example"
 msgstr ""
 
 msgid "Drag to another entity to relate them"
@@ -347,10 +356,10 @@ msgstr ""
 msgid "Welcome"
 msgstr ""
 
-msgid "This tour uses an example, a map about loneliness. Your own map is set aside, and comes back at the end."
+msgid "This tour uses an example, a map about loneliness. Your own map is set aside, and comes back when you end the tour."
 msgstr ""
 
-msgid "This tour uses an example, a map about loneliness. It stays open at the end, so that you can try things."
+msgid "This tour uses an example, a map about loneliness. You are back to an empty map when you end the tour."
 msgstr ""
 
 msgid "A system map"
@@ -410,7 +419,16 @@ msgstr ""
 msgid "Is it saved?"
 msgstr ""
 
-msgid "The file, and the changes that are not saved yet. That is all: you can take this tour again with the Tour button at the top."
+msgid "The file, and the changes that are not saved yet."
+msgstr ""
+
+msgid "Your turn"
+msgstr ""
+
+msgid "End the tour to go back to your own map. Or keep the example for now, to try things: the button at the top ends the tour when you are ready."
+msgstr ""
+
+msgid "End the tour to go back to an empty map. Or keep the example for now, to try things: the button at the top ends the tour when you are ready."
 msgstr ""
 
 msgid "Item %d has no %s."

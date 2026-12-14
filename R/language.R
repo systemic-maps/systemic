@@ -64,7 +64,8 @@ static_labels <- function(language) {
     tour = gettext("Tour"),
     next_step = gettext("Next"),
     previous_step = gettext("Back"),
-    last_step = gettext("Done"),
+    end_tour = gettext("End the tour"),
+    keep_example = gettext("Keep the example"),
     connect = gettext("Drag to another entity to relate them"),
     remove = gettext("Remove")
   )
