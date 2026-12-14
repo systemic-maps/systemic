@@ -1,0 +1,45 @@
+.systemic-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: 0 0 auto;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #dee2e6;
+  background: #fff;
+}
+.systemic-brand { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 1.25rem; }
+.systemic-bar .dropdown-menu { z-index: 1050; font-size: 0.875rem; }
+.systemic-title { flex: 1; text-align: right; color: #6c757d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-hidden { display: none; }
+
+.systemic-canvas { position: relative; width: 100%; height: 100%; min-height: 300px; overflow: hidden; background: #f8f9fa; }
+#systemic-map { position: absolute; inset: 0; }
+#systemic-tools { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+
+.systemic-connect, .systemic-remove { position: absolute; padding: 0; border-radius: 50%; pointer-events: auto; }
+.systemic-connect { width: 18px; height: 18px; border: 2px solid #fff; background: #e8590c; box-shadow: 0 0 0 1px #e8590c; cursor: crosshair; }
+.systemic-remove { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #b91c1c; background: #fff; color: #b91c1c; font-size: 17px; line-height: 1; }
+.systemic-remove:hover { background: #fee2e2; }
+.systemic-connect[hidden], .systemic-remove[hidden] { display: none; }
+
+.systemic-form { padding-top: 0.75rem; font-size: 0.875rem; }
+.systemic-form h6 { margin: 1rem 0 0.5rem; }
+.systemic-form code { color: #6c757d; overflow-wrap: anywhere; }
+.systemic-help { color: #6c757d; }
+.systemic-heading { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
+.systemic-row { margin-bottom: 0.6rem; }
+.systemic-label { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.15rem; color: #495057; font-size: 0.8rem; }
+.systemic-kind { padding: 0 0.3rem; border-radius: 3px; background: #e9ecef; font-size: 0.65rem; }
+.systemic-yaml, #yaml { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75rem; }
+.systemic-remove-field { margin-left: auto; border: 0; background: none; color: #adb5bd; font-size: 1rem; line-height: 1; }
+.systemic-remove-field:hover { color: #b91c1c; }
+.systemic-others { border-top: 1px solid #dee2e6; margin-top: 1rem; }
+.systemic-add-field, .systemic-add-type { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
+.systemic-ends { padding: 0.5rem; border-radius: 4px; background: #f1f3f5; }
+.systemic-ends span { color: #e8590c; font-weight: 700; padding: 0 0.3rem; }
+.systemic-type { margin-bottom: 0.75rem; padding: 0.6rem; border: 1px solid #dee2e6; border-radius: 6px; }
+.systemic-colors { display: flex; gap: 1rem; }
+.systemic-check { margin-bottom: 0.5rem; padding: 0.5rem; border-left: 3px solid #ffc107; background: #fff9e6; }
+.systemic-check.error { border-color: #dc3545; background: #fdecee; }
+.systemic-check code { margin-left: 0.5rem; }
+#yaml { margin-top: 0.75rem; white-space: pre; }

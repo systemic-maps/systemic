@@ -18,37 +18,51 @@ knitr::opts_chunk$set(
 <!-- badges: start -->
 <!-- badges: end -->
 
-The goal of systemic is to ...
+systemic reads, writes, checks and edits system maps in the SYSTEMIC
+format, a YAML-based standard to document entities, their relationships, and
+the discussions around them.
+
+This is a work in progress.
 
 ## Installation
 
-You can install the development version of systemic like so:
-
 ``` r
-# FILL THIS IN! HOW CAN PEOPLE INSTALL YOUR DEV PACKAGE?
+# install.packages("pak")
+pak::pak("git::https://codeberg.org/R-packages/systemic.git")
 ```
 
-## Example
+## Edit a map
 
-This is a basic example which shows you how to solve a common problem:
+``` r
+library(systemic)
+
+run_systemic()                    # start from an empty map
+run_systemic(example_systemic())  # or open a file
+```
+
+- Double-click the background to add an entity.
+- Drag the orange dot of an entity to another one to relate them.
+- Select an entity or a relationship to edit its properties. Any other field
+  can be added, with a YAML value.
+- File > Save writes the map to a SYSTEMIC file, with the position of each entity in
+  `entity_position` (provisional, not part of the SYSTEMIC standard yet).
+  YAML comments are not kept.
+
+To deploy the editor on Shiny Server, use this `app.R`:
+
+``` r
+systemic::run_systemic()
+```
+
+## Use maps in R
 
 ```{r example}
 library(systemic)
-## basic example code
+
+system <- read_systemic(example_systemic())
+systemic_tables(system)$relationships
+
+validate_systemic(system)
 ```
 
-What is special about using `README.Rmd` instead of just `README.md`? You can include R chunks like so:
-
-```{r cars}
-summary(cars)
-```
-
-You'll still need to render `README.Rmd` regularly, to keep `README.md` up-to-date. `devtools::build_readme()` is handy for this.
-
-You can also embed plots, for example:
-
-```{r pressure, echo = FALSE}
-plot(pressure)
-```
-
-In that case, don't forget to commit and push the resulting figure files, so they display on GitHub and CRAN.
+`write_systemic()` writes a map to a file.

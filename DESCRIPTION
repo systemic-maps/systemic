@@ -1,10 +1,13 @@
 Package: systemic
-Title: What the Package Does (One Line, Title Case)
+Title: Create and Edit 'SYSTEMIC' System Maps
 Version: 0.0.0.9000
 Authors@R: c(
     person("Romain", "Francois", email = "romain@tada.science", role = c("aut", "cre"))
   )
-Description: What the package does (one paragraph).
+Description: Read, write, check and edit system maps that follow 'SYSTEMIC',
+    the Systematic YAML-based Standard for Targeted Explication, Monitoring,
+    Impact, and Co-creation. Includes a 'shiny' application to edit the
+    entities and relationships of a map visually.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -17,8 +20,10 @@ Imports:
     bslib,
     cli,
     fs,
+    grDevices,
     jsonlite,
     rlang,
     shiny,
+    stats,
     tibble,
     yaml

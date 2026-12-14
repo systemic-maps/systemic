@@ -16,6 +16,12 @@ yaml_parse <- function(text) {
   )
 }
 
+parse_input <- function(text) {
+  tryCatch(yaml_parse(text), error = function(e) {
+    cli::cli_abort("This is not valid YAML, so the field was not changed.")
+  })
+}
+
 yaml_format <- function(x) {
   text <- yaml::as.yaml(
     x,

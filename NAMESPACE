@@ -2,6 +2,7 @@
 
 export(example_systemic)
 export(read_systemic)
+export(run_systemic)
 export(systemic_tables)
 export(validate_systemic)
 export(write_systemic)

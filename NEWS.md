@@ -1,3 +1,6 @@
 # systemic (development version)
 
-* Initial CRAN submission.
+* `run_systemic()` launches an editor for SYSTEMIC maps.
+* `read_systemic()` returns the content of the file as is, so that `write_systemic()`
+  loses nothing but comments. Use `systemic_tables()` for tibbles.
+* `validate_systemic()` checks identifiers and references.

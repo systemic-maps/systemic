@@ -1,0 +1,384 @@
+// The R session owns the map. This file draws what R sends
+// ("systemic:map") and reports what the user does as Shiny inputs.
+$(function () {
+  const container = document.getElementById('systemic-map');
+  const tools = document.getElementById('systemic-tools');
+
+  const cy = cytoscape({
+    container: container,
+    minZoom: 0.15,
+    maxZoom: 3,
+    boxSelectionEnabled: false,
+    selectionType: 'single'
+  });
+  window.systemicMap = cy; // for debugging and tests
+
+  function send(name, value) {
+    Shiny.setInputValue(name, value, { priority: 'event' });
+  }
+
+  // Drawing ---------------------------------------------------------------
+
+  let applying = false; // true while R's selection is being applied
+
+  function sendPositions(nodes) {
+    const positions = {};
+    nodes.forEach(function (node) {
+      positions[node.id()] = { x: node.position('x'), y: node.position('y') };
+    });
+    if (Object.keys(positions).length) {
+      send('map_positions', positions);
+    }
+  }
+
+  function arrange(name) {
+    cy.layout({
+      name: name,
+      directed: true,
+      animate: false,
+      fit: true,
+      padding: 60,
+      spacingFactor: name === 'cose' ? 1 : 1.15,
+      nodeDimensionsIncludeLabels: true,
+      nodeRepulsion: function () { return 200000; },
+      idealEdgeLength: function () { return 140; }
+    }).run();
+    sendPositions(cy.nodes());
+  }
+
+  function fit() {
+    cy.fit(undefined, 60);
+    if (cy.zoom() > 1.2) {
+      cy.zoom(1.2);
+      cy.center();
+    }
+  }
+
+  // Entities without a position: lay out everything when none has one,
+  // otherwise put them in a row under the others.
+  function placeNodes(missing) {
+    if (missing.empty()) {
+      return;
+    }
+    const placed = cy.nodes().difference(missing);
+    if (placed.empty()) {
+      arrange('breadthfirst');
+      return;
+    }
+    const box = placed.boundingBox();
+    missing.forEach(function (node, i) {
+      node.position({ x: box.x1 + 85 + i * 200, y: box.y2 + 100 });
+    });
+    sendPositions(missing);
+  }
+
+  Shiny.addCustomMessageHandler('systemic:map', function (config) {
+    applying = true;
+    cy.style().fromJson(config.style).update();
+
+    let missing = cy.collection();
+    cy.batch(function () {
+      if (config.reset) {
+        cy.elements().remove();
+      }
+      const keep = new Set(config.elements.map(function (e) { return e.data.id; }));
+      cy.elements().filter(function (e) { return !keep.has(e.id()); }).remove();
+
+      config.elements.forEach(function (element) {
+        const existing = cy.getElementById(element.data.id);
+        if (existing.nonempty()) {
+          existing.data(element.data);
+        } else {
+          const added = cy.add(element);
+          if (element.group === 'nodes' && !element.position) {
+            missing = missing.union(added);
+          }
+        }
+      });
+
+      cy.elements(':selected').unselect();
+      if (config.selected) {
+        cy.getElementById(config.selected).select();
+      }
+    });
+
+    if (config.reset) {
+      cy.resize();
+    }
+    placeNodes(missing);
+    if (config.reset) {
+      hovered = null;
+      fit();
+    }
+    applying = false;
+    placeTools();
+  });
+
+  // Selecting and moving --------------------------------------------------
+
+  cy.on('tapstart', function () {
+    // Cytoscape keeps the focus where it is: leave the field being edited,
+    // so that its change is sent.
+    if (document.activeElement && container !== document.activeElement) {
+      document.activeElement.blur();
+    }
+  });
+
+  cy.on('select unselect', function () {
+    if (hovered && !hovered.selected()) {
+      hovered = null;
+    }
+    placeTools();
+    if (applying) {
+      return;
+    }
+    const selected = cy.elements(':selected').first();
+    send('map_select', selected.nonempty() ? selected.id() : '');
+  });
+
+  cy.on('dragfree', 'node', function (event) {
+    sendPositions(event.target);
+  });
+
+  // Adding ----------------------------------------------------------------
+
+  // The label of a new entity can be typed right away.
+  let focusLabel = false;
+
+  function addEntity(position) {
+    focusLabel = true;
+    send('map_add_entity', position);
+  }
+
+  $(document).on('shiny:value', function (event) {
+    if (focusLabel && event.name === 'selection') {
+      focusLabel = false;
+      setTimeout(function () {
+        const label = document.querySelector('#selection [data-field="entity_label"]');
+        if (label) {
+          label.focus();
+          label.select();
+        }
+      }, 50);
+    }
+  });
+
+  cy.on('dbltap', function (event) {
+    if (event.target === cy) {
+      addEntity(event.position);
+    }
+  });
+
+  document.getElementById('add_entity').addEventListener('click', function () {
+    const extent = cy.extent();
+    const position = {
+      x: (extent.x1 + extent.x2) / 2,
+      y: (extent.y1 + extent.y2) / 2
+    };
+    // Do not cover another entity.
+    const covers = function (node) {
+      return Math.abs(node.position('x') - position.x) < 170 &&
+        Math.abs(node.position('y') - position.y) < 90;
+    };
+    while (cy.nodes().some(covers)) {
+      position.y += 100;
+    }
+    addEntity(position);
+  });
+
+  // Connecting and removing -----------------------------------------------
+
+  const edgeHandles = cy.edgehandles({
+    snap: true,
+    snapThreshold: 30,
+    hoverDelay: 0,
+    canConnect: function (source, target) { return !source.same(target); }
+  });
+
+  let hovered = null;
+  let hideTimer = null;
+  let connecting = false;
+
+  function toolButton(className, title, text) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = className;
+    button.title = title;
+    button.setAttribute('aria-label', title);
+    button.textContent = text;
+    button.hidden = true;
+    button.addEventListener('mouseenter', function () { clearTimeout(hideTimer); });
+    button.addEventListener('mouseleave', hideSoon);
+    tools.appendChild(button);
+    return button;
+  }
+
+  const connectButton = toolButton('systemic-connect', 'Drag to another entity to relate them', '');
+  const removeButton = toolButton('systemic-remove', 'Remove', '×');
+
+  // The buttons are shown for what is under the mouse, or else selected.
+  function activeElement() {
+    if (hovered && hovered.inside()) {
+      return hovered;
+    }
+    return cy.elements(':selected').first();
+  }
+
+  function placeTools() {
+    const element = activeElement();
+    const none = !element || element.empty() || connecting;
+    removeButton.hidden = none;
+    connectButton.hidden = none || !element.isNode();
+    if (none) {
+      return;
+    }
+    if (element.isNode()) {
+      const box = element.renderedBoundingBox({ includeLabels: false, includeOverlays: false });
+      connectButton.style.left = (box.x2 - 9) + 'px';
+      connectButton.style.top = ((box.y1 + box.y2) / 2 - 9) + 'px';
+      removeButton.style.left = (box.x2 - 24) + 'px';
+      removeButton.style.top = (box.y1 - 12) + 'px';
+    } else {
+      const middle = element.renderedMidpoint();
+      removeButton.style.left = (middle.x + 8) + 'px';
+      removeButton.style.top = (middle.y - 26) + 'px';
+    }
+  }
+
+  function hideSoon() {
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () {
+      hovered = null;
+      placeTools();
+    }, 250);
+  }
+
+  cy.on('mouseover', 'node, edge', function (event) {
+    if (connecting) {
+      return;
+    }
+    clearTimeout(hideTimer);
+    hovered = event.target;
+    placeTools();
+  });
+  cy.on('mouseout', 'node, edge', hideSoon);
+  // Cytoscape has no mouseout when the pointer leaves the canvas.
+  container.addEventListener('mouseleave', hideSoon);
+  cy.on('render', placeTools);
+
+  connectButton.addEventListener('mousedown', function (event) {
+    const node = activeElement();
+    if (event.button !== 0 || !node || node.empty() || !node.isNode()) {
+      return;
+    }
+    event.preventDefault();
+    edgeHandles.start(node);
+  });
+
+  cy.on('ehstart', function () {
+    connecting = true;
+    placeTools();
+  });
+
+  cy.on('ehcomplete', function (event, source, target, edge) {
+    edge.remove(); // R creates the relationship, and sends it back
+    send('map_connect', { from: source.id(), to: target.id() });
+  });
+
+  cy.on('ehstop', function () {
+    connecting = false;
+    hovered = null;
+    placeTools();
+  });
+
+  window.addEventListener('mouseup', function () {
+    if (connecting) {
+      edgeHandles.stop();
+    }
+  });
+
+  removeButton.addEventListener('click', function () {
+    const element = activeElement();
+    if (element && element.nonempty()) {
+      send('map_remove', element.id());
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    const typing = event.target.closest('input, textarea, select, .modal');
+    const selected = cy.elements(':selected').first();
+    if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && selected.nonempty()) {
+      event.preventDefault();
+      send('map_remove', selected.id());
+    }
+  });
+
+  // Toolbar ---------------------------------------------------------------
+
+  document.getElementById('systemic-fit').addEventListener('click', fit);
+
+  $(document).on('click', '[data-layout]', function () {
+    if (cy.nodes().nonempty()) {
+      arrange(this.dataset.layout);
+      fit();
+    }
+  });
+
+  document.getElementById('open_button').addEventListener('click', function () {
+    const input = document.getElementById('open_file');
+    input.value = ''; // the same file can be opened again
+    input.click();
+  });
+
+  // Forms -----------------------------------------------------------------
+
+  $(document).on('change', '.systemic-field', function () {
+    send('field_edit', {
+      path: JSON.parse(this.dataset.path),
+      field: this.dataset.field,
+      kind: this.dataset.kind,
+      value: this.value
+    });
+  });
+
+  $(document).on('click', '.systemic-remove-field', function () {
+    send('field_edit', {
+      path: JSON.parse(this.dataset.path),
+      field: this.dataset.field,
+      kind: 'text',
+      value: '',
+      remove: true
+    });
+  });
+
+  function addField(box) {
+    send('field_add', {
+      path: JSON.parse(box.dataset.path),
+      field: box.querySelector('.systemic-add-name').value,
+      value: box.querySelector('.systemic-add-value').value
+    });
+  }
+
+  function addType(box) {
+    send('type_add', { section: box.dataset.section, id: box.querySelector('input').value });
+  }
+
+  $(document).on('click', '.systemic-add-field button', function () {
+    addField(this.parentElement);
+  });
+  $(document).on('click', '.systemic-add-type button', function () {
+    addType(this.parentElement);
+  });
+  $(document).on('keydown', '.systemic-add-field input, .systemic-add-type input', function (event) {
+    if (event.key === 'Enter') {
+      const box = this.parentElement;
+      (box.classList.contains('systemic-add-type') ? addType : addField)(box);
+    }
+  });
+
+  new ResizeObserver(function () { cy.resize(); }).observe(container);
+
+  $(document).one('shiny:sessioninitialized', function () {
+    send('map_ready', true);
+  });
+});

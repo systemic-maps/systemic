@@ -138,13 +138,18 @@ cytoscape_default_styles <- function() {
       )
     ),
     list(
-      selector = "edge",
+      selector = "edge[label]",
       style = list(
         "label" = "data(label)",
         "font-size" = 11,
-        "text-background-color" = "#ffffff",
+        "text-background-color" = "#f8f9fa",
         "text-background-opacity" = 1,
-        "text-background-padding" = 2,
+        "text-background-padding" = 2
+      )
+    ),
+    list(
+      selector = "edge",
+      style = list(
         "width" = 2,
         "line-color" = "#777777",
         "target-arrow-color" = "#777777",
