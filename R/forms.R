@@ -305,6 +305,29 @@ format_date <- function(date) {
   if (is.na(time)) date else format(time, "%Y-%m-%d %H:%M", tz = "")
 }
 
+# The left of the status bar. `saved` is the state when the document was opened
+# or saved, `changes` what is new since then.
+status_text <- function(saved, unsaved, changes) {
+  file <- if (!is.null(saved$time)) {
+    gettextf("%s, saved at %s", saved$name, format(saved$time, "%H:%M"))
+  } else if (!is.null(saved$name)) {
+    saved$name
+  } else {
+    gettext("New map")
+  }
+  shiny::tagList(
+    shiny::span(class = "systemic-file", file),
+    if (!unsaved) {
+      gettext("No unsaved changes")
+    } else {
+      shiny::span(
+        class = "systemic-unsaved",
+        paste(c(gettext("Unsaved changes"), if (length(changes)) paste(changes, collapse = ", ")), collapse = ": ")
+      )
+    }
+  )
+}
+
 checks_list <- function(problems) {
   if (nrow(problems) == 0L) {
     return(shiny::div(class = "systemic-form", shiny::p(gettext("No problem found."))))

@@ -8,7 +8,9 @@ test_that("a document survives a round trip, with its versions", {
 
   file <- withr::local_tempfile(fileext = ".sysmap")
   write_sysmap(doc, file)
-  expect_identical(read_document(file), doc)
+  reopened <- read_document(file)
+  expect_equal(reopened$name, basename(file))
+  expect_identical(reopened[c("map", "versions")], doc[c("map", "versions")])
 
   expect_equal(
     vapply(doc$versions, function(version) format_changes(version$changes), ""),

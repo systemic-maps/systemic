@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:19\n"
+"POT-Creation-Date: 2026-12-14 09:22\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -221,6 +221,15 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
+msgid "%s, saved at %s"
+msgstr ""
+
+msgid "New map"
+msgstr ""
+
+msgid "No unsaved changes"
+msgstr ""
+
 msgid "No problem found."
 msgstr ""
 
@@ -340,6 +349,11 @@ msgstr ""
 
 msgid "This is not valid YAML, so the field was not changed."
 msgstr ""
+
+msgid        "%d version not saved with history"
+msgid_plural "%d versions not saved with history"
+msgstr[0]    ""
+msgstr[1]    ""
 
 msgid        "This map has %d error, see Checks."
 msgid_plural "This map has %d errors, see Checks."

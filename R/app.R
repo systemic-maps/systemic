@@ -87,11 +87,7 @@ app_ui <- function(language = "en") {
       ),
       icon_button("systemic-zoom-in", "magnifying-glass-plus", labels$zoom_in),
       icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
-      shiny::div(
-        class = "systemic-title",
-        shiny::span(id = "systemic-unsaved", hidden = NA, label("unsaved")),
-        shiny::textOutput("title", inline = TRUE)
-      ),
+      shiny::div(class = "systemic-title", shiny::textOutput("title", inline = TRUE)),
       do.call(menu, c(
         list(label("language")),
         unname(Map(
@@ -128,6 +124,11 @@ app_ui <- function(language = "en") {
         shiny::div(id = "systemic-map"),
         shiny::div(id = "systemic-tools")
       )
+    ),
+    shiny::div(
+      class = "systemic-status",
+      shiny::div(role = "status", shiny::uiOutput("status", inline = TRUE)),
+      shiny::textOutput("size", inline = TRUE)
     )
   )
 }
@@ -171,8 +172,9 @@ app_server <- function(open) {
     # the field being edited keeps the focus.
     forms <- shiny::reactiveVal(0L)
     pending_removal <- NULL
-    # What would be lost by leaving: changes of the map since it was opened or
-    # saved, and versions recorded since then.
+    # The state of the document when it was opened or saved: its map, its number
+    # of versions, the name of the file, and when it was saved. What came since
+    # would be lost by leaving.
     saved <- shiny::reactiveVal(NULL)
     pending_open <- NULL
 
@@ -205,7 +207,7 @@ app_server <- function(open) {
     open_document <- function(doc) {
       versions(doc$versions)
       recorded(last_version_map(doc))
-      saved(list(map = doc$map, versions = length(doc$versions)))
+      saved(list(map = doc$map, versions = length(doc$versions), name = doc$name))
       show_map(doc$map)
     }
 
@@ -213,6 +215,22 @@ app_server <- function(open) {
       !is.null(saved()) &&
         (!identical(map(), saved()$map) || length(versions()) > saved()$versions)
     })
+
+    # What is not saved, in words.
+    unsaved_changes <- function() {
+      new_versions <- length(versions()) - saved()$versions
+      changes <- count_changes(saved()$map, map())
+      c(
+        if (has_changes(changes)) format_changes(changes),
+        if (new_versions > 0L) sprintf(ngettext(
+          new_versions, "%d version not saved with history", "%d versions not saved with history"
+        ), new_versions)
+      )
+    }
+
+    mark_saved <- function(name, versions) {
+      saved(list(map = map(), versions = versions, name = name, time = Sys.time()))
+    }
 
     # Asks first when there are unsaved changes. A file that cannot be read
     # fails before the question.
@@ -226,7 +244,8 @@ app_server <- function(open) {
       pending_open <<- open
       shiny::showModal(shiny::modalDialog(
         title = gettext("Unsaved changes"),
-        gettext("The changes made since the map was last saved will be lost."),
+        shiny::p(gettext("The changes made since the map was last saved will be lost.")),
+        shiny::tags$ul(lapply(unsaved_changes(), shiny::tags$li)),
         footer = shiny::tagList(
           shiny::modalButton(gettext("Cancel")),
           shiny::actionButton("confirm_open", gettext("Continue without saving"), class = "btn-danger")
@@ -294,7 +313,7 @@ app_server <- function(open) {
       open()
     }))
 
-    # The page says so, and asks before it is left.
+    # The browser asks before the page is left.
     shiny::observe(session$sendCustomMessage("systemic:unsaved", unsaved()))
 
     file_name <- function(extension) {
@@ -307,7 +326,7 @@ app_server <- function(open) {
       content = function(file) {
         write_systemic(map(), file)
         # The versions are not in this file.
-        saved(list(map = map(), versions = saved()$versions))
+        mark_saved(file_name(".systemic"), saved()$versions)
       }
     )
 
@@ -317,7 +336,7 @@ app_server <- function(open) {
       content = function(file) {
         if (!identical(map(), recorded())) localized(record(gettext("Saved")))
         write_sysmap(document(), file)
-        saved(list(map = map(), versions = length(versions())))
+        mark_saved(file_name(".sysmap"), length(versions()))
       }
     )
 
@@ -369,7 +388,11 @@ app_server <- function(open) {
       was_saved <- identical(map(), saved()$map)
       map(set_positions(map(), input$map_placed))
       if (unchanged) recorded(map())
-      if (was_saved) saved(list(map = map(), versions = saved()$versions))
+      if (was_saved) {
+        state <- saved()
+        state$map <- map()
+        saved(state)
+      }
     })
 
     shiny::observeEvent(input$map_add_entity, attempt({
@@ -484,6 +507,12 @@ app_server <- function(open) {
     problems <- shiny::reactive(localized(validate_systemic(map())))
 
     output$title <- shiny::renderText(as_text(map()$metadata$project_title))
+    output$size <- shiny::renderText(localized(
+      format_changes(list(total = count_items(shiny::req(map()))))
+    ))
+    output$status <- shiny::renderUI(localized(
+      status_text(shiny::req(saved()), unsaved(), unsaved_changes())
+    ))
     output$yaml <- shiny::renderText(format_systemic(shiny::req(map())))
     output$checks_title <- shiny::renderUI(localized({
       n <- nrow(problems())

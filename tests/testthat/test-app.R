@@ -102,3 +102,32 @@ test_that("unsaved changes are known, and not lost without asking", {
     expect_length(map()$relationships, 12)
   })
 })
+
+test_that("the status bar says what is not saved", {
+  shiny::testServer(app_server(example_document), {
+    session$setInputs(map_ready = "en")
+    expect_match(output$status$html, "example.systemic")
+    expect_match(output$status$html, "No unsaved changes")
+    expect_equal(output$size, "8 entities, 7 relationships")
+
+    session$setInputs(map_remove = id, confirm_remove = 1)
+    expect_match(output$status$html, "Unsaved changes: 1 entity removed, 7 relationships removed")
+    expect_equal(output$size, "7 entities, 0 relationships")
+
+    session$setInputs(version_record = "a")
+    output$export
+    session$flushReact()
+    expect_match(output$status$html, "loneliness.systemic, saved at [0-9]{2}:[0-9]{2}")
+    expect_match(output$status$html, "Unsaved changes: 1 version not saved with history")
+
+    output$save_sysmap
+    session$flushReact()
+    expect_match(output$status$html, "loneliness.sysmap, saved at")
+    expect_match(output$status$html, "No unsaved changes")
+
+    session$setInputs(language = "nl")
+    expect_match(output$status$html, "Geen niet-opgeslagen wijzigingen")
+    session$setInputs(new_map = 1)
+    expect_match(output$status$html, "Nieuwe kaart")
+  })
+})

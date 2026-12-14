@@ -12,3 +12,4 @@
   when the `aesthetics_graph` of the map has `splines: curved`.
 * `example_systemic("obesity")` is an excerpt of the Foresight Obesity System Map.
 * The editor asks before unsaved changes are lost.
+* A status bar shows the file, what is not saved, and the size of the map.

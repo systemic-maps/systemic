@@ -384,7 +384,6 @@ $(function () {
 
   Shiny.addCustomMessageHandler('systemic:unsaved', function (value) {
     unsaved = value;
-    document.getElementById('systemic-unsaved').hidden = !value;
   });
 
   window.addEventListener('beforeunload', function (event) {

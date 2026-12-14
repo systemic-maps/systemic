@@ -1,6 +1,6 @@
-# A document is what the editor works on: a map and its versions, oldest
-# first. Each version has a number, a date, a message, the count of its changes,
-# and the text of the map, as a SYSTEMIC file.
+# A document is what the editor works on: a map, its versions, oldest first,
+# and the name of its file. Each version has a number, a date, a message, the
+# count of its changes, and the text of the map, as a SYSTEMIC file.
 #
 # A .systemic file only has the map. A .sysmap file (provisional) has both. It
 # is a zip archive:
@@ -22,12 +22,13 @@ is_zip <- function(file) {
 
 read_document <- function(file, name = basename(file)) {
   check_file_exist(file)
-  if (is_zip(file)) return(read_sysmap(file))
+  if (is_zip(file)) return(c(read_sysmap(file), list(name = name)))
 
   # The first version is the text as it was opened, with its comments.
   doc <- list(map = read_systemic(file), versions = list())
   text <- paste(readLines(file, encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  record_version(doc, gettextf("Opened %s", name), text = text)
+  doc <- record_version(doc, gettextf("Opened %s", name), text = text)
+  c(doc, list(name = name))
 }
 
 record_version <- function(doc, message, text = format_systemic(doc$map)) {
@@ -128,9 +129,7 @@ read_sysmap <- function(file) {
 count_changes <- function(old, new) {
   if (is.null(new)) return(list())
   if (is.null(old)) {
-    return(list(total = c(
-      entities = length(new$entities), relationships = length(new$relationships)
-    )))
+    return(list(total = count_items(new)))
   }
 
   compare <- function(section) {
@@ -165,6 +164,14 @@ count_changes <- function(old, new) {
     relationships = compare("relationships"),
     others = Filter(function(section) !identical(old[[section]], new[[section]]), others)
   )
+}
+
+count_items <- function(x) {
+  c(entities = length(x$entities), relationships = length(x$relationships))
+}
+
+has_changes <- function(changes) {
+  sum(changes$entities, changes$relationships, length(changes$others)) > 0L
 }
 
 # For example "1 entity added, 2 relationships removed, metadata edited".

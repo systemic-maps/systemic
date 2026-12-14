@@ -61,7 +61,6 @@ static_labels <- function(language) {
     types = gettext("Types"),
     project = gettext("Project"),
     history = gettext("History"),
-    unsaved = gettext("Unsaved changes"),
     connect = gettext("Drag to another entity to relate them"),
     remove = gettext("Remove")
   )

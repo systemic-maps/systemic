@@ -49,6 +49,11 @@
 .systemic-check code { margin-left: 0.5rem; }
 #yaml { margin-top: 0.75rem; white-space: pre; }
 .systemic-colors .systemic-row { min-width: 3rem; }
-#systemic-unsaved { margin-right: 0.75rem; color: #b35309; font-size: 0.8rem; }
 .systemic-icon { color: #495057; }
 .systemic-icon:hover { background: #e9ecef; }
+
+.systemic-status { display: flex; justify-content: space-between; gap: 1rem; flex: 0 0 auto; padding: 0.25rem 1rem; border-top: 1px solid #dee2e6; background: #fff; color: #6c757d; font-size: 0.8rem; min-height: 1.75rem; }
+.systemic-status > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-file { margin-right: 1rem; color: #212529; }
+.systemic-unsaved { color: #b35309; }
+#size { flex: none; }

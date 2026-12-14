@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:19\n"
-"PO-Revision-Date: 2026-12-14 09:19\n"
+"POT-Creation-Date: 2026-12-14 09:22\n"
+"PO-Revision-Date: 2026-12-14 09:22\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -220,6 +220,15 @@ msgstr "Vastleggen"
 msgid "Restore"
 msgstr "Herstellen"
 
+msgid "%s, saved at %s"
+msgstr "%s, opgeslagen om %s"
+
+msgid "New map"
+msgstr "Nieuwe kaart"
+
+msgid "No unsaved changes"
+msgstr "Geen niet-opgeslagen wijzigingen"
+
 msgid "No problem found."
 msgstr "Geen problemen gevonden."
 
@@ -339,6 +348,11 @@ msgstr "%s \"%s\" is niet gedefinieerd in %s."
 
 msgid "This is not valid YAML, so the field was not changed."
 msgstr "Dit is geen geldige YAML, dus het veld is niet gewijzigd."
+
+msgid        "%d version not saved with history"
+msgid_plural "%d versions not saved with history"
+msgstr[0]    "%d versie niet opgeslagen met geschiedenis"
+msgstr[1]    "%d versies niet opgeslagen met geschiedenis"
 
 msgid        "This map has %d error, see Checks."
 msgid_plural "This map has %d errors, see Checks."
