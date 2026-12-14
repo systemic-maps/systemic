@@ -59,7 +59,7 @@ tour_steps <- function() {
     ),
     step(
       gettext("Is it saved?"),
-      gettext("The file, and the changes that are not saved yet. You can take this tour again with the question mark at the top."),
+      gettext("The file, and the changes that are not saved yet. You can take this tour again with the Tour button at the top."),
       ".systemic-status"
     )
   )

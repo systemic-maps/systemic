@@ -101,7 +101,10 @@ app_ui <- function(language = "en") {
           names(languages), languages
         ))
       )),
-      icon_button("systemic-tour", "circle-question", labels$tour),
+      shiny::tags$button(
+        id = "systemic-tour", type = "button",
+        class = "btn btn-sm btn-outline-secondary", label("tour")
+      ),
       shiny::div(class = "systemic-hidden", shiny::fileInput(
         "open_file", NULL,
         accept = c(".systemic", ".sysmap", ".yml", ".yaml")

@@ -61,7 +61,7 @@ static_labels <- function(language) {
     types = gettext("Types"),
     project = gettext("Project"),
     history = gettext("History"),
-    tour = gettext("Take a tour"),
+    tour = gettext("Tour"),
     next_step = gettext("Next"),
     previous_step = gettext("Back"),
     last_step = gettext("Done"),

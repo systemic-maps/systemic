@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:29\n"
+"POT-Creation-Date: 2026-12-14 09:35\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -299,7 +299,7 @@ msgstr ""
 msgid "History"
 msgstr ""
 
-msgid "Take a tour"
+msgid "Tour"
 msgstr ""
 
 msgid "Next"
@@ -395,7 +395,7 @@ msgstr ""
 msgid "Is it saved?"
 msgstr ""
 
-msgid "The file, and the changes that are not saved yet. You can take this tour again with the question mark at the top."
+msgid "The file, and the changes that are not saved yet. You can take this tour again with the Tour button at the top."
 msgstr ""
 
 msgid "Item %d has no %s."

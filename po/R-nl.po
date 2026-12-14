@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:29\n"
-"PO-Revision-Date: 2026-12-14 09:29\n"
+"POT-Creation-Date: 2026-12-14 09:35\n"
+"PO-Revision-Date: 2026-12-14 09:35\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -298,7 +298,7 @@ msgstr "Typen"
 msgid "History"
 msgstr "Geschiedenis"
 
-msgid "Take a tour"
+msgid "Tour"
 msgstr "Rondleiding"
 
 msgid "Next"
@@ -394,8 +394,8 @@ msgstr "Problemen in de kaart, zoals een type of een niveau dat niet is gedefini
 msgid "Is it saved?"
 msgstr "Is het opgeslagen?"
 
-msgid "The file, and the changes that are not saved yet. You can take this tour again with the question mark at the top."
-msgstr "Het bestand, en de wijzigingen die nog niet zijn opgeslagen. Met het vraagteken bovenaan kun je deze rondleiding opnieuw volgen."
+msgid "The file, and the changes that are not saved yet. You can take this tour again with the Tour button at the top."
+msgstr "Het bestand, en de wijzigingen die nog niet zijn opgeslagen. Met de knop Rondleiding bovenaan kun je deze rondleiding opnieuw volgen."
 
 msgid "Item %d has no %s."
 msgstr "Item %d heeft geen %s."
