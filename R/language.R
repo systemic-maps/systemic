@@ -61,6 +61,10 @@ static_labels <- function(language) {
     types = gettext("Types"),
     project = gettext("Project"),
     history = gettext("History"),
+    tour = gettext("Take a tour"),
+    next_step = gettext("Next"),
+    previous_step = gettext("Back"),
+    last_step = gettext("Done"),
     connect = gettext("Drag to another entity to relate them"),
     remove = gettext("Remove")
   )

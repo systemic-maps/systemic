@@ -57,3 +57,5 @@
 .systemic-file { margin-right: 1rem; color: #212529; }
 .systemic-unsaved { color: #b35309; }
 #size { flex: none; }
+#systemic-view { display: flex; gap: 0.25rem; }
+.driver-popover { max-width: 340px; }

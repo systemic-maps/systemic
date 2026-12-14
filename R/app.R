@@ -56,6 +56,8 @@ app_ui <- function(language = "en") {
       shiny::tags$script(src = "systemic/vendor/cytoscape.min.js"),
       shiny::tags$script(src = "systemic/vendor/lodash.min.js"),
       shiny::tags$script(src = "systemic/vendor/cytoscape-edgehandles.js"),
+      shiny::tags$link(rel = "stylesheet", href = "systemic/vendor/driver.css"),
+      shiny::tags$script(src = "systemic/vendor/driver.js"),
       shiny::tags$script(src = "systemic/editor.js")
     ),
     shiny::div(
@@ -63,6 +65,7 @@ app_ui <- function(language = "en") {
       shiny::span(class = "systemic-brand", "systemic"),
       menu(
         label("file"),
+        id = "systemic-file",
         shiny::actionLink("new_map", label("new"), class = "dropdown-item"),
         menu_item("open_button", label("open")),
         shiny::tags$hr(class = "dropdown-divider"),
@@ -74,6 +77,7 @@ app_ui <- function(language = "en") {
       ),
       menu(
         label("arrange"),
+        id = "systemic-arrange",
         menu_item(NULL, label("hierarchy"), `data-layout` = "breadthfirst"),
         menu_item(NULL, label("force"), `data-layout` = "cose"),
         menu_item(NULL, label("circle"), `data-layout` = "circle"),
@@ -83,9 +87,12 @@ app_ui <- function(language = "en") {
       shiny::tags$button(
         id = "add_entity", type = "button", class = "btn btn-sm btn-primary", label("add_entity")
       ),
-      icon_button("systemic-zoom-in", "magnifying-glass-plus", labels$zoom_in),
-      icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
-      icon_button("systemic-fit", "expand", labels$fit),
+      shiny::div(
+        id = "systemic-view",
+        icon_button("systemic-zoom-in", "magnifying-glass-plus", labels$zoom_in),
+        icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
+        icon_button("systemic-fit", "expand", labels$fit)
+      ),
       shiny::div(class = "systemic-title", shiny::textOutput("title", inline = TRUE)),
       do.call(menu, c(
         list(label("language")),
@@ -94,6 +101,7 @@ app_ui <- function(language = "en") {
           names(languages), languages
         ))
       )),
+      icon_button("systemic-tour", "circle-question", labels$tour),
       shiny::div(class = "systemic-hidden", shiny::fileInput(
         "open_file", NULL,
         accept = c(".systemic", ".sysmap", ".yml", ".yaml")
@@ -104,7 +112,7 @@ app_ui <- function(language = "en") {
       border = FALSE,
       padding = 0,
       sidebar = bslib::sidebar(
-        position = "right", width = 440, open = "always",
+        position = "right", width = 440, open = "always", class = "systemic-sidebar",
         bslib::navset_underline(
           id = "panel",
           bslib::nav_panel(label("selection"), value = "selection", shiny::uiOutput("selection")),
@@ -132,9 +140,9 @@ app_ui <- function(language = "en") {
   )
 }
 
-menu <- function(title, ...) {
+menu <- function(title, ..., id = NULL) {
   shiny::div(
-    class = "dropdown",
+    id = id, class = "dropdown",
     shiny::tags$button(
       type = "button", class = "btn btn-sm dropdown-toggle",
       `data-bs-toggle` = "dropdown", `aria-expanded` = "false", title
@@ -283,7 +291,9 @@ app_server <- function(open) {
     set_language <- function(value) {
       language(match_language(value))
       session$sendCustomMessage("systemic:labels", localized(
-        list(language = language(), labels = static_labels(language()))
+        list(
+          language = language(), labels = static_labels(language()), tour = tour_steps()
+        )
       ))
     }
 

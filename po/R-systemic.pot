@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:22\n"
+"POT-Creation-Date: 2026-12-14 09:29\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -299,6 +299,18 @@ msgstr ""
 msgid "History"
 msgstr ""
 
+msgid "Take a tour"
+msgstr ""
+
+msgid "Next"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "Done"
+msgstr ""
+
 msgid "Drag to another entity to relate them"
 msgstr ""
 
@@ -330,6 +342,60 @@ msgid "Causal relationship"
 msgstr ""
 
 msgid "File {.file {file}} does not exist"
+msgstr ""
+
+msgid "Welcome"
+msgstr ""
+
+msgid "A system map shows entities, and the relationships between them. This tour shows how to make one. It does not change your map."
+msgstr ""
+
+msgid "Files"
+msgstr ""
+
+msgid "Start a new map, open a file, or open one of the examples. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."
+msgstr ""
+
+msgid "Add entities"
+msgstr ""
+
+msgid "This button adds an entity. You can also double-click the background of the map."
+msgstr ""
+
+msgid "The map"
+msgstr ""
+
+msgid "Drag entities to move them. To relate two entities, drag the orange dot of one of them to the other. Press Delete to remove what is selected."
+msgstr ""
+
+msgid "Find your way"
+msgstr ""
+
+msgid "Zoom in, zoom out, or show the whole map."
+msgstr ""
+
+msgid "Places the entities for you, in one of several layouts. This moves all of them."
+msgstr ""
+
+msgid "Properties"
+msgstr ""
+
+msgid "What you select is described here, and can be edited. Add any other field that you need, with text or YAML as its value."
+msgstr ""
+
+msgid "Entities and relationships have a type, which gives them their colors, lines and arrows."
+msgstr ""
+
+msgid "Record a version when you reach a point that you may want to come back to. Restoring a version never loses the others."
+msgstr ""
+
+msgid "Problems in the map, such as a type or a level that is not defined."
+msgstr ""
+
+msgid "Is it saved?"
+msgstr ""
+
+msgid "The file, and the changes that are not saved yet. You can take this tour again with the question mark at the top."
 msgstr ""
 
 msgid "Item %d has no %s."

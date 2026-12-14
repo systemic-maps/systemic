@@ -340,7 +340,8 @@ $(function () {
   document.addEventListener('keydown', function (event) {
     const typing = event.target.closest('input, textarea, select, .modal');
     const selected = cy.elements(':selected').first();
-    if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && selected.nonempty()) {
+    const touring = document.body.classList.contains('driver-active');
+    if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && !touring && selected.nonempty()) {
       event.preventDefault();
       send('map_remove', selected.id());
     }
@@ -393,10 +394,53 @@ $(function () {
     }
   });
 
+  // Tour ------------------------------------------------------------------
+
+  let tour = null; // the steps and labels, in the language of the page
+
+  function showTab(name) {
+    const link = document.querySelector('.systemic-sidebar [data-value="' + name + '"]');
+    if (link && !link.classList.contains('active')) {
+      link.click();
+    }
+  }
+
+  document.getElementById('systemic-tour').addEventListener('click', function () {
+    if (!tour) {
+      return;
+    }
+    this.blur();
+    const active = document.querySelector('.systemic-sidebar .nav-link.active');
+    const tab = active ? active.dataset.value : 'selection';
+
+    window.driver.js.driver({
+      steps: tour.tour.map(function (step) {
+        return {
+          element: step.element || undefined,
+          popover: { title: step.title, description: step.text },
+          onHighlightStarted: function () {
+            if (step.tab) {
+              showTab(step.tab);
+            }
+          }
+        };
+      }),
+      showProgress: true,
+      progressText: '{{current}} / {{total}}',
+      nextBtnText: tour.labels.next_step,
+      prevBtnText: tour.labels.previous_step,
+      doneBtnText: tour.labels.last_step,
+      disableActiveInteraction: true,
+      stagePadding: 4,
+      onDestroyed: function () { showTab(tab); }
+    }).drive();
+  });
+
   // Language --------------------------------------------------------------
 
   Shiny.addCustomMessageHandler('systemic:labels', function (message) {
     document.documentElement.lang = message.language;
+    tour = message;
     document.querySelectorAll('[data-label]').forEach(function (element) {
       element.textContent = message.labels[element.dataset.label];
     });
@@ -405,7 +449,8 @@ $(function () {
       [removeButton, 'remove'],
       [document.getElementById('systemic-zoom-in'), 'zoom_in'],
       [document.getElementById('systemic-zoom-out'), 'zoom_out'],
-      [document.getElementById('systemic-fit'), 'fit']
+      [document.getElementById('systemic-fit'), 'fit'],
+      [document.getElementById('systemic-tour'), 'tour']
     ].forEach(function (pair) {
       pair[0].title = message.labels[pair[1]];
       pair[0].setAttribute('aria-label', message.labels[pair[1]]);
