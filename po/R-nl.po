@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 08:37\n"
-"PO-Revision-Date: 2026-12-14 08:37\n"
+"POT-Creation-Date: 2026-12-14 08:43\n"
+"PO-Revision-Date: 2026-12-14 08:43\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -120,6 +120,42 @@ msgstr "Sleep entiteiten om ze te verplaatsen, sleep de achtergrond om de kaart 
 
 msgid "Press Delete to remove what is selected."
 msgstr "Druk op Delete om de selectie te verwijderen."
+
+msgid "Line style"
+msgstr "Lijnstijl"
+
+msgid "solid"
+msgstr "doorgetrokken"
+
+msgid "dashed"
+msgstr "gestreept"
+
+msgid "dotted"
+msgstr "gestippeld"
+
+msgid "Arrow"
+msgstr "Pijl"
+
+msgid "triangle"
+msgstr "driehoek"
+
+msgid "open arrow"
+msgstr "open pijl"
+
+msgid "square"
+msgstr "vierkant"
+
+msgid "circle"
+msgstr "cirkel"
+
+msgid "diamond"
+msgstr "ruit"
+
+msgid "bar"
+msgstr "streep"
+
+msgid "none"
+msgstr "geen"
 
 msgid "new_type_id"
 msgstr "nieuw_type_id"

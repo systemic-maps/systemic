@@ -195,7 +195,33 @@ types_form <- function(x) {
             color = default_colors[[section]][[name]]
           )
         })),
-        if (section == "entityTypes") contrast_note(entity_colors(x, type[[nested]]))
+        if (section == "entityTypes") {
+          contrast_note(entity_colors(x, type[[nested]]))
+        } else {
+          shiny::div(
+            class = "systemic-colors",
+            field_control(
+              c(path, nested), "style", type[[nested]]$style, gettext("Line style"),
+              choices = c(
+                stats::setNames("solid", gettext("solid")),
+                stats::setNames("dashed", gettext("dashed")),
+                stats::setNames("dotted", gettext("dotted"))
+              )
+            ),
+            field_control(
+              c(path, nested), "arrowhead", type[[nested]]$arrowhead, gettext("Arrow"),
+              choices = c(
+                stats::setNames("triangle", gettext("triangle")),
+                stats::setNames("arrow", gettext("open arrow")),
+                stats::setNames("square", gettext("square")),
+                stats::setNames("circle", gettext("circle")),
+                stats::setNames("diamond", gettext("diamond")),
+                stats::setNames("tee", gettext("bar")),
+                stats::setNames("none", gettext("none"))
+              )
+            )
+          )
+        }
       )
     })
     shiny::tagList(

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 08:37\n"
+"POT-Creation-Date: 2026-12-14 08:43\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -120,6 +120,42 @@ msgid "Drag entities to move them, the background to pan, and scroll to zoom."
 msgstr ""
 
 msgid "Press Delete to remove what is selected."
+msgstr ""
+
+msgid "Line style"
+msgstr ""
+
+msgid "solid"
+msgstr ""
+
+msgid "dashed"
+msgstr ""
+
+msgid "dotted"
+msgstr ""
+
+msgid "Arrow"
+msgstr ""
+
+msgid "triangle"
+msgstr ""
+
+msgid "open arrow"
+msgstr ""
+
+msgid "square"
+msgstr ""
+
+msgid "circle"
+msgstr ""
+
+msgid "diamond"
+msgstr ""
+
+msgid "bar"
+msgstr ""
+
+msgid "none"
 msgstr ""
 
 msgid "new_type_id"

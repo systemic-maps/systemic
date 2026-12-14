@@ -48,3 +48,4 @@
 .systemic-check.error { border-color: #dc3545; background: #fdecee; }
 .systemic-check code { margin-left: 0.5rem; }
 #yaml { margin-top: 0.75rem; white-space: pre; }
+.systemic-colors .systemic-row { min-width: 3rem; }

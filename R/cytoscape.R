@@ -7,7 +7,8 @@ systemic_to_cytoscape <- function(x) {
       cytoscape_type_styles(x, "entityTypes", "node", node_aesthetics),
       cytoscape_type_styles(x, "relationshipTypes", "edge", edge_aesthetics),
       cytoscape_selection_styles()
-    )
+    ),
+    curved = identical(x$global_aesthetics$aesthetics_graph$splines, "curved")
   )
 }
 
@@ -75,18 +76,46 @@ edge_aesthetics <- c(
   color    = "line-color",
   fgcolor  = "color",
   style    = "line-style",
+  arrowhead = "target-arrow-shape",
+  arrowtail = "source-arrow-shape",
   fontsize = "font-size",
   fontname = "font-family",
   penwidth = "width"
 )
 
+# Values that Cytoscape.js names differently: those of Dot, and those of the
+# SYSTEMplate. Others are used as is.
+cytoscape_values <- list(
+  shape = c(
+    box = "rectangle", rect = "rectangle", square = "rectangle", oval = "ellipse",
+    circle = "ellipse", "round rectangle" = "round-rectangle"
+  ),
+  arrow = c(
+    normal = "triangle", arrow = "chevron", open = "chevron", dot = "circle", box = "square"
+  )
+)
+
+cytoscape_value <- function(value, name) {
+  known <- switch(name,
+    shape = cytoscape_values$shape,
+    arrowhead = ,
+    arrowtail = cytoscape_values$arrow
+  )
+  value <- as_text(value)
+  if (value %in% names(known)) return(known[[value]])
+  # Cytoscape.js ignores colors that have an alpha channel: leave it out.
+  sub("^(#[0-9a-fA-F]{6})[0-9a-fA-F]{2}$", "\\1", value)
+}
+
 cytoscape_aesthetics <- function(aesthetics, mapping) {
   if (!is_mapping(aesthetics)) return(list())
   values <- aesthetics[intersect(names(mapping), names(aesthetics))]
   values <- values[vapply(values, function(value) nzchar(as_text(value)), logical(1))]
+  values <- Map(cytoscape_value, values, names(values))
   names(values) <- mapping[names(values)]
   if (!is.null(values[["line-color"]])) {
     values[["target-arrow-color"]] <- values[["line-color"]]
+    values[["source-arrow-color"]] <- values[["line-color"]]
   }
   values
 }

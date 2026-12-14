@@ -74,7 +74,16 @@ $(function () {
 
   Shiny.addCustomMessageHandler('systemic:map', function (config) {
     applying = true;
-    cy.style().fromJson(config.style).update();
+    curved = config.curved;
+    const style = cy.style().fromJson(config.style);
+    if (curved) {
+      style.selector('edge[curve]').style({
+        'curve-style': 'unbundled-bezier',
+        'control-point-weights': 0.5,
+        'control-point-distances': 'data(curve)'
+      });
+    }
+    style.update();
 
     let missing = cy.collection();
     cy.batch(function () {
@@ -110,8 +119,32 @@ $(function () {
       hovered = null;
       fit();
     }
+    if (curved) {
+      curve(cy.edges());
+    }
     applying = false;
     placeTools();
+  });
+
+  // Curved relationships all bend to the same side of their direction, so that
+  // loops look like loops. Long ones bend more.
+  let curved = false;
+
+  function curve(edges) {
+    edges.forEach(function (edge) {
+      const from = edge.source().position();
+      const to = edge.target().position();
+      const length = Math.hypot(to.x - from.x, to.y - from.y);
+      if (length > 0) {
+        edge.data('curve', Math.round(-0.45 * length));
+      }
+    });
+  }
+
+  cy.on('position', 'node', function (event) {
+    if (curved && !event.target.hasClass('eh-ghost')) {
+      curve(event.target.connectedEdges());
+    }
   });
 
   // Selecting and moving --------------------------------------------------
