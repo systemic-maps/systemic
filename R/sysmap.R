@@ -1,12 +1,12 @@
 # A document is what the editor works on: a map and its versions, oldest
-# first. Each version has a number, a date, a message, a summary of the
-# changes, and the text of the map, as a SYSTEMIC file.
+# first. Each version has a number, a date, a message, the count of its changes,
+# and the text of the map, as a SYSTEMIC file.
 #
 # A .systemic file only has the map. A .sysmap file (provisional) has both. It
 # is a zip archive:
 #
 #   map.systemic            the current map
-#   history/index.yml       number, file, date, message and changes of each version
+#   history/index.yml       number, file, date and message of each version
 #   history/0001.systemic   the first version, and so on
 #
 # Versions are whole files rather than differences, so that they can be read
@@ -27,7 +27,7 @@ read_document <- function(file, name = basename(file)) {
   # The first version is the text as it was opened, with its comments.
   doc <- list(map = read_systemic(file), versions = list())
   text <- paste(readLines(file, encoding = "UTF-8", warn = FALSE), collapse = "\n")
-  record_version(doc, paste("Opened", name), text = text)
+  record_version(doc, gettextf("Opened %s", name), text = text)
 }
 
 record_version <- function(doc, message, text = format_systemic(doc$map)) {
@@ -37,7 +37,7 @@ record_version <- function(doc, message, text = format_systemic(doc$map)) {
     version = max(0L, numbers) + 1L,
     date = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     message = message,
-    changes = describe_changes(previous, doc$map),
+    changes = count_changes(previous, doc$map),
     text = text
   )))
   doc
@@ -46,8 +46,11 @@ record_version <- function(doc, message, text = format_systemic(doc$map)) {
 # NULL when there is no version, or when the last one cannot be read.
 last_version_map <- function(doc) {
   if (length(doc$versions) == 0L) return(NULL)
-  text <- doc$versions[[length(doc$versions)]]$text
-  tryCatch(parse_systemic(text, "version"), error = function(e) NULL)
+  version_map(doc$versions[[length(doc$versions)]])
+}
+
+version_map <- function(version) {
+  tryCatch(parse_systemic(version$text, "version"), error = function(e) NULL)
 }
 
 write_sysmap <- function(doc, file) {
@@ -63,7 +66,7 @@ write_sysmap <- function(doc, file) {
   write_text(format_systemic(doc$map), "map.systemic")
   index <- Map(function(version, path) {
     write_text(version$text, path)
-    c(version[c("version", "date", "message", "changes")], list(file = path))
+    c(version[c("version", "date", "message")], list(file = path))
   }, doc$versions, files)
   write_text(
     yaml_format(list(sysmap_version = "0.1", versions = unname(index))),
@@ -75,7 +78,7 @@ write_sysmap <- function(doc, file) {
   zip::zip(target, c("map.systemic", "history/index.yml", files), root = dir)
   on.exit(unlink(target), add = TRUE)
   if (!file.copy(target, file, overwrite = TRUE)) {
-    cli::cli_abort("Could not write {.file {file}}.")
+    cli::cli_abort(gettext("Could not write {.file {file}}."))
   }
   invisible(file)
 }
@@ -89,7 +92,7 @@ read_sysmap <- function(file) {
   # Only files with an expected name are extracted, without their path.
   read_text <- function(path) {
     if (!path %in% archive) {
-      cli::cli_abort("This is not a valid .sysmap file: it has no {.file {path}}.")
+      cli::cli_abort(gettext("This is not a valid .sysmap file: it has no {.file {path}}."))
     }
     utils::unzip(file, files = path, exdir = dir, junkpaths = TRUE)
     paste(readLines(file.path(dir, basename(path)), encoding = "UTF-8", warn = FALSE), collapse = "\n")
@@ -101,29 +104,36 @@ read_sysmap <- function(file) {
     path <- as_text(version$file)
     valid <- is.integer(version$version) && grepl("^history/[0-9]+[.]systemic$", path)
     if (!valid) {
-      cli::cli_abort("This is not a valid .sysmap file: its history cannot be read.")
+      cli::cli_abort(gettext("This is not a valid .sysmap file: its history cannot be read."))
     }
     list(
       version = version$version,
       date = as_text(version$date),
       message = as_text(version$message),
-      changes = as_text(version$changes),
+      changes = NULL,
       text = read_text(path)
     )
   })
+  previous <- NULL
+  for (i in seq_along(versions)) {
+    current <- version_map(versions[[i]])
+    versions[[i]]["changes"] <- list(count_changes(previous, current))
+    previous <- current
+  }
   list(map = map, versions = versions)
 }
 
-# For example "1 entity added, 2 relationships removed, 3 entities moved".
-describe_changes <- function(old, new) {
+# Counts rather than text, so that they can be shown in any language.
+# `total` is for a version that has no previous one to compare to.
+count_changes <- function(old, new) {
+  if (is.null(new)) return(list())
   if (is.null(old)) {
-    return(paste(
-      count_of(length(new$entities), "entity", "entities"), "and",
-      count_of(length(new$relationships), "relationship", "relationships")
-    ))
+    return(list(total = c(
+      entities = length(new$entities), relationships = length(new$relationships)
+    )))
   }
 
-  compare <- function(section, one, many) {
+  compare <- function(section) {
     items <- function(x) {
       ids <- item_ids(x, section)
       stats::setNames(x[[section]], ids)[!is.na(ids) & !duplicated(ids)]
@@ -141,24 +151,49 @@ describe_changes <- function(old, new) {
       !is.null(from) && !is.null(to) && !identical(from, to)
     }, logical(1))
 
-    counts <- c(
+    c(
       added = length(setdiff(names(after), names(before))),
       removed = length(setdiff(names(before), names(after))),
       edited = sum(edited),
       moved = sum(moved)
     )
-    counts <- counts[counts > 0L]
-    sprintf("%s %s", vapply(counts, count_of, "", one, many), names(counts))
   }
 
   others <- setdiff(union(names(old), names(new)), c("entities", "relationships"))
-  others <- Filter(function(section) !identical(old[[section]], new[[section]]), others)
-  changes <- c(
-    compare("entities", "entity", "entities"),
-    compare("relationships", "relationship", "relationships"),
-    if (length(others)) paste(paste(others, collapse = ", "), "edited")
+  list(
+    entities = compare("entities"),
+    relationships = compare("relationships"),
+    others = Filter(function(section) !identical(old[[section]], new[[section]]), others)
   )
-  if (length(changes)) paste(changes, collapse = ", ") else "No change"
 }
 
-count_of <- function(n, one, many) paste(n, if (n == 1L) one else many)
+# For example "1 entity added, 2 relationships removed, metadata edited".
+format_changes <- function(changes) {
+  if (length(changes) == 0L) return("")
+  if (!is.null(changes$total)) {
+    entities <- changes$total[["entities"]]
+    relationships <- changes$total[["relationships"]]
+    return(paste(
+      c(
+        sprintf(ngettext(entities, "%d entity", "%d entities"), entities),
+        sprintf(ngettext(relationships, "%d relationship", "%d relationships"), relationships)
+      ),
+      collapse = ", "
+    ))
+  }
+
+  e <- as.list(changes$entities)
+  r <- as.list(changes$relationships)
+  # Whole sentences, as languages differ in how they put words together.
+  text <- c(
+    if (e$added) sprintf(ngettext(e$added, "%d entity added", "%d entities added"), e$added),
+    if (e$removed) sprintf(ngettext(e$removed, "%d entity removed", "%d entities removed"), e$removed),
+    if (e$edited) sprintf(ngettext(e$edited, "%d entity edited", "%d entities edited"), e$edited),
+    if (e$moved) sprintf(ngettext(e$moved, "%d entity moved", "%d entities moved"), e$moved),
+    if (r$added) sprintf(ngettext(r$added, "%d relationship added", "%d relationships added"), r$added),
+    if (r$removed) sprintf(ngettext(r$removed, "%d relationship removed", "%d relationships removed"), r$removed),
+    if (r$edited) sprintf(ngettext(r$edited, "%d relationship edited", "%d relationships edited"), r$edited),
+    if (length(changes$others)) gettextf("%s edited", paste(changes$others, collapse = ", "))
+  )
+  if (length(text)) paste(text, collapse = ", ") else gettext("No change")
+}

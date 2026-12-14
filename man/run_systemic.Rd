@@ -4,12 +4,16 @@
 \alias{run_systemic}
 \title{Launch the SYSTEMIC map editor}
 \usage{
-run_systemic(file = NULL, ...)
+run_systemic(file = NULL, language = NULL, ...)
 }
 \arguments{
 \item{file}{Path to a \code{.systemic} or \code{.sysmap} file to open. By default,
 the editor starts with an empty map. A \code{.sysmap} file is provisional: it
 is a zip archive with a map and its earlier versions.}
+
+\item{language}{\code{"en"} or \code{"nl"}. By default, the language that the browser
+prefers. It can also be set in the address, with \code{?lang=nl}, and changed in
+the editor.}
 
 \item{...}{Passed to the \code{options} of \code{\link[shiny:shinyApp]{shiny::shinyApp()}}, for example
 \code{port} or \code{launch.browser}.}

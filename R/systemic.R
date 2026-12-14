@@ -29,7 +29,7 @@ parse_systemic <- function(text, file) {
 
   if (!is.list(data) || !is.list(data[["SYSTEMIC"]]) || is.null(names(data[["SYSTEMIC"]]))) {
     cli::cli_abort(
-      "{.file {file}} is not a SYSTEMIC file: it has no {.field SYSTEMIC} node."
+      gettext("{.file {file}} is not a SYSTEMIC file: it has no {.field SYSTEMIC} node.")
     )
   }
   data <- data[["SYSTEMIC"]]
@@ -39,7 +39,7 @@ parse_systemic <- function(text, file) {
     ok <- is.null(items) ||
       (is.list(items) && is.null(names(items)) && all(vapply(items, is_mapping, logical(1))))
     if (!ok) {
-      cli::cli_abort("{.field {section}} must be a sequence of mappings in {.file {file}}.")
+      cli::cli_abort(gettext("{.field {section}} must be a sequence of mappings in {.file {file}}."))
     }
   }
 
@@ -103,17 +103,17 @@ new_systemic <- function() {
   structure(
     list(
       systemic_version = "1.0",
-      metadata = list(project_title = "Untitled map"),
+      metadata = list(project_title = gettext("Untitled map")),
       entities = list(),
       relationships = list(),
       entityTypes = list(list(
         entityType_id = "entity",
-        entityType_label = "Entity",
+        entityType_label = gettext("Entity"),
         entityType_aesthetics = list(fgcolor = "#222222", fillcolor = "#DCE8F2")
       )),
       relationshipTypes = list(list(
         relationshipType_id = "causal",
-        relationshipType_label = "Causal relationship",
+        relationshipType_label = gettext("Causal relationship"),
         relationshipType_aesthetics = list(color = "#555555")
       ))
     ),

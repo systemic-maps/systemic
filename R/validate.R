@@ -23,13 +23,13 @@ validate_systemic <- function(x) {
   for (section in names(item_prefixes)) {
     ids <- item_ids(x, section)
     for (i in which(is.na(ids))) {
-      report("error", section, NA_character_, sprintf("Item %d has no %s.", i, id_field(section)))
+      report("error", section, NA_character_, gettextf("Item %d has no %s.", i, id_field(section)))
     }
     for (id in unique(ids[duplicated(ids) & !is.na(ids)])) {
-      report("error", section, id, "Identifier is used more than once.")
+      report("error", section, id, gettext("Identifier is used more than once."))
     }
     for (id in unique(ids[!is.na(ids) & !grepl("^[a-zA-Z][a-zA-Z0-9_]*$", ids)])) {
-      report("error", section, id, "Identifier must be letters, digits and _, starting with a letter.")
+      report("error", section, id, gettext("Identifier must be letters, digits and _, starting with a letter."))
     }
   }
 
@@ -39,9 +39,9 @@ validate_systemic <- function(x) {
     for (i in seq_along(ids)) {
       value <- x[[section]][[i]][[field]]
       if (is.null(value)) {
-        if (severity == "error") report(severity, section, ids[[i]], sprintf("%s is missing.", field))
+        if (severity == "error") report(severity, section, ids[[i]], gettextf("%s is missing.", field))
       } else if (!is.atomic(value) || length(value) != 1L || !value %in% known) {
-        report(severity, section, ids[[i]], sprintf(
+        report(severity, section, ids[[i]], gettextf(
           "%s \"%s\" is not defined in %s.", field, paste(unlist(value), collapse = ", "), target
         ))
       }

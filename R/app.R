@@ -6,6 +6,9 @@
 #' @param file Path to a `.systemic` or `.sysmap` file to open. By default,
 #'   the editor starts with an empty map. A `.sysmap` file is provisional: it
 #'   is a zip archive with a map and its earlier versions.
+#' @param language `"en"` or `"nl"`. By default, the language that the browser
+#'   prefers. It can also be set in the address, with `?lang=nl`, and changed in
+#'   the editor.
 #' @param ... Passed to the `options` of [shiny::shinyApp()], for example
 #'   `port` or `launch.browser`.
 #'
@@ -17,17 +20,34 @@
 #'   run_systemic()
 #'   run_systemic(example_systemic())
 #' }
-run_systemic <- function(file = NULL, ...) {
-  initial <- if (is.null(file)) new_document() else read_document(file)
-  shiny::shinyApp(app_ui(), app_server(initial), options = list(...))
+run_systemic <- function(file = NULL, language = NULL, ...) {
+  if (!is.null(language)) language <- match.arg(language, names(languages))
+  # Each session opens the document, in its own language.
+  open <- if (is.null(file)) {
+    new_document
+  } else {
+    file <- normalizePath(check_file_exist(file))
+    function() read_document(file)
+  }
+  open() # fail now rather than in the browser
+
+  ui <- function(request) {
+    if (is.null(language)) language <- request_language(request)
+    with_language(language, app_ui(language))
+  }
+  shiny::shinyApp(ui, app_server(open), options = list(...))
 }
 
-app_ui <- function() {
+app_ui <- function(language = "en") {
+  labels <- static_labels(language)
+  label <- function(name) shiny::span(`data-label` = name, labels[[name]])
+
   www <- system.file("app", "www", package = "systemic", mustWork = TRUE)
   shiny::addResourcePath("systemic", www)
 
   bslib::page_fillable(
     title = "SYSTEMIC",
+    lang = language,
     theme = bslib::bs_theme(version = 5, preset = "bootstrap"),
     padding = 0,
     gap = 0,
@@ -42,28 +62,35 @@ app_ui <- function() {
       class = "systemic-bar",
       shiny::span(class = "systemic-brand", "systemic"),
       menu(
-        "File",
-        shiny::actionLink("new_map", "New", class = "dropdown-item"),
-        menu_item("open_button", "Open\u2026"),
-        shiny::actionLink("open_example", "Open the example", class = "dropdown-item"),
+        label("file"),
+        shiny::actionLink("new_map", label("new"), class = "dropdown-item"),
+        menu_item("open_button", label("open")),
+        shiny::actionLink("open_example", label("open_example"), class = "dropdown-item"),
         shiny::tags$hr(class = "dropdown-divider"),
-        shiny::downloadLink("save_sysmap", "Save with history (.sysmap)", class = "dropdown-item"),
-        shiny::downloadLink("export", "Save as YAML (.systemic)", class = "dropdown-item")
+        shiny::downloadLink("save_sysmap", label("save_sysmap"), class = "dropdown-item"),
+        shiny::downloadLink("export", label("save_systemic"), class = "dropdown-item")
       ),
       menu(
-        "Arrange",
-        menu_item(NULL, "Hierarchy", `data-layout` = "breadthfirst"),
-        menu_item(NULL, "Force-directed", `data-layout` = "cose"),
-        menu_item(NULL, "Circle", `data-layout` = "circle"),
-        menu_item(NULL, "Concentric", `data-layout` = "concentric"),
-        menu_item(NULL, "Grid", `data-layout` = "grid"),
+        label("arrange"),
+        menu_item(NULL, label("hierarchy"), `data-layout` = "breadthfirst"),
+        menu_item(NULL, label("force"), `data-layout` = "cose"),
+        menu_item(NULL, label("circle"), `data-layout` = "circle"),
+        menu_item(NULL, label("concentric"), `data-layout` = "concentric"),
+        menu_item(NULL, label("grid"), `data-layout` = "grid"),
         shiny::tags$hr(class = "dropdown-divider"),
-        menu_item("systemic-fit", "Fit to window")
+        menu_item("systemic-fit", label("fit"))
       ),
       shiny::tags$button(
-        id = "add_entity", type = "button", class = "btn btn-sm btn-primary", "+ Entity"
+        id = "add_entity", type = "button", class = "btn btn-sm btn-primary", label("add_entity")
       ),
       shiny::div(class = "systemic-title", shiny::textOutput("title", inline = TRUE)),
+      do.call(menu, c(
+        list(label("language")),
+        unname(Map(
+          function(id, name) menu_item(NULL, name, `data-language` = id, lang = id),
+          names(languages), languages
+        ))
+      )),
       shiny::div(class = "systemic-hidden", shiny::fileInput(
         "open_file", NULL,
         accept = c(".systemic", ".sysmap", ".yml", ".yaml")
@@ -77,10 +104,10 @@ app_ui <- function() {
         position = "right", width = 420, open = "always",
         bslib::navset_underline(
           id = "panel",
-          bslib::nav_panel("Selection", value = "selection", shiny::uiOutput("selection")),
-          bslib::nav_panel("Types", value = "types", shiny::uiOutput("types")),
-          bslib::nav_panel("Project", value = "project", shiny::uiOutput("project")),
-          bslib::nav_panel("History", value = "history", shiny::uiOutput("history")),
+          bslib::nav_panel(label("selection"), value = "selection", shiny::uiOutput("selection")),
+          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
+          bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
+          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
           bslib::nav_panel(
             shiny::uiOutput("checks_title", inline = TRUE),
             value = "checks", shiny::uiOutput("checks")
@@ -112,13 +139,18 @@ menu_item <- function(id, label, ...) {
   shiny::tags$button(id = id, type = "button", class = "dropdown-item", ..., label)
 }
 
-app_server <- function(initial) {
+# `open` is a function that returns the document to start with.
+app_server <- function(open) {
   function(input, output, session) {
-    map <- shiny::reactiveVal(initial$map)
-    versions <- shiny::reactiveVal(initial$versions)
+    # NULL until the browser says which language the page is in.
+    language <- shiny::reactiveVal(NULL)
+    localized <- function(code) with_language(shiny::req(language()), code)
+
+    map <- shiny::reactiveVal(NULL)
+    versions <- shiny::reactiveVal(NULL)
     # The map as it is in the last version, to know if there is something to
     # record.
-    recorded <- shiny::reactiveVal(last_version_map(initial))
+    recorded <- shiny::reactiveVal(NULL)
     selected <- shiny::reactiveVal(NULL)
     # Forms are rendered again when this changes, not at each edit, so that
     # the field being edited keeps the focus.
@@ -165,28 +197,45 @@ app_server <- function(initial) {
       errors <- sum(validate_systemic(x)$severity == "error")
       if (errors > 0L) {
         shiny::showNotification(
-          sprintf("This map has %d error(s), see Checks.", errors),
+          sprintf(ngettext(
+            errors, "This map has %d error, see Checks.", "This map has %d errors, see Checks."
+          ), errors),
           type = "warning"
         )
       }
     }
 
-    # An edit that fails must not end the session.
+    # Runs code in the language of the session. An edit that fails must not end
+    # the session.
     attempt <- function(code) {
-      tryCatch(code, error = function(e) {
+      tryCatch(localized(code), error = function(e) {
         if (inherits(e, "shiny.silent.error")) stop(e)
         shiny::showNotification(cli::ansi_strip(conditionMessage(e)), type = "error")
       })
     }
 
+    # Language --------------------------------------------------------------
+
+    set_language <- function(value) {
+      language(match_language(value))
+      session$sendCustomMessage("systemic:labels", localized(
+        list(language = language(), labels = static_labels(language()))
+      ))
+    }
+
+    shiny::observeEvent(input$language, set_language(input$language))
+
     # Files -----------------------------------------------------------------
 
-    shiny::observeEvent(input$map_ready, shiny::isolate(show_map(map())), once = TRUE)
-    shiny::observeEvent(input$new_map, open_document(new_document()))
-    shiny::observeEvent(input$open_example, open_document(read_document(example_systemic())))
+    shiny::observeEvent(input$map_ready, {
+      set_language(input$map_ready)
+      attempt(open_document(open()))
+    }, once = TRUE)
+    shiny::observeEvent(input$new_map, attempt(open_document(new_document())))
+    shiny::observeEvent(input$open_example, attempt(open_document(read_document(example_systemic()))))
     shiny::observeEvent(input$open_file, attempt({
       open_document(read_document(input$open_file$datapath, input$open_file$name))
-      shiny::showNotification(paste("Opened", input$open_file$name), duration = 3)
+      shiny::showNotification(gettextf("Opened %s", input$open_file$name), duration = 3)
     }))
 
     file_name <- function(extension) {
@@ -203,17 +252,17 @@ app_server <- function(initial) {
     output$save_sysmap <- shiny::downloadHandler(
       filename = function() file_name(".sysmap"),
       content = function(file) {
-        if (!identical(map(), recorded())) record("Saved")
+        if (!identical(map(), recorded())) localized(record(gettext("Saved")))
         write_sysmap(document(), file)
       }
     )
 
     # History ---------------------------------------------------------------
 
-    shiny::observeEvent(input$version_record, {
+    shiny::observeEvent(input$version_record, attempt({
       message <- trimws(input$version_record)
-      record(if (nzchar(message)) message else "Recorded")
-    })
+      record(if (nzchar(message)) message else gettext("Recorded"))
+    }))
 
     # Restoring adds versions, it never removes any.
     shiny::observeEvent(input$version_restore, attempt({
@@ -222,17 +271,17 @@ app_server <- function(initial) {
       shiny::req(version)
       restored <- parse_systemic(version$text, version$message)
       if (!identical(map(), recorded())) {
-        record(sprintf("Before restoring version %d", number))
+        record(gettextf("Before restoring version %d", number))
       }
       map(restored)
-      record(sprintf("Restored version %d", number))
+      record(gettextf("Restored version %d", number))
       show_map(restored)
-      shiny::showNotification(sprintf("Restored version %d", number), duration = 3)
+      shiny::showNotification(gettextf("Restored version %d", number), duration = 3)
     }))
 
-    output$history <- shiny::renderUI({
+    output$history <- shiny::renderUI(localized({
       history_form(versions(), !identical(map(), recorded()))
-    })
+    }))
 
     # Canvas ----------------------------------------------------------------
 
@@ -269,7 +318,7 @@ app_server <- function(initial) {
       update_map(added$x)
     }))
 
-    shiny::observeEvent(input$map_remove, {
+    shiny::observeEvent(input$map_remove, attempt({
       id <- input$map_remove
       if (id %in% item_ids(map(), "entities")) {
         section <- "entities"
@@ -277,25 +326,29 @@ app_server <- function(initial) {
         connected <- length(map()$relationships) -
           length(remove_item(map(), section, id)$relationships)
         text <- sprintf(
-          "\u201c%s\u201d and its %d relationship(s) will be removed.",
+          ngettext(
+            connected,
+            "\"%s\" and its %d relationship will be removed.",
+            "\"%s\" and its %d relationships will be removed."
+          ),
           if (nzchar(what)) what else id, connected
         )
       } else {
         shiny::req(id %in% item_ids(map(), "relationships"))
         section <- "relationships"
-        text <- "This relationship will be removed."
+        text <- gettext("This relationship will be removed.")
       }
       pending_removal <<- list(section = section, id = id)
       shiny::showModal(shiny::modalDialog(
-        title = if (section == "entities") "Remove entity?" else "Remove relationship?",
+        title = if (section == "entities") gettext("Remove entity?") else gettext("Remove relationship?"),
         text,
         footer = shiny::tagList(
-          shiny::modalButton("Cancel"),
-          shiny::actionButton("confirm_remove", "Remove", class = "btn-danger")
+          shiny::modalButton(gettext("Cancel")),
+          shiny::actionButton("confirm_remove", gettext("Remove"), class = "btn-danger")
         ),
         easyClose = TRUE
       ))
-    })
+    }))
 
     shiny::observeEvent(input$confirm_remove, {
       shiny::removeModal()
@@ -324,9 +377,9 @@ app_server <- function(initial) {
       add <- input$field_add
       path <- unlist(add$path)
       name <- trimws(add$field)
-      if (!nzchar(name)) cli::cli_abort("Give the field a name.")
+      if (!nzchar(name)) cli::cli_abort(gettext("Give the field a name."))
       if (name %in% names(get_at(map(), path))) {
-        cli::cli_abort("There is already a field {.field {name}}.")
+        cli::cli_abort(gettext("There is already a field {.field {name}}."))
       }
       update_map(set_field(map(), path, name, parse_input(add$value)), refresh = TRUE)
     }))
@@ -338,39 +391,41 @@ app_server <- function(initial) {
       )
     }))
 
-    output$selection <- shiny::renderUI({
+    output$selection <- shiny::renderUI(localized({
       forms()
       item <- selected()
-      if (is.null(item)) return(selection_help())
       x <- shiny::isolate(map())
-      shiny::req(item$id %in% item_ids(x, item$section))
-      item_form(x, item$section, item$id)
-    })
+      if (is.null(item)) {
+        selection_help()
+      } else if (item$id %in% item_ids(x, item$section)) {
+        item_form(x, item$section, item$id)
+      }
+    }))
 
-    output$types <- shiny::renderUI({
+    output$types <- shiny::renderUI(localized({
       forms()
       types_form(shiny::isolate(map()))
-    })
+    }))
 
-    output$project <- shiny::renderUI({
+    output$project <- shiny::renderUI(localized({
       forms()
       project_form(shiny::isolate(map()))
-    })
+    }))
 
     # Views of the whole map ------------------------------------------------
 
-    problems <- shiny::reactive(validate_systemic(map()))
+    problems <- shiny::reactive(localized(validate_systemic(map())))
 
     output$title <- shiny::renderText(as_text(map()$metadata$project_title))
-    output$yaml <- shiny::renderText(format_systemic(map()))
-    output$checks_title <- shiny::renderUI({
+    output$yaml <- shiny::renderText(format_systemic(shiny::req(map())))
+    output$checks_title <- shiny::renderUI(localized({
       n <- nrow(problems())
       error <- any(problems()$severity == "error")
-      shiny::tagList("Checks", if (n > 0L) shiny::span(
+      shiny::tagList(gettext("Checks"), if (n > 0L) shiny::span(
         class = paste("badge", if (error) "text-bg-danger" else "text-bg-warning"), n
       ))
-    })
-    output$checks <- shiny::renderUI(checks_list(problems()))
+    }))
+    output$checks <- shiny::renderUI(localized(checks_list(problems())))
     shiny::outputOptions(output, "checks_title", suspendWhenHidden = FALSE)
   }
 }

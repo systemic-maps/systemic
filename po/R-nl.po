@@ -1,0 +1,336 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: systemic 0.0.0.9000\n"
+"POT-Creation-Date: 2026-12-14 08:33\n"
+"PO-Revision-Date: 2026-12-14 08:33\n"
+"Language-Team: Dutch\n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Opened %s"
+msgstr "%s geopend"
+
+msgid "Saved"
+msgstr "Opgeslagen"
+
+msgid "Recorded"
+msgstr "Vastgelegd"
+
+msgid "Before restoring version %d"
+msgstr "Vóór het herstellen van versie %d"
+
+msgid "Restored version %d"
+msgstr "Versie %d hersteld"
+
+msgid "This relationship will be removed."
+msgstr "Deze relatie wordt verwijderd."
+
+msgid "Remove entity?"
+msgstr "Entiteit verwijderen?"
+
+msgid "Remove relationship?"
+msgstr "Relatie verwijderen?"
+
+msgid "Cancel"
+msgstr "Annuleren"
+
+msgid "Remove"
+msgstr "Verwijderen"
+
+msgid "Give the field a name."
+msgstr "Geef het veld een naam."
+
+msgid "There is already a field {.field {name}}."
+msgstr "Er is al een veld {.field {name}}."
+
+msgid "Checks"
+msgstr "Controles"
+
+msgid "There is no {.val {path[[2]]}} in {.field {path[[1]]}}."
+msgstr "{.val {path[[2]]}} bestaat niet in {.field {path[[1]]}}."
+
+msgid "New entity"
+msgstr "Nieuwe entiteit"
+
+msgid "An identifier must be letters, digits and _, starting with a letter."
+msgstr "Een identifier mag alleen letters, cijfers en _ bevatten, en moet met een letter beginnen."
+
+msgid "{.val {id}} already exists."
+msgstr "{.val {id}} bestaat al."
+
+msgid "Remove %s"
+msgstr "%s verwijderen"
+
+msgid "Additional fields"
+msgstr "Extra velden"
+
+msgid "field_name"
+msgstr "veldnaam"
+
+msgid "Name of the new field"
+msgstr "Naam van het nieuwe veld"
+
+msgid "value, or YAML: [a, b]"
+msgstr "waarde, of YAML: [a, b]"
+
+msgid "Value of the new field"
+msgstr "Waarde van het nieuwe veld"
+
+msgid "Add"
+msgstr "Toevoegen"
+
+msgid "Label"
+msgstr "Label"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Level"
+msgstr "Niveau"
+
+msgid "Temporality"
+msgstr "Temporaliteit"
+
+msgid "Description"
+msgstr "Beschrijving"
+
+msgid "Definition"
+msgstr "Definitie"
+
+msgid "Entity"
+msgstr "Entiteit"
+
+msgid "Relationship"
+msgstr "Relatie"
+
+msgid "Click an entity or a relationship to see and edit its properties."
+msgstr "Klik op een entiteit of een relatie om de eigenschappen te bekijken en te bewerken."
+
+msgid "Double-click the background to add an entity."
+msgstr "Dubbelklik op de achtergrond om een entiteit toe te voegen."
+
+msgid "Drag the orange dot of an entity to another one to relate them."
+msgstr "Sleep de oranje stip van een entiteit naar een andere entiteit om ze te verbinden."
+
+msgid "Drag entities to move them, the background to pan, and scroll to zoom."
+msgstr "Sleep entiteiten om ze te verplaatsen, sleep de achtergrond om de kaart te verschuiven, en scroll om te zoomen."
+
+msgid "Press Delete to remove what is selected."
+msgstr "Druk op Delete om de selectie te verwijderen."
+
+msgid "new_type_id"
+msgstr "nieuw_type_id"
+
+msgid "Identifier of the new type"
+msgstr "Identifier van het nieuwe type"
+
+msgid "Entity types"
+msgstr "Entiteittypen"
+
+msgid "Fill"
+msgstr "Vulling"
+
+msgid "Text"
+msgstr "Tekst"
+
+msgid "Border"
+msgstr "Rand"
+
+msgid "Relationship types"
+msgstr "Relatietypen"
+
+msgid "Line"
+msgstr "Lijn"
+
+msgid "Project"
+msgstr "Project"
+
+msgid "Title"
+msgstr "Titel"
+
+msgid "There are changes since the last version."
+msgstr "Er zijn wijzigingen sinds de laatste versie."
+
+msgid "No change since the last version."
+msgstr "Geen wijzigingen sinds de laatste versie."
+
+msgid "What changed?"
+msgstr "Wat is er gewijzigd?"
+
+msgid "Description of the version"
+msgstr "Beschrijving van de versie"
+
+msgid "Record"
+msgstr "Vastleggen"
+
+msgid "Restore"
+msgstr "Herstellen"
+
+msgid "No problem found."
+msgstr "Geen problemen gevonden."
+
+msgid "error"
+msgstr "fout"
+
+msgid "warning"
+msgstr "waarschuwing"
+
+msgid "File"
+msgstr "Bestand"
+
+msgid "New"
+msgstr "Nieuw"
+
+msgid "Open..."
+msgstr "Openen..."
+
+msgid "Open the example"
+msgstr "Voorbeeld openen"
+
+msgid "Save with history (.sysmap)"
+msgstr "Opslaan met geschiedenis (.sysmap)"
+
+msgid "Save as YAML (.systemic)"
+msgstr "Opslaan als YAML (.systemic)"
+
+msgid "Arrange"
+msgstr "Schikken"
+
+msgid "Hierarchy"
+msgstr "Hiërarchie"
+
+msgid "Force-directed"
+msgstr "Krachtgestuurd"
+
+msgid "Circle"
+msgstr "Cirkel"
+
+msgid "Concentric"
+msgstr "Concentrisch"
+
+msgid "Grid"
+msgstr "Raster"
+
+msgid "Fit to window"
+msgstr "Passend in venster"
+
+msgid "+ Entity"
+msgstr "+ Entiteit"
+
+msgid "Selection"
+msgstr "Selectie"
+
+msgid "Types"
+msgstr "Typen"
+
+msgid "History"
+msgstr "Geschiedenis"
+
+msgid "Drag to another entity to relate them"
+msgstr "Sleep naar een andere entiteit om ze te verbinden"
+
+msgid "Could not write {.file {file}}."
+msgstr "Kan {.file {file}} niet schrijven."
+
+msgid "This is not a valid .sysmap file: it has no {.file {path}}."
+msgstr "Dit is geen geldig .sysmap-bestand: {.file {path}} ontbreekt."
+
+msgid "This is not a valid .sysmap file: its history cannot be read."
+msgstr "Dit is geen geldig .sysmap-bestand: de geschiedenis kan niet worden gelezen."
+
+msgid "%s edited"
+msgstr "%s bewerkt"
+
+msgid "No change"
+msgstr "Geen wijzigingen"
+
+msgid "{.file {file}} is not a SYSTEMIC file: it has no {.field SYSTEMIC} node."
+msgstr "{.file {file}} is geen SYSTEMIC-bestand: het heeft geen {.field SYSTEMIC}-node."
+
+msgid "{.field {section}} must be a sequence of mappings in {.file {file}}."
+msgstr "{.field {section}} moet een lijst van mappings zijn in {.file {file}}."
+
+msgid "Untitled map"
+msgstr "Naamloze kaart"
+
+msgid "Causal relationship"
+msgstr "Causale relatie"
+
+msgid "File {.file {file}} does not exist"
+msgstr "Bestand {.file {file}} bestaat niet"
+
+msgid "Item %d has no %s."
+msgstr "Item %d heeft geen %s."
+
+msgid "Identifier is used more than once."
+msgstr "Identifier wordt meer dan één keer gebruikt."
+
+msgid "Identifier must be letters, digits and _, starting with a letter."
+msgstr "Identifier mag alleen letters, cijfers en _ bevatten, en moet met een letter beginnen."
+
+msgid "%s is missing."
+msgstr "%s ontbreekt."
+
+msgid "%s \"%s\" is not defined in %s."
+msgstr "%s \"%s\" is niet gedefinieerd in %s."
+
+msgid "This is not valid YAML, so the field was not changed."
+msgstr "Dit is geen geldige YAML, dus het veld is niet gewijzigd."
+
+msgid        "This map has %d error, see Checks."
+msgid_plural "This map has %d errors, see Checks."
+msgstr[0]    "Deze kaart heeft %d fout, zie Controles."
+msgstr[1]    "Deze kaart heeft %d fouten, zie Controles."
+
+msgid        "\"%s\" and its %d relationship will be removed."
+msgid_plural "\"%s\" and its %d relationships will be removed."
+msgstr[0]    "\"%s\" en %d bijbehorende relatie worden verwijderd."
+msgstr[1]    "\"%s\" en %d bijbehorende relaties worden verwijderd."
+
+msgid        "%d entity"
+msgid_plural "%d entities"
+msgstr[0]    "%d entiteit"
+msgstr[1]    "%d entiteiten"
+
+msgid        "%d relationship"
+msgid_plural "%d relationships"
+msgstr[0]    "%d relatie"
+msgstr[1]    "%d relaties"
+
+msgid        "%d entity added"
+msgid_plural "%d entities added"
+msgstr[0]    "%d entiteit toegevoegd"
+msgstr[1]    "%d entiteiten toegevoegd"
+
+msgid        "%d entity removed"
+msgid_plural "%d entities removed"
+msgstr[0]    "%d entiteit verwijderd"
+msgstr[1]    "%d entiteiten verwijderd"
+
+msgid        "%d entity edited"
+msgid_plural "%d entities edited"
+msgstr[0]    "%d entiteit bewerkt"
+msgstr[1]    "%d entiteiten bewerkt"
+
+msgid        "%d entity moved"
+msgid_plural "%d entities moved"
+msgstr[0]    "%d entiteit verplaatst"
+msgstr[1]    "%d entiteiten verplaatst"
+
+msgid        "%d relationship added"
+msgid_plural "%d relationships added"
+msgstr[0]    "%d relatie toegevoegd"
+msgstr[1]    "%d relaties toegevoegd"
+
+msgid        "%d relationship removed"
+msgid_plural "%d relationships removed"
+msgstr[0]    "%d relatie verwijderd"
+msgstr[1]    "%d relaties verwijderd"
+
+msgid        "%d relationship edited"
+msgid_plural "%d relationships edited"
+msgstr[0]    "%d relatie bewerkt"
+msgstr[1]    "%d relaties bewerkt"

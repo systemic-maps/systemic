@@ -56,7 +56,7 @@ field_control <- function(path, field, value, label = field, choices = NULL,
       if (!is_text) shiny::span(class = "systemic-kind", "YAML"),
       if (removable) shiny::tags$button(
         type = "button", class = "systemic-remove-field",
-        title = paste("Remove", field), `aria-label` = paste("Remove", field),
+        title = gettextf("Remove %s", field), `aria-label` = gettextf("Remove %s", field),
         `data-path` = to_attribute(path), `data-field` = field, "\u00d7"
       )
     ),
@@ -76,7 +76,7 @@ other_fields <- function(item, path, except) {
   fields <- setdiff(names(item), except)
   shiny::div(
     class = "systemic-others",
-    shiny::h6("Additional fields"),
+    shiny::h6(gettext("Additional fields")),
     lapply(fields, function(field) {
       field_control(path, field, item[[field]], removable = TRUE)
     }),
@@ -84,14 +84,14 @@ other_fields <- function(item, path, except) {
       class = "systemic-add-field", `data-path` = to_attribute(path),
       shiny::tags$input(
         type = "text", class = "form-control form-control-sm systemic-add-name",
-        placeholder = "field_name", `aria-label` = "Name of the new field"
+        placeholder = gettext("field_name"), `aria-label` = gettext("Name of the new field")
       ),
       shiny::tags$input(
         type = "text", class = "form-control form-control-sm systemic-add-value",
-        placeholder = "value, or YAML: [a, b]", `aria-label` = "Value of the new field"
+        placeholder = gettext("value, or YAML: [a, b]"), `aria-label` = gettext("Value of the new field")
       ),
       shiny::tags$button(
-        type = "button", class = "btn btn-sm btn-outline-primary systemic-add-button", "Add"
+        type = "button", class = "btn btn-sm btn-outline-primary systemic-add-button", gettext("Add")
       )
     )
   )
@@ -120,12 +120,12 @@ item_form <- function(x, section, id) {
 
   if (section == "entities") {
     fields <- shiny::tagList(
-      control("entity_label", "Label"),
-      control("entity_type", "Type", choices = item_choices(x, "entityTypes")),
-      control("entity_level", "Level", choices = level_choices(x)),
-      control("entity_temporality", "Temporality"),
-      control("entity_description", "Description"),
-      control("entity_definition", "Definition")
+      control("entity_label", gettext("Label")),
+      control("entity_type", gettext("Type"), choices = item_choices(x, "entityTypes")),
+      control("entity_level", gettext("Level"), choices = level_choices(x)),
+      control("entity_temporality", gettext("Temporality")),
+      control("entity_description", gettext("Description")),
+      control("entity_definition", gettext("Definition"))
     )
     known <- c(
       "entity_id", "entity_label", "entity_type", "entity_level", "entity_temporality",
@@ -134,9 +134,9 @@ item_form <- function(x, section, id) {
   } else {
     entities <- item_choices(x, "entities")
     fields <- shiny::tagList(
-      control("relationship_label", "Label"),
-      control("relationship_type", "Type", choices = item_choices(x, "relationshipTypes")),
-      control("relationship_description", "Description"),
+      control("relationship_label", gettext("Label")),
+      control("relationship_type", gettext("Type"), choices = item_choices(x, "relationshipTypes")),
+      control("relationship_description", gettext("Description")),
       shiny::div(
         class = "systemic-ends",
         names(entities)[match(item$relationship_from, entities)],
@@ -154,7 +154,7 @@ item_form <- function(x, section, id) {
     class = "systemic-form",
     shiny::div(
       class = "systemic-heading",
-      shiny::strong(if (section == "entities") "Entity" else "Relationship"),
+      shiny::strong(if (section == "entities") gettext("Entity") else gettext("Relationship")),
       shiny::code(id)
     ),
     fields,
@@ -165,12 +165,12 @@ item_form <- function(x, section, id) {
 selection_help <- function() {
   shiny::div(
     class = "systemic-form systemic-help",
-    shiny::p("Click an entity or a relationship to see and edit its properties."),
+    shiny::p(gettext("Click an entity or a relationship to see and edit its properties.")),
     shiny::tags$ul(
-      shiny::tags$li("Double-click the background to add an entity."),
-      shiny::tags$li("Drag the orange dot of an entity to another one to relate them."),
-      shiny::tags$li("Drag entities to move them, the background to pan, and scroll to zoom."),
-      shiny::tags$li("Press Delete to remove what is selected.")
+      shiny::tags$li(gettext("Double-click the background to add an entity.")),
+      shiny::tags$li(gettext("Drag the orange dot of an entity to another one to relate them.")),
+      shiny::tags$li(gettext("Drag entities to move them, the background to pan, and scroll to zoom.")),
+      shiny::tags$li(gettext("Press Delete to remove what is selected."))
     )
   )
 }
@@ -187,8 +187,8 @@ types_form <- function(x) {
       shiny::div(
         class = "systemic-type",
         shiny::code(id),
-        field_control(path, fields[[1]], type[[fields[[1]]]], "Label"),
-        field_control(path, fields[[2]], type[[fields[[2]]]], "Description"),
+        field_control(path, fields[[1]], type[[fields[[1]]]], gettext("Label")),
+        field_control(path, fields[[2]], type[[fields[[2]]]], gettext("Description")),
         shiny::div(class = "systemic-colors", lapply(names(aesthetics), function(name) {
           field_control(
             c(path, nested), name, type[[nested]][[name]], aesthetics[[name]],
@@ -204,24 +204,24 @@ types_form <- function(x) {
         class = "systemic-add-type", `data-section` = section,
         shiny::tags$input(
           type = "text", class = "form-control form-control-sm",
-          placeholder = "new_type_id", `aria-label` = paste("Identifier of the new type,", title)
+          placeholder = gettext("new_type_id"), `aria-label` = gettext("Identifier of the new type")
         ),
-        shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", "Add")
+        shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Add"))
       )
     )
   }
   shiny::div(
     class = "systemic-form",
-    group("entityTypes", "Entity types", c(fillcolor = "Fill", fgcolor = "Text", color = "Border")),
-    group("relationshipTypes", "Relationship types", c(color = "Line", fgcolor = "Text"))
+    group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fgcolor = gettext("Text"), color = gettext("Border"))),
+    group("relationshipTypes", gettext("Relationship types"), c(color = gettext("Line"), fgcolor = gettext("Text")))
   )
 }
 
 project_form <- function(x) {
   shiny::div(
     class = "systemic-form",
-    shiny::h6("Project"),
-    field_control("metadata", "project_title", x$metadata$project_title, "Title"),
+    shiny::h6(gettext("Project")),
+    field_control("metadata", "project_title", x$metadata$project_title, gettext("Title")),
     other_fields(x$metadata, "metadata", "project_title")
   )
 }
@@ -232,15 +232,15 @@ history_form <- function(versions, changed) {
     class = "systemic-form",
     shiny::p(
       class = "systemic-help",
-      if (changed) "There are changes since the last version." else "No change since the last version."
+      if (changed) gettext("There are changes since the last version.") else gettext("No change since the last version.")
     ),
     if (changed) shiny::div(
       class = "systemic-add-version",
       shiny::tags$input(
         type = "text", class = "form-control form-control-sm",
-        placeholder = "What changed?", `aria-label` = "Description of the version"
+        placeholder = gettext("What changed?"), `aria-label` = gettext("Description of the version")
       ),
-      shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", "Record")
+      shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Record"))
     ),
     lapply(rev(seq_along(versions)), function(i) {
       version <- versions[[i]]
@@ -250,10 +250,10 @@ history_form <- function(versions, changed) {
           shiny::strong(paste0(version$version, ". ", version$message)),
           if (i < last || changed) shiny::tags$button(
             type = "button", class = "btn btn-sm btn-link systemic-restore",
-            `data-version` = version$version, "Restore"
+            `data-version` = version$version, gettext("Restore")
           )
         ),
-        shiny::div(class = "systemic-help", version$changes),
+        shiny::div(class = "systemic-help", format_changes(version$changes)),
         shiny::div(class = "systemic-help", format_date(version$date))
       )
     })
@@ -262,18 +262,18 @@ history_form <- function(versions, changed) {
 
 format_date <- function(date) {
   time <- as.POSIXct(date, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-  if (is.na(time)) date else format(time, "%d %b %Y, %H:%M", tz = "")
+  if (is.na(time)) date else format(time, "%Y-%m-%d %H:%M", tz = "")
 }
 
 checks_list <- function(problems) {
   if (nrow(problems) == 0L) {
-    return(shiny::div(class = "systemic-form", shiny::p("No problem found.")))
+    return(shiny::div(class = "systemic-form", shiny::p(gettext("No problem found."))))
   }
   shiny::div(class = "systemic-form", lapply(seq_len(nrow(problems)), function(i) {
     problem <- problems[i, ]
     shiny::div(
       class = paste("systemic-check", problem$severity),
-      shiny::div(shiny::strong(problem$severity), shiny::code(
+      shiny::div(shiny::strong(if (problem$severity == "error") gettext("error") else gettext("warning")), shiny::code(
         if (is.na(problem$id)) problem$section else problem$id
       )),
       problem$message

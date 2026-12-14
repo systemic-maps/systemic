@@ -26,7 +26,7 @@ resolve_path <- function(x, path) {
   if (length(path) >= 2L && path[[1]] %in% names(item_prefixes)) {
     index <- match(path[[2]], item_ids(x, path[[1]]))
     if (is.na(index)) {
-      cli::cli_abort("There is no {.val {path[[2]]}} in {.field {path[[1]]}}.")
+      cli::cli_abort(gettext("There is no {.val {path[[2]]}} in {.field {path[[1]]}}."))
     }
     path[[2]] <- index
   }
@@ -69,7 +69,7 @@ first_type <- function(x, section) {
   if (length(ids)) ids[[1]]
 }
 
-add_entity <- function(x, position, label = "New entity") {
+add_entity <- function(x, position, label = gettext("New entity")) {
   id <- new_id(x, "entity")
   entity <- list(entity_id = id, entity_label = label)
   entity$entity_type <- first_type(x, "entityTypes")
@@ -94,10 +94,10 @@ add_relationship <- function(x, from, to) {
 add_type <- function(x, section, id) {
   prefix <- item_prefixes[[section]]
   if (!grepl("^[a-zA-Z][a-zA-Z0-9_]*$", id)) {
-    cli::cli_abort("An identifier must be letters, digits and _, starting with a letter.")
+    cli::cli_abort(gettext("An identifier must be letters, digits and _, starting with a letter."))
   }
   if (id %in% item_ids(x, section)) {
-    cli::cli_abort("{.val {id}} already exists.")
+    cli::cli_abort(gettext("{.val {id}} already exists."))
   }
   type <- list(id, id)
   names(type) <- paste0(prefix, c("_id", "_label"))

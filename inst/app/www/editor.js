@@ -213,8 +213,8 @@ $(function () {
     return button;
   }
 
-  const connectButton = toolButton('systemic-connect', 'Drag to another entity to relate them', '');
-  const removeButton = toolButton('systemic-remove', 'Remove', '×');
+  const connectButton = toolButton('systemic-connect', '', '');
+  const removeButton = toolButton('systemic-remove', '', '×');
 
   // The buttons are shown for what is under the mouse, or else selected.
   function activeElement() {
@@ -330,6 +330,23 @@ $(function () {
     input.click();
   });
 
+  // Language --------------------------------------------------------------
+
+  Shiny.addCustomMessageHandler('systemic:labels', function (message) {
+    document.documentElement.lang = message.language;
+    document.querySelectorAll('[data-label]').forEach(function (element) {
+      element.textContent = message.labels[element.dataset.label];
+    });
+    [[connectButton, 'connect'], [removeButton, 'remove']].forEach(function (pair) {
+      pair[0].title = message.labels[pair[1]];
+      pair[0].setAttribute('aria-label', message.labels[pair[1]]);
+    });
+  });
+
+  $(document).on('click', '[data-language]', function () {
+    send('language', this.dataset.language);
+  });
+
   // Forms -----------------------------------------------------------------
 
   $(document).on('change', '.systemic-field', function () {
@@ -394,6 +411,6 @@ $(function () {
   new ResizeObserver(function () { cy.resize(); }).observe(container);
 
   $(document).one('shiny:sessioninitialized', function () {
-    send('map_ready', true);
+    send('map_ready', document.documentElement.lang);
   });
 });

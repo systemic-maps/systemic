@@ -18,7 +18,7 @@ yaml_parse <- function(text) {
 
 parse_input <- function(text) {
   tryCatch(yaml_parse(text), error = function(e) {
-    cli::cli_abort("This is not valid YAML, so the field was not changed.")
+    cli::cli_abort(gettext("This is not valid YAML, so the field was not changed."))
   })
 }
 

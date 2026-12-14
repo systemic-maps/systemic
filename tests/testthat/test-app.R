@@ -3,9 +3,9 @@ initial <- read_systemic(example_systemic())
 example_document <- function() read_document(example_systemic())
 
 test_that("the map is edited from the inputs sent by the canvas and the forms", {
-  server <- app_server(example_document())
+  server <- app_server(example_document)
   shiny::testServer(server, {
-    session$setInputs(map_ready = TRUE)
+    session$setInputs(map_ready = "en")
 
     session$setInputs(map_add_entity = list(x = 1, y = 2))
     expect_equal(selected(), list(section = "entities", id = "entity_01"))
@@ -34,8 +34,8 @@ test_that("the map is edited from the inputs sent by the canvas and the forms", 
 })
 
 test_that("bad input changes nothing and does not end the session", {
-  shiny::testServer(app_server(example_document()), {
-    session$setInputs(map_ready = TRUE)
+  shiny::testServer(app_server(example_document), {
+    session$setInputs(map_ready = "en")
     path <- list("entities", id)
     session$setInputs(field_add = list(path = path, field = "a", value = "{["))
     session$setInputs(field_add = list(path = path, field = "", value = "1"))
@@ -50,8 +50,8 @@ test_that("bad input changes nothing and does not end the session", {
 })
 
 test_that("versions are recorded and restored", {
-  shiny::testServer(app_server(example_document()), {
-    session$setInputs(map_ready = TRUE)
+  shiny::testServer(app_server(example_document), {
+    session$setInputs(map_ready = "en")
     session$setInputs(map_placed = list(loneliness_86796mcc = list(x = 1, y = 1)))
     expect_identical(map(), recorded())
 
