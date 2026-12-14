@@ -187,6 +187,8 @@ app_server <- function(open) {
     # would be lost by leaving.
     saved <- shiny::reactiveVal(NULL)
     pending_open <- NULL
+    # The user's own document during the tour.
+    set_aside <- shiny::reactiveVal(NULL)
 
     send_map <- function(reset = FALSE) {
       config <- systemic_to_cytoscape(map())
@@ -294,9 +296,7 @@ app_server <- function(open) {
     set_language <- function(value) {
       language(match_language(value))
       session$sendCustomMessage("systemic:labels", localized(
-        list(
-          language = language(), labels = static_labels(language()), tour = tour_steps()
-        )
+        list(language = language(), labels = static_labels(language()))
       ))
     }
 
@@ -326,7 +326,36 @@ app_server <- function(open) {
     }))
 
     # The browser asks before the page is left.
-    shiny::observe(session$sendCustomMessage("systemic:unsaved", unsaved()))
+    shiny::observe(session$sendCustomMessage(
+      "systemic:unsaved", unsaved() || isTRUE(set_aside()$unsaved)
+    ))
+
+    # Tour ------------------------------------------------------------------
+
+    shiny::observeEvent(input$tour_start, attempt({
+      shiny::req(is.null(set_aside()))
+      own_map <- unsaved() || sum(count_items(map())) > 0L
+      if (own_map) {
+        set_aside(list(
+          map = map(), versions = versions(), recorded = recorded(), saved = saved(),
+          selected = selected(), unsaved = unsaved()
+        ))
+      }
+      open_document(read_document(example_systemic("loneliness")))
+      session$sendCustomMessage("systemic:tour", tour_steps(own_map))
+    }))
+
+    shiny::observeEvent(input$tour_end, {
+      own <- shiny::req(set_aside())
+      set_aside(NULL)
+      map(own$map)
+      versions(own$versions)
+      recorded(own$recorded)
+      saved(own$saved)
+      selected(own$selected)
+      forms(forms() + 1L)
+      send_map(reset = TRUE)
+    })
 
     file_name <- function(extension) {
       name <- gsub("[^A-Za-z0-9]+", "-", as_text(map()$metadata$project_title))

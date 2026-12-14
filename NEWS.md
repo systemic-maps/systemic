@@ -13,4 +13,4 @@
 * `example_systemic("obesity")` is an excerpt of the Foresight Obesity System Map.
 * The editor asks before unsaved changes are lost.
 * A status bar shows the file, what is not saved, and the size of the map.
-* The Tour button starts a tour of the editor.
+* The Tour button starts a tour of the editor, with the loneliness example.

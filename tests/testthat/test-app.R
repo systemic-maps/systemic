@@ -131,3 +131,26 @@ test_that("the status bar says what is not saved", {
     expect_match(output$status$html, "Nieuwe kaart")
   })
 })
+
+test_that("the tour brings back the map that was open, or keeps the example", {
+  shiny::testServer(app_server(function() read_document(example_systemic("obesity"))), {
+    session$setInputs(map_ready = "en", map_remove = "lock_in", confirm_remove = 1)
+    own <- list(map(), versions(), saved())
+    session$setInputs(tour_start = 1)
+    expect_length(map()$entities, 8)
+    expect_true(set_aside()$unsaved)
+    session$setInputs(tour_end = 1)
+    expect_identical(list(map(), versions(), saved()), own)
+    expect_true(unsaved())
+  })
+  shiny::testServer(app_server(new_document), {
+    session$setInputs(map_ready = "en", tour_start = 1, tour_end = 1)
+    expect_length(map()$entities, 8)
+  })
+})
+
+test_that("the tour points at items of the example", {
+  x <- read_systemic(example_systemic())
+  items <- unlist(lapply(tour_steps(TRUE), `[[`, "item"))
+  expect_in(items, c(item_ids(x, "entities"), item_ids(x, "relationships")))
+})

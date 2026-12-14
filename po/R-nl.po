@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:35\n"
-"PO-Revision-Date: 2026-12-14 09:35\n"
+"POT-Creation-Date: 2026-12-14 09:44\n"
+"PO-Revision-Date: 2026-12-14 09:44\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -346,14 +346,38 @@ msgstr "Bestand {.file {file}} bestaat niet"
 msgid "Welcome"
 msgstr "Welkom"
 
-msgid "A system map shows entities, and the relationships between them. This tour shows how to make one. It does not change your map."
-msgstr "Een systeemkaart toont entiteiten en de relaties daartussen. Deze rondleiding laat zien hoe je er een maakt. Je kaart wordt niet gewijzigd."
+msgid "This tour uses an example, a map about loneliness. Your own map is set aside, and comes back at the end."
+msgstr "Deze rondleiding gebruikt een voorbeeld, een kaart over eenzaamheid. Je eigen kaart wordt opzijgezet en komt aan het eind terug."
 
-msgid "Files"
-msgstr "Bestanden"
+msgid "This tour uses an example, a map about loneliness. It stays open at the end, so that you can try things."
+msgstr "Deze rondleiding gebruikt een voorbeeld, een kaart over eenzaamheid. Die blijft aan het eind open, zodat je dingen kunt uitproberen."
 
-msgid "Start a new map, open a file, or open one of the examples. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."
-msgstr "Begin een nieuwe kaart, open een bestand of open een van de voorbeelden. Sla op als .systemic voor gewone YAML, of als .sysmap om ook de geschiedenis van de kaart te bewaren."
+msgid "A system map"
+msgstr "Een systeemkaart"
+
+msgid "Loneliness is in the middle. Above are entities that contribute to it, such as a small social network. Below is what it leads to, such as mental health problems."
+msgstr "Eenzaamheid staat in het midden. Daarboven staan entiteiten die eraan bijdragen, zoals een klein sociaal netwerk. Daaronder staat waar het toe leidt, zoals psychische problemen."
+
+msgid "An entity"
+msgstr "Een entiteit"
+
+msgid "Click an entity to select it. Drag it to move it, or drag its orange dot to another entity to relate them. The cross, or the Delete key, removes it."
+msgstr "Klik op een entiteit om die te selecteren. Sleep de entiteit om die te verplaatsen, of sleep de oranje stip naar een andere entiteit om ze te verbinden. Met het kruisje of de Delete-toets verwijder je de entiteit."
+
+msgid "Its properties"
+msgstr "De eigenschappen"
+
+msgid "What is known about the entity: its label, type, level, description, and so on. You can edit all of it, and add any other field that you need."
+msgstr "Wat er over de entiteit bekend is: label, type, niveau, beschrijving, enzovoort. Je kunt alles bewerken, en elk ander veld toevoegen dat je nodig hebt."
+
+msgid "A relationship"
+msgstr "Een relatie"
+
+msgid "This arrow says that a small social network contributes to loneliness. Relationships can be selected and edited too."
+msgstr "Deze pijl geeft aan dat een klein sociaal netwerk bijdraagt aan eenzaamheid. Ook relaties kun je selecteren en bewerken."
+
+msgid "Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."
+msgstr "Typen bepalen de kleuren, lijnen en pijlen van entiteiten en relaties. Hier zijn psychologische constructen groen en omgevingscondities paars."
 
 msgid "Add entities"
 msgstr "Entiteiten toevoegen"
@@ -361,11 +385,8 @@ msgstr "Entiteiten toevoegen"
 msgid "This button adds an entity. You can also double-click the background of the map."
 msgstr "Met deze knop voeg je een entiteit toe. Je kunt ook dubbelklikken op de achtergrond van de kaart."
 
-msgid "The map"
-msgstr "De kaart"
-
-msgid "Drag entities to move them. To relate two entities, drag the orange dot of one of them to the other. Press Delete to remove what is selected."
-msgstr "Sleep entiteiten om ze te verplaatsen. Sleep de oranje stip van een entiteit naar een andere entiteit om ze te verbinden. Druk op Delete om de selectie te verwijderen."
+msgid "Places the entities for you, in one of several layouts. This moves all of them."
+msgstr "Plaatst de entiteiten voor je, in een van de beschikbare indelingen. Hierdoor worden ze allemaal verplaatst."
 
 msgid "Find your way"
 msgstr "Navigeren"
@@ -373,29 +394,23 @@ msgstr "Navigeren"
 msgid "Zoom in, zoom out, or show the whole map."
 msgstr "Zoom in, zoom uit, of toon de hele kaart."
 
-msgid "Places the entities for you, in one of several layouts. This moves all of them."
-msgstr "Plaatst de entiteiten voor je, in een van de beschikbare indelingen. Hierdoor worden ze allemaal verplaatst."
+msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to. Restoring one never loses the others."
+msgstr "De eerste versie is het bestand zoals het werd geopend. Leg andere versies vast op een punt waarnaar je misschien wilt terugkeren. Bij het herstellen van een versie gaan de andere nooit verloren."
 
-msgid "Properties"
-msgstr "Eigenschappen"
+msgid "Problems in the map. This example uses two levels, personal and neighbourhood, that it does not define."
+msgstr "Problemen in de kaart. Dit voorbeeld gebruikt twee niveaus, personal en neighbourhood, die het niet definieert."
 
-msgid "What you select is described here, and can be edited. Add any other field that you need, with text or YAML as its value."
-msgstr "Hier zie en bewerk je wat je hebt geselecteerd. Voeg elk ander veld toe dat je nodig hebt, met tekst of YAML als waarde."
+msgid "Files"
+msgstr "Bestanden"
 
-msgid "Entities and relationships have a type, which gives them their colors, lines and arrows."
-msgstr "Entiteiten en relaties hebben een type, dat hun kleuren, lijnen en pijlen bepaalt."
-
-msgid "Record a version when you reach a point that you may want to come back to. Restoring a version never loses the others."
-msgstr "Leg een versie vast op een punt waarnaar je misschien wilt terugkeren. Bij het herstellen van een versie gaan de andere nooit verloren."
-
-msgid "Problems in the map, such as a type or a level that is not defined."
-msgstr "Problemen in de kaart, zoals een type of een niveau dat niet is gedefinieerd."
+msgid "Start a new map, open a file, or open one of the examples. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."
+msgstr "Begin een nieuwe kaart, open een bestand of open een van de voorbeelden. Sla op als .systemic voor gewone YAML, of als .sysmap om ook de geschiedenis van de kaart te bewaren."
 
 msgid "Is it saved?"
 msgstr "Is het opgeslagen?"
 
-msgid "The file, and the changes that are not saved yet. You can take this tour again with the Tour button at the top."
-msgstr "Het bestand, en de wijzigingen die nog niet zijn opgeslagen. Met de knop Rondleiding bovenaan kun je deze rondleiding opnieuw volgen."
+msgid "The file, and the changes that are not saved yet. That is all: you can take this tour again with the Tour button at the top."
+msgstr "Het bestand, en de wijzigingen die nog niet zijn opgeslagen. Dat was het: met de knop Rondleiding bovenaan kun je deze rondleiding opnieuw volgen."
 
 msgid "Item %d has no %s."
 msgstr "Item %d heeft geen %s."

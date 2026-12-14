@@ -396,29 +396,55 @@ $(function () {
 
   // Tour ------------------------------------------------------------------
 
-  let tour = null; // the steps and labels, in the language of the page
+  let labels = {}; // in the language of the page
+
+  // Entities and relationships are drawn on a canvas. This stands for one of
+  // them, to point at.
+  const tourTarget = document.createElement('div');
+  tourTarget.id = 'systemic-tour-target';
+  tools.appendChild(tourTarget);
+
+  function pointAt(element) {
+    const box = element.renderedBoundingBox({ includeOverlays: false });
+    tourTarget.style.left = box.x1 + 'px';
+    tourTarget.style.top = box.y1 + 'px';
+    tourTarget.style.width = box.w + 'px';
+    tourTarget.style.height = box.h + 'px';
+  }
+
+  function activeTab() {
+    const link = document.querySelector('.systemic-sidebar .nav-link.active');
+    return link ? link.dataset.value : 'selection';
+  }
 
   function showTab(name) {
-    const link = document.querySelector('.systemic-sidebar [data-value="' + name + '"]');
-    if (link && !link.classList.contains('active')) {
-      link.click();
+    if (name !== activeTab()) {
+      document.querySelector('.systemic-sidebar [data-value="' + name + '"]').click();
     }
   }
 
   document.getElementById('systemic-tour').addEventListener('click', function () {
-    if (!tour) {
-      return;
-    }
     this.blur();
-    const active = document.querySelector('.systemic-sidebar .nav-link.active');
-    const tab = active ? active.dataset.value : 'selection';
+    send('tour_start', true);
+  });
+
+  Shiny.addCustomMessageHandler('systemic:tour', function (steps) {
+    const tab = activeTab();
 
     window.driver.js.driver({
-      steps: tour.tour.map(function (step) {
+      steps: steps.map(function (step) {
+        const item = step.item ? cy.getElementById(step.item) : null;
         return {
-          element: step.element || undefined,
+          element: step.element || (item ? '#systemic-tour-target' : undefined),
           popover: { title: step.title, description: step.text },
           onHighlightStarted: function () {
+            if (item) {
+              if (!item.selected()) {
+                cy.elements(':selected').unselect();
+                item.select();
+              }
+              pointAt(item);
+            }
             if (step.tab) {
               showTab(step.tab);
             }
@@ -427,12 +453,15 @@ $(function () {
       }),
       showProgress: true,
       progressText: '{{current}} / {{total}}',
-      nextBtnText: tour.labels.next_step,
-      prevBtnText: tour.labels.previous_step,
-      doneBtnText: tour.labels.last_step,
+      nextBtnText: labels.next_step,
+      prevBtnText: labels.previous_step,
+      doneBtnText: labels.last_step,
       disableActiveInteraction: true,
       stagePadding: 4,
-      onDestroyed: function () { showTab(tab); }
+      onDestroyed: function () {
+        showTab(tab);
+        send('tour_end', true);
+      }
     }).drive();
   });
 
@@ -440,7 +469,7 @@ $(function () {
 
   Shiny.addCustomMessageHandler('systemic:labels', function (message) {
     document.documentElement.lang = message.language;
-    tour = message;
+    labels = message.labels;
     document.querySelectorAll('[data-label]').forEach(function (element) {
       element.textContent = message.labels[element.dataset.label];
     });

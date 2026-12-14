@@ -59,3 +59,4 @@
 #size { flex: none; }
 #systemic-view { display: flex; gap: 0.25rem; }
 .driver-popover { max-width: 340px; }
+#systemic-tour-target { position: absolute; }

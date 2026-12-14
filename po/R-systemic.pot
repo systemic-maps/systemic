@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:35\n"
+"POT-Creation-Date: 2026-12-14 09:44\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -347,13 +347,37 @@ msgstr ""
 msgid "Welcome"
 msgstr ""
 
-msgid "A system map shows entities, and the relationships between them. This tour shows how to make one. It does not change your map."
+msgid "This tour uses an example, a map about loneliness. Your own map is set aside, and comes back at the end."
 msgstr ""
 
-msgid "Files"
+msgid "This tour uses an example, a map about loneliness. It stays open at the end, so that you can try things."
 msgstr ""
 
-msgid "Start a new map, open a file, or open one of the examples. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."
+msgid "A system map"
+msgstr ""
+
+msgid "Loneliness is in the middle. Above are entities that contribute to it, such as a small social network. Below is what it leads to, such as mental health problems."
+msgstr ""
+
+msgid "An entity"
+msgstr ""
+
+msgid "Click an entity to select it. Drag it to move it, or drag its orange dot to another entity to relate them. The cross, or the Delete key, removes it."
+msgstr ""
+
+msgid "Its properties"
+msgstr ""
+
+msgid "What is known about the entity: its label, type, level, description, and so on. You can edit all of it, and add any other field that you need."
+msgstr ""
+
+msgid "A relationship"
+msgstr ""
+
+msgid "This arrow says that a small social network contributes to loneliness. Relationships can be selected and edited too."
+msgstr ""
+
+msgid "Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."
 msgstr ""
 
 msgid "Add entities"
@@ -362,10 +386,7 @@ msgstr ""
 msgid "This button adds an entity. You can also double-click the background of the map."
 msgstr ""
 
-msgid "The map"
-msgstr ""
-
-msgid "Drag entities to move them. To relate two entities, drag the orange dot of one of them to the other. Press Delete to remove what is selected."
+msgid "Places the entities for you, in one of several layouts. This moves all of them."
 msgstr ""
 
 msgid "Find your way"
@@ -374,28 +395,22 @@ msgstr ""
 msgid "Zoom in, zoom out, or show the whole map."
 msgstr ""
 
-msgid "Places the entities for you, in one of several layouts. This moves all of them."
+msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to. Restoring one never loses the others."
 msgstr ""
 
-msgid "Properties"
+msgid "Problems in the map. This example uses two levels, personal and neighbourhood, that it does not define."
 msgstr ""
 
-msgid "What you select is described here, and can be edited. Add any other field that you need, with text or YAML as its value."
+msgid "Files"
 msgstr ""
 
-msgid "Entities and relationships have a type, which gives them their colors, lines and arrows."
-msgstr ""
-
-msgid "Record a version when you reach a point that you may want to come back to. Restoring a version never loses the others."
-msgstr ""
-
-msgid "Problems in the map, such as a type or a level that is not defined."
+msgid "Start a new map, open a file, or open one of the examples. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."
 msgstr ""
 
 msgid "Is it saved?"
 msgstr ""
 
-msgid "The file, and the changes that are not saved yet. You can take this tour again with the Tour button at the top."
+msgid "The file, and the changes that are not saved yet. That is all: you can take this tour again with the Tour button at the top."
 msgstr ""
 
 msgid "Item %d has no %s."
