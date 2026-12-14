@@ -1,35 +1,83 @@
-#' Read a SYSTEMIC file
+#' Read and write SYSTEMIC files
+#'
+#' `read_systemic()` reads the `SYSTEMIC` node of a YAML file as a nested
+#' list that mirrors the file, so that fields unknown to this package are
+#' kept. `write_systemic()` writes it back. YAML comments are not preserved.
+#'
+#' Use [systemic_tables()] to get entities, relationships, etc. as tibbles.
 #'
 #' @param file Path to a SYSTEMIC file.
+#' @param x A `systemic` object.
 #'
-#' @return An object of class `systemic`.
+#' @return `read_systemic()` returns an object of class `systemic`.
+#'   `write_systemic()` returns `file`, invisibly.
 #' @export
 #'
 #' @examples
 #' system <- read_systemic(example_systemic())
-#' system$entities
-#' system$relationships
+#' system$metadata$project_title
+#'
+#' file <- tempfile(fileext = ".systemic")
+#' write_systemic(system, file)
 read_systemic <- function(file) {
-  data <- yaml::read_yaml(check_file_exist(file))
+  check_file_exist(file)
+  data <- yaml_parse(readLines(file, encoding = "UTF-8", warn = FALSE))
 
-  if (!is.list(data) || is.null(data[["SYSTEMIC"]])) {
-    stop("Invalid SYSTEMIC file.", call. = FALSE)
+  if (!is.list(data) || !is.list(data[["SYSTEMIC"]]) || is.null(names(data[["SYSTEMIC"]]))) {
+    cli::cli_abort(
+      "{.file {file}} is not a SYSTEMIC file: it has no {.field SYSTEMIC} node."
+    )
+  }
+  data <- data[["SYSTEMIC"]]
+
+  for (section in intersect(names(item_prefixes), names(data))) {
+    items <- data[[section]]
+    ok <- is.null(items) ||
+      (is.list(items) && is.null(names(items)) && all(vapply(items, is_mapping, logical(1))))
+    if (!ok) {
+      cli::cli_abort("{.field {section}} must be a sequence of mappings in {.file {file}}.")
+    }
   }
 
+  structure(data, class = "systemic")
+}
+
+#' @rdname read_systemic
+#' @export
+write_systemic <- function(x, file) {
+  con <- file(file, open = "wb")
+  on.exit(close(con))
+  writeLines(enc2utf8(format_systemic(x)), con, useBytes = TRUE)
+  invisible(file)
+}
+
+format_systemic <- function(x) {
+  yaml_format(list(SYSTEMIC = unclass(x)))
+}
+
+#' A SYSTEMIC map as tibbles
+#'
+#' @param x A `systemic` object, see [read_systemic()].
+#'
+#' @return A list with the same sections as `x`, where sequences of
+#'   items (entities, relationships, types, ...) are tibbles. Nested
+#'   mappings are flattened into columns with names separated by dots.
+#' @export
+#'
+#' @examples
+#' tables <- systemic_tables(read_systemic(example_systemic()))
+#' tables$entities
+#' tables$relationships
+systemic_tables <- function(x) {
   data <- jsonlite::fromJSON(
-    jsonlite::toJSON(
-      data[["SYSTEMIC"]],
-      auto_unbox = TRUE,
-      null = "null"
-    ),
+    jsonlite::toJSON(unclass(x), auto_unbox = TRUE, null = "null", digits = NA),
     simplifyDataFrame = TRUE,
     flatten = TRUE
   )
 
   tables <- vapply(data, is.data.frame, logical(1))
   data[tables] <- lapply(data[tables], tibble::as_tibble)
-
-  structure(data, class = "systemic")
+  data
 }
 
 #' Example SYSTEMIC file
@@ -44,5 +92,27 @@ example_systemic <- function() {
     "examples", "example.systemic",
     package = "systemic",
     mustWork = TRUE
+  )
+}
+
+new_systemic <- function() {
+  structure(
+    list(
+      systemic_version = "1.0",
+      metadata = list(project_title = "Untitled map"),
+      entities = list(),
+      relationships = list(),
+      entityTypes = list(list(
+        entityType_id = "entity",
+        entityType_label = "Entity",
+        entityType_aesthetics = list(fgcolor = "#222222", fillcolor = "#DCE8F2")
+      )),
+      relationshipTypes = list(list(
+        relationshipType_id = "causal",
+        relationshipType_label = "Causal relationship",
+        relationshipType_aesthetics = list(color = "#555555")
+      ))
+    ),
+    class = "systemic"
   )
 }

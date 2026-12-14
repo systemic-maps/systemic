@@ -2,21 +2,34 @@
 % Please edit documentation in R/systemic.R
 \name{read_systemic}
 \alias{read_systemic}
-\title{Read a SYSTEMIC file}
+\alias{write_systemic}
+\title{Read and write SYSTEMIC files}
 \usage{
 read_systemic(file)
+
+write_systemic(x, file)
 }
 \arguments{
 \item{file}{Path to a SYSTEMIC file.}
+
+\item{x}{A \code{systemic} object.}
 }
 \value{
-An object of class \code{systemic}.
+\code{read_systemic()} returns an object of class \code{systemic}.
+\code{write_systemic()} returns \code{file}, invisibly.
 }
 \description{
-Read a SYSTEMIC file
+\code{read_systemic()} reads the \code{SYSTEMIC} node of a YAML file as a nested
+list that mirrors the file, so that fields unknown to this package are
+kept. \code{write_systemic()} writes it back. YAML comments are not preserved.
+}
+\details{
+Use \code{\link[=systemic_tables]{systemic_tables()}} to get entities, relationships, etc. as tibbles.
 }
 \examples{
 system <- read_systemic(example_systemic())
-system$entities
-system$relationships
+system$metadata$project_title
+
+file <- tempfile(fileext = ".systemic")
+write_systemic(system, file)
 }

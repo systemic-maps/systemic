@@ -1,74 +1,120 @@
+systemic_to_cytoscape <- function(x) {
+  list(
+    elements = c(cytoscape_nodes(x), cytoscape_edges(x)),
+    style = c(
+      cytoscape_default_styles(),
+      cytoscape_global_styles(x),
+      cytoscape_type_styles(x, "entityTypes", "node", node_aesthetics),
+      cytoscape_type_styles(x, "relationshipTypes", "edge", edge_aesthetics),
+      cytoscape_selection_styles()
+    )
+  )
+}
+
+as_text <- function(x) {
+  if (is.atomic(x) && length(x) == 1L && !is.na(x)) as.character(x) else ""
+}
+
+# Items that cannot be drawn (no id, duplicated id, dangling relationship)
+# are left out. validate_systemic() reports them.
 cytoscape_nodes <- function(x) {
-  x$entities |>
-    dplyr::transmute(
-      id = entity_id,
-      label = entity_label,
-      type = entity_type,
-      level = entity_level
+  ids <- item_ids(x, "entities")
+  lapply(which(!is.na(ids) & !duplicated(ids)), function(i) {
+    entity <- x$entities[[i]]
+    label <- as_text(entity$entity_label)
+    node <- list(
+      group = "nodes",
+      data = list(
+        id = ids[[i]],
+        label = if (nzchar(label)) label else ids[[i]],
+        type = as_text(entity$entity_type)
+      )
     )
-}
-
-cytoscape_edges <- function(x) {
-  x$relationships |>
-    dplyr::transmute(
-      id = relationship_id,
-      source = relationship_from,
-      target = relationship_to,
-      type = relationship_type
-    )
-}
-
-cytoscape_elements <- function(data, group) {
-  lapply(seq_len(nrow(data)), function(i) {
-    list(
-      group = group,
-      data = as.list(data[i, , drop = FALSE])
-    )
+    position <- entity$entity_position
+    if (is.numeric(position$x) && is.numeric(position$y)) {
+      node$position <- list(x = position$x, y = position$y)
+    }
+    node
   })
 }
 
-systemic_to_cytoscape <- function(x) {
-  jsonlite::toJSON(c(
-    cytoscape_elements(cytoscape_nodes(x), "nodes"),
-    cytoscape_elements(cytoscape_edges(x), "edges")
-  ), auto_unbox = TRUE, pretty = TRUE)
-}
+cytoscape_edges <- function(x) {
+  entities <- item_ids(x, "entities")
+  ids <- item_ids(x, "relationships")
+  drawable <- vapply(x$relationships, function(rel) {
+    as_text(rel$relationship_from) %in% entities && as_text(rel$relationship_to) %in% entities
+  }, logical(1))
 
-cytoscape_node_styles <- function(system) {
-  types <- system$entityTypes
-
-  lapply(seq_len(nrow(types)), function(i) {
+  lapply(which(drawable & !is.na(ids) & !duplicated(ids) & !ids %in% entities), function(i) {
+    relationship <- x$relationships[[i]]
     list(
-      selector = sprintf(
-        'node[type = "%s"]',
-        types$entityType_id[[i]]
-      ),
-      style = list(
-        "background-color" =
-          types$entityType_aesthetics.fillcolor[[i]],
-        "color" =
-          types$entityType_aesthetics.fgcolor[[i]]
+      group = "edges",
+      data = list(
+        id = ids[[i]],
+        source = relationship$relationship_from,
+        target = relationship$relationship_to,
+        label = as_text(relationship$relationship_label),
+        type = as_text(relationship$relationship_type)
       )
     )
   })
 }
 
-systemic_to_cytoscape <- function(system) {
-  list(
-    elements = c(
-      cytoscape_elements(cytoscape_nodes(system), "nodes"),
-      cytoscape_elements(cytoscape_edges(system), "edges")
+# SYSTEMIC aesthetics (Dot attributes) and their Cytoscape.js equivalent.
+node_aesthetics <- c(
+  fillcolor = "background-color",
+  fgcolor   = "color",
+  color     = "border-color",
+  shape     = "shape",
+  fontsize  = "font-size",
+  fontname  = "font-family",
+  penwidth  = "border-width"
+)
+
+edge_aesthetics <- c(
+  color    = "line-color",
+  fgcolor  = "color",
+  style    = "line-style",
+  fontsize = "font-size",
+  fontname = "font-family",
+  penwidth = "width"
+)
+
+cytoscape_aesthetics <- function(aesthetics, mapping) {
+  if (!is_mapping(aesthetics)) return(list())
+  values <- aesthetics[intersect(names(mapping), names(aesthetics))]
+  values <- values[vapply(values, function(value) nzchar(as_text(value)), logical(1))]
+  names(values) <- mapping[names(values)]
+  if (!is.null(values[["line-color"]])) {
+    values[["target-arrow-color"]] <- values[["line-color"]]
+  }
+  values
+}
+
+cytoscape_global_styles <- function(x) {
+  styles <- list(
+    list(
+      selector = "node",
+      style = cytoscape_aesthetics(x$global_aesthetics$aesthetics_node, node_aesthetics)
     ),
-    style = c(
-      cytoscape_default_styles(),
-      cytoscape_node_styles(system),
-      cytoscape_edge_styles(system)
-    ),
-    layout = list(
-      name = "breadthfirst",
-      directed = TRUE
+    list(
+      selector = "edge",
+      style = cytoscape_aesthetics(x$global_aesthetics$aesthetics_edge, edge_aesthetics)
     )
   )
+  Filter(function(style) length(style$style) > 0L, styles)
+}
+
+cytoscape_type_styles <- function(x, section, element, mapping) {
+  field <- paste0(item_prefixes[[section]], "_aesthetics")
+  ids <- item_ids(x, section)
+  styles <- lapply(which(!is.na(ids)), function(i) {
+    list(
+      selector = sprintf('%s[type = "%s"]', element, gsub('(["\\\\])', "\\\\\\1", ids[[i]])),
+      style = cytoscape_aesthetics(x[[section]][[i]][[field]], mapping)
+    )
+  })
+  Filter(function(style) length(style$style) > 0L, styles)
 }
 
 cytoscape_default_styles <- function() {
@@ -77,127 +123,60 @@ cytoscape_default_styles <- function() {
       selector = "node",
       style = list(
         "label" = "data(label)",
-        "shape" = "round-rectangle",
+        "shape" = "hexagon",
         "background-color" = "#ffffff",
         "border-color" = "#333333",
         "border-width" = 1,
         "color" = "#333333",
-        "font-size" = 12,
+        "font-size" = 13,
         "text-valign" = "center",
         "text-halign" = "center",
         "text-wrap" = "wrap",
-        "text-max-width" = 150,
-        "width" = "label",
-        "height" = "label",
-        "padding" = 10
+        "text-max-width" = 115,
+        "width" = 170,
+        "height" = 90
       )
     ),
     list(
       selector = "edge",
       style = list(
-        "width" = 1.5,
-        "line-color" = "#999999",
-        "target-arrow-color" = "#999999",
+        "label" = "data(label)",
+        "font-size" = 11,
+        "text-background-color" = "#ffffff",
+        "text-background-opacity" = 1,
+        "text-background-padding" = 2,
+        "width" = 2,
+        "line-color" = "#777777",
+        "target-arrow-color" = "#777777",
         "target-arrow-shape" = "triangle",
         "curve-style" = "bezier",
-        "arrow-scale" = 1
-      )
-    ),
-    list(
-      selector = "node:selected",
-      style = list(
-        "border-width" = 3,
-        "overlay-opacity" = 0
-      )
-    ),
-    list(
-      selector = "edge:selected",
-      style = list(
-        "width" = 3,
-        "overlay-opacity" = 0
+        "arrow-scale" = 1.2
       )
     )
   )
 }
 
-cytoscape_aesthetics <- function(data, prefix, mapping) {
-  columns <- startsWith(names(data), prefix)
-
-  aesthetics <- as.list(data[, columns, drop = FALSE])
-
-  names(aesthetics) <- substring(
-    names(aesthetics),
-    nchar(prefix) + 1L
+# Selection and connection styles come last, so that they always show.
+cytoscape_selection_styles <- function() {
+  accent <- "#e8590c"
+  list(
+    list(
+      selector = "node:selected, node.eh-source, node.eh-target",
+      style = list("border-width" = 4, "border-color" = accent)
+    ),
+    list(
+      selector = "edge:selected, edge.eh-preview, edge.eh-ghost-edge",
+      style = list(
+        "width" = 4, "line-color" = accent, "target-arrow-color" = accent
+      )
+    ),
+    list(
+      selector = "node.eh-ghost",
+      style = list("label" = "", "width" = 1, "height" = 1, "opacity" = 0)
+    ),
+    list(
+      selector = "edge.eh-ghost-edge.eh-preview-active",
+      style = list("opacity" = 0)
+    )
   )
-
-  style <- list()
-
-  for (name in names(mapping)) {
-    value <- aesthetics[[name]]
-
-    if (!is.null(value) && length(value) == 1L && !is.na(value)) {
-      style[[mapping[[name]]]] <- value
-    }
-  }
-
-  style
 }
-
-
-cytoscape_node_styles <- function(x) {
-  types <- x$entityTypes
-
-  lapply(seq_len(nrow(types)), function(i) {
-    type <- types[i, ]
-
-    list(
-      selector = sprintf(
-        'node[type = "%s"]',
-        type$entityType_id
-      ),
-      style = cytoscape_aesthetics(
-        type,
-        prefix = "entityType_aesthetics.",
-        mapping = c(
-          fillcolor = "background-color",
-          fgcolor   = "color",
-          color     = "border-color",
-          fontsize  = "font-size",
-          fontname  = "font-family",
-          penwidth  = "border-width"
-        )
-      )
-    )
-  })
-}
-
-cytoscape_edge_styles <- function(x) {
-  types <- x$relationshipTypes
-
-  lapply(seq_len(nrow(types)), function(i) {
-    type <- types[i, ]
-
-    style <- cytoscape_aesthetics(
-      type,
-      prefix = "relationshipType_aesthetics.",
-      mapping = c(
-        color    = "line-color",
-        fgcolor  = "color",
-        fontsize = "font-size",
-        fontname = "font-family",
-        penwidth = "width"
-      )
-    )
-
-    style[["target-arrow-color"]] <- style[["line-color"]]
-
-    list(
-      selector = sprintf(
-        'edge[type = "%s"]',
-        type$relationshipType_id
-      ),
-      style = style
-    )
-  })
-}
-
