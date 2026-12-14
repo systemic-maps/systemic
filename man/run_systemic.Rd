@@ -7,8 +7,9 @@
 run_systemic(file = NULL, ...)
 }
 \arguments{
-\item{file}{Path to a SYSTEMIC file to open. By default, the editor
-starts with an empty map.}
+\item{file}{Path to a \code{.systemic} or \code{.sysmap} file to open. By default,
+the editor starts with an empty map. A \code{.sysmap} file is provisional: it
+is a zip archive with a map and its earlier versions.}
 
 \item{...}{Passed to the \code{options} of \code{\link[shiny:shinyApp]{shiny::shinyApp()}}, for example
 \code{port} or \code{launch.browser}.}

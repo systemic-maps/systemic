@@ -1,8 +1,9 @@
 id <- "loneliness_86796mcc"
 initial <- read_systemic(example_systemic())
+example_document <- function() read_document(example_systemic())
 
 test_that("the map is edited from the inputs sent by the canvas and the forms", {
-  server <- app_server(initial)
+  server <- app_server(example_document())
   shiny::testServer(server, {
     session$setInputs(map_ready = TRUE)
 
@@ -33,7 +34,7 @@ test_that("the map is edited from the inputs sent by the canvas and the forms", 
 })
 
 test_that("bad input changes nothing and does not end the session", {
-  shiny::testServer(app_server(initial), {
+  shiny::testServer(app_server(example_document()), {
     session$setInputs(map_ready = TRUE)
     path <- list("entities", id)
     session$setInputs(field_add = list(path = path, field = "a", value = "{["))
@@ -45,5 +46,27 @@ test_that("bad input changes nothing and does not end the session", {
     ))
     session$setInputs(open_file = list(datapath = "missing", name = "missing"))
     expect_identical(map(), initial)
+  })
+})
+
+test_that("versions are recorded and restored", {
+  shiny::testServer(app_server(example_document()), {
+    session$setInputs(map_ready = TRUE)
+    session$setInputs(map_placed = list(loneliness_86796mcc = list(x = 1, y = 1)))
+    expect_identical(map(), recorded())
+
+    session$setInputs(map_remove = id)
+    session$setInputs(confirm_remove = 1)
+    session$setInputs(version_restore = "1")
+    expect_identical(map(), initial)
+    expect_equal(
+      vapply(versions(), `[[`, "", "message"),
+      c("Opened example.systemic", "Before restoring version 1", "Restored version 1")
+    )
+
+    session$setInputs(map_add_entity = list(x = 1, y = 2))
+    saved <- read_document(output$save_sysmap)
+    expect_length(saved$versions, 4)
+    expect_identical(saved$map, map())
   })
 })

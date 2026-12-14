@@ -226,6 +226,45 @@ project_form <- function(x) {
   )
 }
 
+history_form <- function(versions, changed) {
+  last <- length(versions)
+  shiny::div(
+    class = "systemic-form",
+    shiny::p(
+      class = "systemic-help",
+      if (changed) "There are changes since the last version." else "No change since the last version."
+    ),
+    if (changed) shiny::div(
+      class = "systemic-add-version",
+      shiny::tags$input(
+        type = "text", class = "form-control form-control-sm",
+        placeholder = "What changed?", `aria-label` = "Description of the version"
+      ),
+      shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", "Record")
+    ),
+    lapply(rev(seq_along(versions)), function(i) {
+      version <- versions[[i]]
+      shiny::div(
+        class = "systemic-version",
+        shiny::div(
+          shiny::strong(paste0(version$version, ". ", version$message)),
+          if (i < last || changed) shiny::tags$button(
+            type = "button", class = "btn btn-sm btn-link systemic-restore",
+            `data-version` = version$version, "Restore"
+          )
+        ),
+        shiny::div(class = "systemic-help", version$changes),
+        shiny::div(class = "systemic-help", format_date(version$date))
+      )
+    })
+  )
+}
+
+format_date <- function(date) {
+  time <- as.POSIXct(date, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  if (is.na(time)) date else format(time, "%d %b %Y, %H:%M", tz = "")
+}
+
 checks_list <- function(problems) {
   if (nrow(problems) == 0L) {
     return(shiny::div(class = "systemic-form", shiny::p("No problem found.")))

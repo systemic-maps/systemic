@@ -3,8 +3,9 @@
 #' To deploy on Shiny Server, use an `app.R` that contains
 #' `systemic::run_systemic()`.
 #'
-#' @param file Path to a SYSTEMIC file to open. By default, the editor
-#'   starts with an empty map.
+#' @param file Path to a `.systemic` or `.sysmap` file to open. By default,
+#'   the editor starts with an empty map. A `.sysmap` file is provisional: it
+#'   is a zip archive with a map and its earlier versions.
 #' @param ... Passed to the `options` of [shiny::shinyApp()], for example
 #'   `port` or `launch.browser`.
 #'
@@ -17,7 +18,7 @@
 #'   run_systemic(example_systemic())
 #' }
 run_systemic <- function(file = NULL, ...) {
-  initial <- if (is.null(file)) new_systemic() else read_systemic(file)
+  initial <- if (is.null(file)) new_document() else read_document(file)
   shiny::shinyApp(app_ui(), app_server(initial), options = list(...))
 }
 
@@ -46,7 +47,8 @@ app_ui <- function() {
         menu_item("open_button", "Open\u2026"),
         shiny::actionLink("open_example", "Open the example", class = "dropdown-item"),
         shiny::tags$hr(class = "dropdown-divider"),
-        shiny::downloadLink("export", "Save as .systemic", class = "dropdown-item")
+        shiny::downloadLink("save_sysmap", "Save with history (.sysmap)", class = "dropdown-item"),
+        shiny::downloadLink("export", "Save as YAML (.systemic)", class = "dropdown-item")
       ),
       menu(
         "Arrange",
@@ -64,7 +66,7 @@ app_ui <- function() {
       shiny::div(class = "systemic-title", shiny::textOutput("title", inline = TRUE)),
       shiny::div(class = "systemic-hidden", shiny::fileInput(
         "open_file", NULL,
-        accept = c(".systemic", ".yml", ".yaml")
+        accept = c(".systemic", ".sysmap", ".yml", ".yaml")
       ))
     ),
     bslib::layout_sidebar(
@@ -72,12 +74,13 @@ app_ui <- function() {
       border = FALSE,
       padding = 0,
       sidebar = bslib::sidebar(
-        position = "right", width = 390, open = "always",
+        position = "right", width = 420, open = "always",
         bslib::navset_underline(
           id = "panel",
           bslib::nav_panel("Selection", value = "selection", shiny::uiOutput("selection")),
           bslib::nav_panel("Types", value = "types", shiny::uiOutput("types")),
           bslib::nav_panel("Project", value = "project", shiny::uiOutput("project")),
+          bslib::nav_panel("History", value = "history", shiny::uiOutput("history")),
           bslib::nav_panel(
             shiny::uiOutput("checks_title", inline = TRUE),
             value = "checks", shiny::uiOutput("checks")
@@ -111,7 +114,11 @@ menu_item <- function(id, label, ...) {
 
 app_server <- function(initial) {
   function(input, output, session) {
-    map <- shiny::reactiveVal(initial)
+    map <- shiny::reactiveVal(initial$map)
+    versions <- shiny::reactiveVal(initial$versions)
+    # The map as it is in the last version, to know if there is something to
+    # record.
+    recorded <- shiny::reactiveVal(last_version_map(initial))
     selected <- shiny::reactiveVal(NULL)
     # Forms are rendered again when this changes, not at each edit, so that
     # the field being edited keeps the focus.
@@ -136,7 +143,21 @@ app_server <- function(initial) {
       bslib::nav_select("panel", "selection")
     }
 
-    open_map <- function(x) {
+    document <- function() list(map = map(), versions = versions())
+
+    record <- function(message) {
+      updated <- record_version(document(), message)
+      versions(updated$versions)
+      recorded(map())
+    }
+
+    open_document <- function(doc) {
+      versions(doc$versions)
+      recorded(last_version_map(doc))
+      show_map(doc$map)
+    }
+
+    show_map <- function(x) {
       map(x)
       selected(NULL)
       forms(forms() + 1L)
@@ -160,21 +181,58 @@ app_server <- function(initial) {
 
     # Files -----------------------------------------------------------------
 
-    shiny::observeEvent(input$map_ready, shiny::isolate(open_map(map())), once = TRUE)
-    shiny::observeEvent(input$new_map, open_map(new_systemic()))
-    shiny::observeEvent(input$open_example, open_map(read_systemic(example_systemic())))
+    shiny::observeEvent(input$map_ready, shiny::isolate(show_map(map())), once = TRUE)
+    shiny::observeEvent(input$new_map, open_document(new_document()))
+    shiny::observeEvent(input$open_example, open_document(read_document(example_systemic())))
     shiny::observeEvent(input$open_file, attempt({
-      open_map(read_systemic(input$open_file$datapath))
+      open_document(read_document(input$open_file$datapath, input$open_file$name))
       shiny::showNotification(paste("Opened", input$open_file$name), duration = 3)
     }))
 
+    file_name <- function(extension) {
+      name <- gsub("[^A-Za-z0-9]+", "-", as_text(map()$metadata$project_title))
+      paste0(if (nzchar(gsub("-", "", name))) tolower(name) else "map", extension)
+    }
+
     output$export <- shiny::downloadHandler(
-      filename = function() {
-        name <- gsub("[^A-Za-z0-9]+", "-", as_text(map()$metadata$project_title))
-        paste0(if (nzchar(gsub("-", "", name))) tolower(name) else "map", ".systemic")
-      },
+      filename = function() file_name(".systemic"),
       content = function(file) write_systemic(map(), file)
     )
+
+    # The file always has the current map as its last version.
+    output$save_sysmap <- shiny::downloadHandler(
+      filename = function() file_name(".sysmap"),
+      content = function(file) {
+        if (!identical(map(), recorded())) record("Saved")
+        write_sysmap(document(), file)
+      }
+    )
+
+    # History ---------------------------------------------------------------
+
+    shiny::observeEvent(input$version_record, {
+      message <- trimws(input$version_record)
+      record(if (nzchar(message)) message else "Recorded")
+    })
+
+    # Restoring adds versions, it never removes any.
+    shiny::observeEvent(input$version_restore, attempt({
+      number <- as.integer(input$version_restore)
+      version <- Find(function(version) version$version == number, versions())
+      shiny::req(version)
+      restored <- parse_systemic(version$text, version$message)
+      if (!identical(map(), recorded())) {
+        record(sprintf("Before restoring version %d", number))
+      }
+      map(restored)
+      record(sprintf("Restored version %d", number))
+      show_map(restored)
+      shiny::showNotification(sprintf("Restored version %d", number), duration = 3)
+    }))
+
+    output$history <- shiny::renderUI({
+      history_form(versions(), !identical(map(), recorded()))
+    })
 
     # Canvas ----------------------------------------------------------------
 
@@ -189,6 +247,14 @@ app_server <- function(initial) {
 
     shiny::observeEvent(input$map_positions, {
       map(set_positions(map(), input$map_positions))
+    })
+
+    # Entities that had no position were placed automatically. That is not a
+    # change made by the user.
+    shiny::observeEvent(input$map_placed, {
+      unchanged <- identical(map(), recorded())
+      map(set_positions(map(), input$map_placed))
+      if (unchanged) recorded(map())
     })
 
     shiny::observeEvent(input$map_add_entity, attempt({

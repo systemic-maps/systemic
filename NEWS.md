@@ -4,3 +4,5 @@
 * `read_systemic()` returns the content of the file as is, so that `write_systemic()`
   loses nothing but comments. Use `systemic_tables()` for tibbles.
 * `validate_systemic()` checks identifiers and references.
+* The editor records versions of a map, and saves them in a `.sysmap` file
+  (provisional).

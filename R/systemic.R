@@ -21,7 +21,11 @@
 #' write_systemic(system, file)
 read_systemic <- function(file) {
   check_file_exist(file)
-  data <- yaml_parse(readLines(file, encoding = "UTF-8", warn = FALSE))
+  parse_systemic(readLines(file, encoding = "UTF-8", warn = FALSE), file)
+}
+
+parse_systemic <- function(text, file) {
+  data <- yaml_parse(text)
 
   if (!is.list(data) || !is.list(data[["SYSTEMIC"]]) || is.null(names(data[["SYSTEMIC"]]))) {
     cli::cli_abort(

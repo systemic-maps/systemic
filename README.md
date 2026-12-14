@@ -36,6 +36,11 @@ run_systemic(example_systemic())  # or open a file
   each entity in `entity_position` (provisional, not part of the
   SYSTEMIC standard yet). YAML comments are not kept.
 
+The editor can also save a `.sysmap` file, which holds the map and its
+earlier versions, so that any of them can be restored. This format is
+provisional. It is a zip archive, where each version is a `.systemic`
+file.
+
 To deploy the editor on Shiny Server, use this `app.R`:
 
 ``` r

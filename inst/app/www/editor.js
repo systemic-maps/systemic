@@ -21,17 +21,17 @@ $(function () {
 
   let applying = false; // true while R's selection is being applied
 
-  function sendPositions(nodes) {
+  function sendPositions(nodes, input) {
     const positions = {};
     nodes.forEach(function (node) {
       positions[node.id()] = { x: node.position('x'), y: node.position('y') };
     });
     if (Object.keys(positions).length) {
-      send('map_positions', positions);
+      send(input || 'map_positions', positions);
     }
   }
 
-  function arrange(name) {
+  function arrange(name, input) {
     cy.layout({
       name: name,
       directed: true,
@@ -43,7 +43,7 @@ $(function () {
       nodeRepulsion: function () { return 200000; },
       idealEdgeLength: function () { return 140; }
     }).run();
-    sendPositions(cy.nodes());
+    sendPositions(cy.nodes(), input);
   }
 
   function fit() {
@@ -62,14 +62,14 @@ $(function () {
     }
     const placed = cy.nodes().difference(missing);
     if (placed.empty()) {
-      arrange('breadthfirst');
+      arrange('breadthfirst', 'map_placed');
       return;
     }
     const box = placed.boundingBox();
     missing.forEach(function (node, i) {
       node.position({ x: box.x1 + 85 + i * 200, y: box.y2 + 100 });
     });
-    sendPositions(missing);
+    sendPositions(missing, 'map_placed');
   }
 
   Shiny.addCustomMessageHandler('systemic:map', function (config) {
@@ -359,6 +359,10 @@ $(function () {
     });
   }
 
+  function recordVersion(box) {
+    send('version_record', box.querySelector('input').value);
+  }
+
   function addType(box) {
     send('type_add', { section: box.dataset.section, id: box.querySelector('input').value });
   }
@@ -368,6 +372,17 @@ $(function () {
   });
   $(document).on('click', '.systemic-add-type button', function () {
     addType(this.parentElement);
+  });
+  $(document).on('click', '.systemic-add-version button', function () {
+    recordVersion(this.parentElement);
+  });
+  $(document).on('keydown', '.systemic-add-version input', function (event) {
+    if (event.key === 'Enter') {
+      recordVersion(this.parentElement);
+    }
+  });
+  $(document).on('click', '.systemic-restore', function () {
+    send('version_restore', this.dataset.version);
   });
   $(document).on('keydown', '.systemic-add-field input, .systemic-add-type input', function (event) {
     if (event.key === 'Enter') {

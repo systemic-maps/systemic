@@ -26,4 +26,6 @@ Imports:
     shiny,
     stats,
     tibble,
-    yaml
+    utils,
+    yaml,
+    zip
