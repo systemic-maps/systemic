@@ -55,6 +55,8 @@ static_labels <- function(language) {
     grid = gettext("Grid"),
     fit = gettext("Fit to window"),
     add_entity = gettext("+ Entity"),
+    zoom_in = gettext("Zoom in"),
+    zoom_out = gettext("Zoom out"),
     selection = gettext("Selection"),
     types = gettext("Types"),
     project = gettext("Project"),

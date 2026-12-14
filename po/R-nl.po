@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 08:49\n"
-"PO-Revision-Date: 2026-12-14 08:49\n"
+"POT-Creation-Date: 2026-12-14 09:19\n"
+"PO-Revision-Date: 2026-12-14 09:19\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -273,6 +273,12 @@ msgstr "Passend in venster"
 
 msgid "+ Entity"
 msgstr "+ Entiteit"
+
+msgid "Zoom in"
+msgstr "Inzoomen"
+
+msgid "Zoom out"
+msgstr "Uitzoomen"
 
 msgid "Selection"
 msgstr "Selectie"

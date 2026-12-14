@@ -50,3 +50,5 @@
 #yaml { margin-top: 0.75rem; white-space: pre; }
 .systemic-colors .systemic-row { min-width: 3rem; }
 #systemic-unsaved { margin-right: 0.75rem; color: #b35309; font-size: 0.8rem; }
+.systemic-icon { color: #495057; }
+.systemic-icon:hover { background: #e9ecef; }

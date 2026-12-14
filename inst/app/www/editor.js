@@ -350,6 +350,21 @@ $(function () {
 
   document.getElementById('systemic-fit').addEventListener('click', fit);
 
+  // Around the middle of what is shown. Cytoscape stays within its limits.
+  function zoomBy(factor) {
+    cy.zoom({
+      level: cy.zoom() * factor,
+      renderedPosition: { x: cy.width() / 2, y: cy.height() / 2 }
+    });
+  }
+
+  document.getElementById('systemic-zoom-in').addEventListener('click', function () {
+    zoomBy(1.25);
+  });
+  document.getElementById('systemic-zoom-out').addEventListener('click', function () {
+    zoomBy(1 / 1.25);
+  });
+
   $(document).on('click', '[data-layout]', function () {
     if (cy.nodes().nonempty()) {
       arrange(this.dataset.layout);
@@ -386,7 +401,12 @@ $(function () {
     document.querySelectorAll('[data-label]').forEach(function (element) {
       element.textContent = message.labels[element.dataset.label];
     });
-    [[connectButton, 'connect'], [removeButton, 'remove']].forEach(function (pair) {
+    [
+      [connectButton, 'connect'],
+      [removeButton, 'remove'],
+      [document.getElementById('systemic-zoom-in'), 'zoom_in'],
+      [document.getElementById('systemic-zoom-out'), 'zoom_out']
+    ].forEach(function (pair) {
       pair[0].title = message.labels[pair[1]];
       pair[0].setAttribute('aria-label', message.labels[pair[1]]);
     });

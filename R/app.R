@@ -85,6 +85,8 @@ app_ui <- function(language = "en") {
       shiny::tags$button(
         id = "add_entity", type = "button", class = "btn btn-sm btn-primary", label("add_entity")
       ),
+      icon_button("systemic-zoom-in", "magnifying-glass-plus", labels$zoom_in),
+      icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
       shiny::div(
         class = "systemic-title",
         shiny::span(id = "systemic-unsaved", hidden = NA, label("unsaved")),
@@ -138,6 +140,13 @@ menu <- function(title, ...) {
       `data-bs-toggle` = "dropdown", `aria-expanded` = "false", title
     ),
     shiny::div(class = "dropdown-menu", ...)
+  )
+}
+
+icon_button <- function(id, icon, title) {
+  shiny::tags$button(
+    id = id, type = "button", class = "btn btn-sm systemic-icon",
+    title = title, `aria-label` = title, shiny::icon(icon)
   )
 }
 
