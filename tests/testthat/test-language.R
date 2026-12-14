@@ -12,7 +12,7 @@ test_that("the language is the one of the address, or else of the browser", {
 
 test_that("messages are translated, only where asked", {
   skip_if_not(l10n_info()[["UTF-8"]])
-  skip_if(Sys.getlocale("LC_MESSAGES") %in% c("C", "POSIX"))
+  skip_if_not_translated()
   withr::local_envvar(LANGUAGE = "en")
 
   expect_equal(with_language("nl", static_labels("nl")$file), "Bestand")
@@ -55,7 +55,7 @@ test_that("every message is translated in every language", {
 })
 
 test_that("the language changes without losing the map", {
-  skip_if(Sys.getlocale("LC_MESSAGES") %in% c("C", "POSIX"))
+  skip_if_not_translated()
   server <- app_server(function() read_document(example_systemic()))
   shiny::testServer(server, {
     session$setInputs(map_ready = "nl")

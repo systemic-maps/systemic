@@ -56,8 +56,8 @@ a zip archive, where each version is a `.systemic` file.
 The editor is in English and Dutch. It starts in the language that the browser
 prefers, and has a menu to change it. `run_systemic(language = "nl")` or
 `?lang=nl` in the address also set it. On a server, R must not run in the `C`
-locale, as it does not translate messages there. See `po/README.md` to add a
-language.
+or `C.UTF-8` locale, as messages are not translated there: use for example
+`LANG=en_US.UTF-8`. See `po/README.md` to add a language.
 
 To deploy the editor on Shiny Server, use this `app.R`:
 

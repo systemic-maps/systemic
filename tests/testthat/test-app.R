@@ -125,6 +125,7 @@ test_that("the status bar says what is not saved", {
     expect_match(output$status$html, "loneliness.sysmap, saved at")
     expect_match(output$status$html, "No unsaved changes")
 
+    skip_if_not_translated()
     session$setInputs(language = "nl")
     expect_match(output$status$html, "Geen niet-opgeslagen wijzigingen")
     session$setInputs(new_map = 1)
