@@ -194,7 +194,8 @@ types_form <- function(x) {
             c(path, nested), name, type[[nested]][[name]], aesthetics[[name]],
             color = default_colors[[section]][[name]]
           )
-        }))
+        })),
+        if (section == "entityTypes") contrast_note(entity_colors(x, type[[nested]]))
       )
     })
     shiny::tagList(
@@ -214,6 +215,19 @@ types_form <- function(x) {
     class = "systemic-form",
     group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fgcolor = gettext("Text"), color = gettext("Border"))),
     group("relationshipTypes", gettext("Relationship types"), c(color = gettext("Line"), fgcolor = gettext("Text")))
+  )
+}
+
+contrast_note <- function(colors) {
+  shown <- readable_color(colors$text, colors$fill)
+  if (identical(shown, colors$text)) return(NULL)
+  shiny::div(
+    class = "systemic-help",
+    if (shown == "#ffffff") {
+      gettext("The text is shown in white, to be readable on this fill.")
+    } else {
+      gettext("The text is shown in black, to be readable on this fill.")
+    }
   )
 }
 

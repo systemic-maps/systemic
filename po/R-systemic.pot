@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 08:33\n"
+"POT-Creation-Date: 2026-12-14 08:37\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -144,6 +144,12 @@ msgid "Relationship types"
 msgstr ""
 
 msgid "Line"
+msgstr ""
+
+msgid "The text is shown in white, to be readable on this fill."
+msgstr ""
+
+msgid "The text is shown in black, to be readable on this fill."
 msgstr ""
 
 msgid "Project"

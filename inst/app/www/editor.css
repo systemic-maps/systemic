@@ -37,7 +37,7 @@
 .systemic-version { padding: 0.5rem 0; border-top: 1px solid #dee2e6; }
 .systemic-version > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
 .systemic-restore { padding: 0; }
-.sidebar .nav-underline { gap: 0.75rem; font-size: 0.85rem; flex-wrap: nowrap; }
+.sidebar .nav-underline { gap: 0.65rem; font-size: 0.85rem; flex-wrap: nowrap; }
 .sidebar .nav-underline .nav-link { white-space: nowrap; }
 .systemic-add-field, .systemic-add-type, .systemic-add-version { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
 .systemic-ends { padding: 0.5rem; border-radius: 4px; background: #f1f3f5; }

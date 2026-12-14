@@ -101,7 +101,7 @@ app_ui <- function(language = "en") {
       border = FALSE,
       padding = 0,
       sidebar = bslib::sidebar(
-        position = "right", width = 420, open = "always",
+        position = "right", width = 440, open = "always",
         bslib::navset_underline(
           id = "panel",
           bslib::nav_panel(label("selection"), value = "selection", shiny::uiOutput("selection")),
@@ -369,7 +369,8 @@ app_server <- function(open) {
       }
       update_map(
         set_field(map(), path, edit$field, value, remove = remove),
-        refresh = isTRUE(edit$remove)
+        # The note about the contrast depends on the colors.
+        refresh = isTRUE(edit$remove) || edit$field %in% c("fillcolor", "fgcolor")
       )
     }))
 

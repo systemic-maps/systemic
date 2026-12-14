@@ -6,3 +6,5 @@
 * `validate_systemic()` checks identifiers and references.
 * The editor records versions of a map, and saves them in a `.sysmap` file
   (provisional).
+* The editor is available in English and Dutch.
+* The text of entities is always readable on their fill.

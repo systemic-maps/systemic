@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 08:33\n"
-"PO-Revision-Date: 2026-12-14 08:33\n"
+"POT-Creation-Date: 2026-12-14 08:37\n"
+"PO-Revision-Date: 2026-12-14 08:37\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
 "MIME-Version: 1.0\n"
@@ -144,6 +144,12 @@ msgstr "Relatietypen"
 
 msgid "Line"
 msgstr "Lijn"
+
+msgid "The text is shown in white, to be readable on this fill."
+msgstr "De tekst wordt in wit getoond, zodat die leesbaar is op deze vulling."
+
+msgid "The text is shown in black, to be readable on this fill."
+msgstr "De tekst wordt in zwart getoond, zodat die leesbaar is op deze vulling."
 
 msgid "Project"
 msgstr "Project"

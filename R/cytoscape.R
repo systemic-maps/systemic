@@ -91,11 +91,20 @@ cytoscape_aesthetics <- function(aesthetics, mapping) {
   values
 }
 
+# Node styles always set the color of the text, to what is readable.
+cytoscape_node_style <- function(x, aesthetics, style) {
+  colors <- entity_colors(x, aesthetics)
+  style[["color"]] <- readable_color(colors$text, colors$fill)
+  style
+}
+
 cytoscape_global_styles <- function(x) {
   styles <- list(
     list(
       selector = "node",
-      style = cytoscape_aesthetics(x$global_aesthetics$aesthetics_node, node_aesthetics)
+      style = cytoscape_node_style(
+        x, NULL, cytoscape_aesthetics(x$global_aesthetics$aesthetics_node, node_aesthetics)
+      )
     ),
     list(
       selector = "edge",
@@ -109,9 +118,12 @@ cytoscape_type_styles <- function(x, section, element, mapping) {
   field <- paste0(item_prefixes[[section]], "_aesthetics")
   ids <- item_ids(x, section)
   styles <- lapply(which(!is.na(ids)), function(i) {
+    aesthetics <- x[[section]][[i]][[field]]
+    style <- cytoscape_aesthetics(aesthetics, mapping)
+    if (element == "node") style <- cytoscape_node_style(x, aesthetics, style)
     list(
       selector = sprintf('%s[type = "%s"]', element, gsub('(["\\\\])', "\\\\\\1", ids[[i]])),
-      style = cytoscape_aesthetics(x[[section]][[i]][[field]], mapping)
+      style = style
     )
   })
   Filter(function(style) length(style$style) > 0L, styles)
