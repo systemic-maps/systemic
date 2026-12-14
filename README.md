@@ -4,6 +4,7 @@
 # systemic
 
 <!-- badges: start -->
+[![R-CMD-check](https://github.com/systemic-maps/systemic/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/systemic-maps/systemic/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 systemic reads, writes, checks and edits system maps in the SYSTEMIC
@@ -16,7 +17,7 @@ This is a work in progress.
 
 ``` r
 # install.packages("pak")
-pak::pak("git::https://codeberg.org/R-packages/systemic.git")
+pak::pak("systemic-maps/systemic")
 ```
 
 ## Edit a map

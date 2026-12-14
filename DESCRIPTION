@@ -9,6 +9,8 @@ Description: Read, write, check and edit system maps that follow 'SYSTEMIC',
     Impact, and Co-creation. Includes a 'shiny' application to edit the
     entities and relationships of a map visually.
 License: AGPL-3
+URL: https://github.com/systemic-maps/systemic
+BugReports: https://github.com/systemic-maps/systemic/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.3
