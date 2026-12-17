@@ -21,7 +21,7 @@ they are what has to change. Each statement here comes from one of these:
 | **A** | Added by this package. Provisional, and not part of the standard |
 | **?** | Our guess |
 
-It describes the editor with #2 and #5 to #9, which are ahead of `main`.
+It describes the editor with #2 and #5 to #10, which are ahead of `main`.
 
 ## Where the editor differs from the standard
 
@@ -76,6 +76,7 @@ are not (S). The editor only writes quotes where YAML needs them, which means th
 | Field | Content | |
 | --- | --- | --- |
 | `project_title`, `project_url`, `project_version`, `project_id` | Text | S |
+| `project_systemplate` | `systemplate_id` and `systemplate_version`, if the map has a template | A |
 | `project_contributors` | Sequence of `person_id`, `person_name`, `person_url`. The identifier can be a ShORCID | S |
 | `project_repositories` | Sequence of `repo_id`, `repo_label`, `repo_url`, `repo_description` | S |
 
@@ -164,9 +165,9 @@ wins, and an attribute that is missing or null is inherited (S):
 
 | Source | Drawn |
 | --- | --- |
-| SYSTEMplate | No. The default shape is a hexagon, as in the draft |
+| SYSTEMplate | Yes, if the map has one, see [systemplate.md](systemplate.md) |
 | `aesthetics_node`, `aesthetics_edge` | Yes |
-| `aesthetics_graph` | Only `splines: curved`. Not `bgcolor` or `engine` |
+| `aesthetics_graph` | `bgcolor`, and `splines: curved`. Not `engine` |
 | Levels, clusters | Yes, on their entities. There is no box around a cluster |
 | Types | Yes |
 | Entity or relationship itself | Yes |
