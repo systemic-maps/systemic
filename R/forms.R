@@ -185,9 +185,18 @@ types_form <- function(x, template = default_systemplate()) {
       type <- get_at(x, path)
       nested <- paste0(prefix, "_aesthetics")
       fields <- paste0(prefix, c("_label", "_description"))
-      shiny::div(
-        class = "systemic-type",
-        shiny::code(id),
+      # editor.js updates the line when the fields change, and keeps the types
+      # open when the form is drawn again.
+      shiny::tags$details(
+        class = "systemic-type", `data-type` = paste(section, id),
+        shiny::tags$summary(
+          type_swatch(section, type[[nested]], inherited[[section]]),
+          shiny::span(
+            class = "systemic-type-label", `data-shows` = fields[[1]], `data-empty` = gettext("No label"),
+            as_text(type[[fields[[1]]]])
+          ),
+          shiny::code(id)
+        ),
         field_control(path, fields[[1]], type[[fields[[1]]]], gettext("Label")),
         field_control(path, fields[[2]], type[[fields[[2]]]], gettext("Description")),
         shiny::div(class = "systemic-colors", lapply(names(aesthetics), function(name) {
@@ -227,7 +236,7 @@ types_form <- function(x, template = default_systemplate()) {
     })
     shiny::tagList(
       shiny::h6(title),
-      forms,
+      shiny::div(class = "systemic-types", forms),
       shiny::div(
         class = "systemic-add-type", `data-section` = section,
         shiny::tags$input(
@@ -242,6 +251,28 @@ types_form <- function(x, template = default_systemplate()) {
     class = "systemic-form",
     group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fontcolor = gettext("Text"), pencolor = gettext("Border"))),
     group("relationshipTypes", gettext("Relationship types"), c(pencolor = gettext("Line"), fontcolor = gettext("Text")))
+  )
+}
+
+# What the type looks like on the map: a fill and its border, or a line. What it
+# does not set is `inherited`.
+type_swatch <- function(section, aesthetics, inherited) {
+  value <- function(name) {
+    own <- as_text(aesthetics[[name]])
+    if (nzchar(own)) own else as_text(inherited[[name]])
+  }
+  line_style <- function(style) if (style %in% c("dashed", "dotted")) style else "solid"
+  color <- as_hex(value("pencolor"), "#333333")
+  if (section == "entityTypes") {
+    return(shiny::span(
+      class = "systemic-swatch",
+      style = sprintf("background-color: %s; border-color: %s", as_hex(value("fillcolor"), "#ffffff"), color)
+    ))
+  }
+  shiny::span(
+    class = "systemic-swatch systemic-swatch-line",
+    `data-style` = line_style(as_text(inherited$style)),
+    style = sprintf("border-color: %s; border-style: %s", color, line_style(value("style")))
   )
 }
 

@@ -140,6 +140,9 @@ msgstr ""
 msgid "Press Delete to remove what is selected."
 msgstr ""
 
+msgid "No label"
+msgstr ""
+
 msgid "Line style"
 msgstr ""
 

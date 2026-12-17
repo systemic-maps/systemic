@@ -729,8 +729,40 @@ $(function () {
     send('version_record', box.querySelector('input').value);
   }
 
+  // The types that are open, to open them again when the form is drawn again.
+  const openTypes = new Set();
+
+  document.addEventListener('toggle', function (event) {
+    const type = event.target;
+    if (type.matches('.systemic-type') && type.isConnected) {
+      openTypes[type.open ? 'add' : 'delete'](type.dataset.type);
+    }
+  }, true); // toggle does not bubble
+
+  new MutationObserver(function () {
+    document.querySelectorAll('.systemic-type').forEach(function (type) {
+      type.open = openTypes.has(type.dataset.type);
+    });
+  }).observe(document.getElementById('types'), { childList: true });
+
+  $(document).on('change', '.systemic-type .systemic-field', function () {
+    const type = this.closest('.systemic-type');
+    const shown = type.querySelector('[data-shows="' + this.dataset.field + '"]');
+    const swatch = type.querySelector('.systemic-swatch');
+    if (shown) {
+      shown.textContent = this.value;
+    } else if (this.dataset.field === 'pencolor') {
+      swatch.style.borderColor = this.value;
+    } else if (this.dataset.field === 'style') {
+      swatch.style.borderStyle = this.value || swatch.dataset.style;
+    }
+  });
+
+  // A new type opens, to be edited.
   function addType(box) {
-    send('type_add', { section: box.dataset.section, id: box.querySelector('input').value });
+    const id = box.querySelector('input').value.trim();
+    openTypes.add(box.dataset.section + ' ' + id);
+    send('type_add', { section: box.dataset.section, id: id });
   }
 
   $(document).on('change', '.systemic-person .systemic-field', function () {

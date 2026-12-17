@@ -13,6 +13,7 @@
 * The editor is available in English and Dutch.
 * The Project tab has a form for the contributors of the project.
 * The text of entities is always readable on their fill.
+* Each type is on one line, with its colors. It opens to be edited.
 * Colors have the names of the draft of the standard: `fontcolor` for text, and
   `pencolor` for borders and lines. `fgcolor` and `color` are not drawn anymore.
 * A SYSTEMplate says how maps look when they do not say it themselves. The Template

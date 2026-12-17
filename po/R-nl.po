@@ -139,6 +139,9 @@ msgstr "Sleep entiteiten om ze te verplaatsen, sleep de achtergrond om de kaart 
 msgid "Press Delete to remove what is selected."
 msgstr "Druk op Delete om de selectie te verwijderen."
 
+msgid "No label"
+msgstr "Geen label"
+
 msgid "Line style"
 msgstr "Lijnstijl"
 
