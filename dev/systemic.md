@@ -9,12 +9,13 @@ with it, and where the two differ. For the file that holds the history of a map,
 [sysmap.md](sysmap.md).
 
 The closest there is to a specification is an annotated draft by the authors of the
-standard. Each statement here comes from one of these:
+standard. **We take it as the truth**: where the editor or the examples differ from it,
+they are what has to change. Each statement here comes from one of these:
 
 | Mark | Source |
 | --- | --- |
 | **S** | The draft specification, as read on 2026-12-17 |
-| **E** | The loneliness example, `inst/examples/example.systemic`, where it differs from the draft |
+| **E** | The loneliness example, `inst/examples/example.systemic`, where it adds something |
 | **T** | The draft SYSTEMplate, `inst/systemplates/impact-systemplate.yml` |
 | **A** | Added by this package. Provisional, and not part of the standard |
 | **?** | Our guess |
@@ -28,7 +29,6 @@ not know, it keeps.
 
 | The standard | The editor |
 | --- | --- |
-| Colors are `pencolor` and `fontcolor` | Reads them, and adds new ones as `color` and `fgcolor` |
 | Entities and relationships can have their own aesthetics | Not drawn |
 | Levels and clusters have aesthetics | Not drawn |
 | The label of a type is shown for relationships that have none | Nothing is shown |
@@ -175,19 +175,18 @@ wins, and an attribute that is missing or null is inherited (S):
 
 ### Names of attributes
 
-The sources do not agree with each other, or with Dot:
+| | Standard, and editor | SYSTEMplate | Dot |
+| --- | --- | --- | --- |
+| Text | `fontcolor` | `fontcolor` | `fontcolor` |
+| Border or line | `pencolor` | `pencolor` | `color` |
+| Fill | `fillcolor` | `fillcolor` | `fillcolor` |
+| Line style | `style` (?) | `linetype` | `style` |
 
-| | Draft specification | Example | SYSTEMplate | Editor | Dot |
-| --- | --- | --- | --- | --- | --- |
-| Text | `fontcolor`, `fgcolor` | `fgcolor` | `fontcolor` | both | `fontcolor` |
-| Border or line | `pencolor` | `color` | `pencolor` | both | `color` |
-| Fill | `fillcolor` | `fillcolor` | `fillcolor` | `fillcolor` | `fillcolor` |
-| Line style | | | `linetype` | `style` | `style` |
+In Dot, `pencolor` is only for the border of clusters, so a map cannot be given to
+Graphviz as is.
 
-In Dot, `pencolor` is only for the border of clusters.
-
-When a color is changed, the editor keeps the name that the map uses. If a map has both
-names for the same thing, `fgcolor` and `color` are used.
+The editor and the examples had `fgcolor` and `color` at first. These are not drawn
+anymore. The draft still has one `fgcolor`, for entity types: we take it as a leftover.
 
 The editor also knows `shape`, `fontsize`, `fontname`, `penwidth`, `arrowhead` and
 `arrowtail`. The values of the SYSTEMplate are understood, for shapes and arrows. The
@@ -232,9 +231,8 @@ For the authors of the standard:
    in the history, and also write the last one as the justification of the item, so
    that a `.systemic` file says why too. It would then be shared with the map, which
    people must know when they write it.
-2. **One vocabulary for aesthetics.** Suggestion: the names of Dot, `fontcolor`,
-   `color` and `style`, as the draft says that it uses Dot. The editor reads both names
-   of the colors, but not `linetype`.
+2. **Line style.** The draft does not name it. The editor uses `style`, as in Dot, and
+   the SYSTEMplate has `linetype`. Which one is it?
 3. **Status and iterations.** Is a status relative to the previous iteration? When
    does `new` end? Does `removed` mean that the item stays in the file, as the editor
    does?
@@ -258,13 +256,14 @@ Details of the draft that may be mistakes:
 12. `entity_cluster_aesthetics`, where the other sections would have
     `cluster_aesthetics`.
 13. `shape: "round"` is not a shape of Dot.
+14. `fgcolor`, in `entityType_aesthetics`, for `fontcolor`.
 
 For this package:
 
-14. **Draw what the standard has**: the aesthetics of entities, relationships, levels
+15. **Draw what the standard has**: the aesthetics of entities, relationships, levels
     and clusters, and the label of the type of a relationship.
-15. **Check the references** to clusters and sources.
-16. **`systemic_version`.** Suggestion: warn when a file has a version that the
+16. **Check the references** to clusters and sources.
+17. **`systemic_version`.** Suggestion: warn when a file has a version that the
     package does not know.
 
 ## Ideas, and where they could go
