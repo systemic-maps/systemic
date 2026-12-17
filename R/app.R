@@ -70,7 +70,6 @@ app_ui <- function(language = "en") {
         menu_item("open_button", label("open")),
         shiny::tags$hr(class = "dropdown-divider"),
         shiny::actionLink("example_loneliness", label("example_loneliness"), class = "dropdown-item"),
-        shiny::actionLink("example_obesity", label("example_obesity"), class = "dropdown-item"),
         shiny::tags$hr(class = "dropdown-divider"),
         shiny::downloadLink("save_sysmap", label("save_sysmap"), class = "dropdown-item"),
         shiny::downloadLink("export", label("save_systemic"), class = "dropdown-item")
@@ -363,9 +362,9 @@ app_server <- function(open) {
       attempt(open_document(open()))
     }, once = TRUE)
     shiny::observeEvent(input$new_map, attempt(open_safely(new_document())))
-    open_example <- function(name) open_safely(read_document(example_systemic(name)))
-    shiny::observeEvent(input$example_loneliness, attempt(open_example("loneliness")))
-    shiny::observeEvent(input$example_obesity, attempt(open_example("obesity")))
+    shiny::observeEvent(input$example_loneliness, attempt(
+      open_safely(read_document(example_systemic()))
+    ))
     shiny::observeEvent(input$open_file, attempt({
       name <- input$open_file$name
       open_safely(read_document(input$open_file$datapath, name), done = function() {
@@ -394,7 +393,7 @@ app_server <- function(open) {
         draft = draft(),
         selected = selected(), unsaved = unsaved()
       ))
-      open_document(read_document(example_systemic("loneliness")))
+      open_document(read_document(example_systemic()))
       session$sendCustomMessage("systemic:tour", tour_steps(own_map))
     }))
 

@@ -125,9 +125,9 @@ test_that("reasons are written in the editor, and recorded with the version", {
 })
 
 test_that("the tour does not lose the reasons of the user's own map", {
-  shiny::testServer(app_server(function() read_document(example_systemic("obesity"))), {
+  shiny::testServer(app_server(function() read_document(example_systemic())), {
     session$setInputs(map_ready = "en")
-    session$setInputs(map_remove = "lock_in", remove_reason = "a", confirm_remove = 1)
+    session$setInputs(map_remove = "literacy_86798xl7", remove_reason = "a", confirm_remove = 1)
     own <- draft()
     expect_length(own$reasons, 1)
     session$setInputs(tour_start = 1)
