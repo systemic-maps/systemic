@@ -124,6 +124,15 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         id = "systemic-tour", type = "button",
         class = "btn btn-sm btn-outline-secondary", label("tour")
       ),
+      shiny::div(
+        class = "dropdown",
+        shiny::tags$button(
+          id = "systemic-help", type = "button", class = "btn btn-sm btn-outline-secondary",
+          `data-bs-toggle` = "dropdown", `aria-expanded` = "false",
+          title = labels$help, `aria-label` = labels$help, "?"
+        ),
+        shiny::div(class = "dropdown-menu dropdown-menu-end", shiny::uiOutput("help"))
+      ),
       shiny::div(class = "systemic-hidden", shiny::fileInput(
         "open_file", NULL,
         accept = c(".systemic", ".sysmap", ".yml", ".yaml")
@@ -134,17 +143,12 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
       border = FALSE,
       padding = 0,
       sidebar = bslib::sidebar(
-        position = "right", width = 440, open = "always", class = "systemic-sidebar",
+        position = "left", width = 400, class = "systemic-sidebar",
         bslib::navset_underline(
           id = "panel",
-          bslib::nav_panel(label("selection"), value = "selection", shiny::uiOutput("selection")),
-          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
           bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
-          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
-          bslib::nav_panel(
-            shiny::uiOutput("checks_title", inline = TRUE),
-            value = "checks", shiny::uiOutput("checks")
-          )
+          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
+          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history"))
         )
       ),
       shiny::div(
@@ -155,11 +159,26 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         shiny::div(
           id = "systemic-yaml", hidden = NA,
           bslib::input_code_editor("yaml", language = "yaml", read_only = TRUE, height = "100%")
+        ),
+        # Also over the map. The tabs, on the other side, are about the whole map.
+        shiny::div(
+          id = "systemic-selected", hidden = NA,
+          shiny::tags$button(id = "systemic-deselect", type = "button", class = "btn-close"),
+          shiny::uiOutput("selection")
         )
       )
     ),
     shiny::div(
       class = "systemic-status",
+      shiny::div(
+        class = "dropup",
+        shiny::tags$button(
+          id = "systemic-checks", type = "button", class = "dropdown-toggle",
+          `data-bs-toggle` = "dropdown", `data-bs-auto-close` = "outside", `aria-expanded` = "false",
+          shiny::uiOutput("checks_title", inline = TRUE)
+        ),
+        shiny::div(class = "dropdown-menu", shiny::uiOutput("checks"))
+      ),
       shiny::div(role = "status", shiny::uiOutput("status", inline = TRUE)),
       shiny::textOutput("size", inline = TRUE)
     )
@@ -231,7 +250,6 @@ app_server <- function(open, templates = find_systemplates()) {
 
     select_item <- function(section, id) {
       selected(list(section = section, id = id))
-      bslib::nav_select("panel", "selection")
     }
 
     document <- function() list(map = map(), versions = versions())
@@ -594,12 +612,16 @@ app_server <- function(open, templates = find_systemplates()) {
       forms()
       item <- selected()
       x <- shiny::isolate(map())
-      if (is.null(item)) {
-        selection_help()
-      } else if (item$id %in% item_ids(x, item$section)) {
+      if (!is.null(item) && item$id %in% item_ids(x, item$section)) {
         item_form(x, item$section, item$id)
       }
     }))
+    # It has to be there when it is shown.
+    shiny::outputOptions(output, "selection", suspendWhenHidden = FALSE)
+    shiny::observe(session$sendCustomMessage("systemic:selected", !is.null(selected())))
+
+    output$help <- shiny::renderUI(localized(selection_help()))
+    shiny::outputOptions(output, "help", suspendWhenHidden = FALSE)
 
     output$types <- shiny::renderUI(localized({
       forms()
@@ -640,9 +662,9 @@ app_server <- function(open, templates = find_systemplates()) {
       error <- any(problems()$severity == "error")
       shiny::tagList(gettext("Checks"), if (n > 0L) shiny::span(
         class = paste("badge", if (error) "text-bg-danger" else "text-bg-warning"), n
-      ))
+      ) else "\u2713")
     }))
     output$checks <- shiny::renderUI(localized(checks_list(problems())))
-    shiny::outputOptions(output, "checks_title", suspendWhenHidden = FALSE)
+    shiny::outputOptions(output, "checks", suspendWhenHidden = FALSE)
   }
 }

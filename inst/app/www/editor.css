@@ -35,6 +35,11 @@
 .systemic-form h6 { margin: 1rem 0 0.5rem; }
 .systemic-form code { color: #6c757d; overflow-wrap: anywhere; }
 .systemic-help { color: #6c757d; }
+#systemic-selected { position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: 380px; max-width: 100%; padding: 0 1rem; overflow-y: auto; border-left: 1px solid #dee2e6; background: #f2f2f2; box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08); }
+#systemic-selected[hidden] { display: none; }
+#systemic-deselect { position: absolute; top: 0.85rem; right: 1rem; z-index: 1; font-size: 0.7rem; }
+#systemic-selected .systemic-heading { margin-right: 1.75rem; }
+#help .systemic-form { width: 340px; padding: 0.5rem 1rem 0; }
 .systemic-heading { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .systemic-row { margin-bottom: 0.6rem; }
 .systemic-pair { display: flex; gap: 0.75rem; }
@@ -50,6 +55,9 @@
 .systemic-restore { padding: 0; }
 .sidebar .nav-underline { gap: 0.65rem; font-size: 0.85rem; flex-wrap: nowrap; }
 .sidebar .nav-underline .nav-link { white-space: nowrap; }
+/* The tabs stay next to the button that closes them, also when scrolling. */
+.bslib-sidebar-layout > .systemic-sidebar > .sidebar-content { padding-top: 0; }
+.systemic-sidebar .nav-underline { position: sticky; top: 0; z-index: 2; margin: 0 -1rem; padding: 0.375rem 3rem 0.25rem 1rem; background: #f2f2f2; }
 .systemic-add-field, .systemic-add-type, .systemic-add-version, .systemic-add-person { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
 .systemic-ends { padding: 0.5rem; border-radius: 4px; background: #f1f3f5; }
 .systemic-ends span { color: #e8590c; font-weight: 700; padding: 0 0.3rem; }
@@ -71,8 +79,11 @@
 .systemic-icon { color: #495057; }
 .systemic-icon:hover { background: #e9ecef; }
 
-.systemic-status { display: flex; justify-content: space-between; gap: 1rem; flex: 0 0 auto; padding: 0.25rem 1rem; border-top: 1px solid #dee2e6; background: #fff; color: #6c757d; font-size: 0.8rem; min-height: 1.75rem; }
-.systemic-status > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-status { display: flex; align-items: center; gap: 1rem; flex: 0 0 auto; padding: 0.25rem 1rem; border-top: 1px solid #dee2e6; background: #fff; color: #6c757d; font-size: 0.8rem; min-height: 1.75rem; }
+.systemic-status > [role="status"] { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#systemic-checks { padding: 0; border: 0; background: none; color: inherit; white-space: nowrap; }
+#systemic-checks:hover { color: #212529; }
+.systemic-status .dropdown-menu { width: 400px; max-width: calc(100vw - 2rem); max-height: 60vh; padding: 0.5rem 0.75rem; overflow-y: auto; font-size: 0.85rem; }
 .systemic-file { margin-right: 1rem; color: #212529; }
 .systemic-unsaved { color: #b35309; }
 #size { flex: none; }

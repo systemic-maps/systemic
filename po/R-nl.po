@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 16:50\n"
+"POT-Creation-Date: 2026-12-17 16:51\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -331,8 +331,11 @@ msgstr "Als YAML bekijken"
 msgid "View as map"
 msgstr "Als kaart bekijken"
 
-msgid "Selection"
-msgstr "Selectie"
+msgid "Help"
+msgstr "Help"
+
+msgid "Close"
+msgstr "Sluiten"
 
 msgid "Types"
 msgstr "Typen"
@@ -454,8 +457,8 @@ msgstr "Zoom in, zoom uit, of toon de hele kaart."
 msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to. Restoring one never loses the others."
 msgstr "De eerste versie is het bestand zoals het werd geopend. Leg andere versies vast op een punt waarnaar je misschien wilt terugkeren. Bij het herstellen van een versie gaan de andere nooit verloren."
 
-msgid "Problems in the map, such as a relationship to an entity that does not exist. There are none in this example."
-msgstr "Problemen in de kaart, zoals een relatie met een entiteit die niet bestaat. In dit voorbeeld zijn er geen."
+msgid "How many problems the map has, such as a relationship to an entity that does not exist. Click to see them. There are none in this example."
+msgstr "Hoeveel problemen de kaart heeft, zoals een relatie naar een entiteit die niet bestaat. Klik om ze te zien. Dit voorbeeld heeft er geen."
 
 msgid "Files"
 msgstr "Bestanden"

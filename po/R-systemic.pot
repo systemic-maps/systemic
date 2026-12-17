@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 16:50\n"
+"POT-Creation-Date: 2026-12-17 16:51\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -332,7 +332,10 @@ msgstr ""
 msgid "View as map"
 msgstr ""
 
-msgid "Selection"
+msgid "Help"
+msgstr ""
+
+msgid "Close"
 msgstr ""
 
 msgid "Types"
@@ -455,7 +458,7 @@ msgstr ""
 msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to. Restoring one never loses the others."
 msgstr ""
 
-msgid "Problems in the map, such as a relationship to an entity that does not exist. There are none in this example."
+msgid "How many problems the map has, such as a relationship to an entity that does not exist. Click to see them. There are none in this example."
 msgstr ""
 
 msgid "Files"
