@@ -16,7 +16,8 @@
 * Removed entities and relationships stay in the file, with the status `removed`,
   and can be restored, with or without their relationships, or deleted permanently
   from the Removed tab.
-* A button shows or hides the labels of relationships. It does not change the map.
+* A button shows or hides the text of the map. Text that is hidden, or too small to
+  read, shows when pointing at an entity or a relationship.
 * The editor is available in English and Dutch.
 * The Project tab has a form for the contributors and the repositories of the project.
 * The types are in the Project tab, after the contributors and the repositories. The

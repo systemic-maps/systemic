@@ -30,6 +30,7 @@
 .systemic-remove { display: grid; place-items: center; width: 22px; height: 22px; border: 1px solid #b91c1c; background: #fff; color: #b91c1c; font-size: 17px; line-height: 1; }
 .systemic-remove:hover { background: #fee2e2; }
 .systemic-connect[hidden], .systemic-remove[hidden] { display: none; }
+.systemic-hint { position: absolute; width: max-content; max-width: 260px; padding: 0.25rem 0.5rem; border-radius: 4px; background: #212529; color: #fff; font-size: 0.9rem; line-height: 1.3; text-align: center; white-space: pre-line; overflow-wrap: anywhere; }
 
 .systemic-form { padding-top: 0.75rem; font-size: 0.875rem; }
 .systemic-form h6 { margin: 1rem 0 0.5rem; }
@@ -124,8 +125,8 @@
 .systemic-unsaved { color: #b35309; }
 #size { flex: none; }
 #systemic-view { display: flex; gap: 0.25rem; }
-#systemic-edge-labels[aria-pressed="true"] { background: #e9ecef; }
-#systemic-edge-labels[aria-pressed="false"] { opacity: 0.5; }
+#systemic-text[aria-pressed="true"] { background: #e9ecef; }
+#systemic-text[aria-pressed="false"] { opacity: 0.5; }
 .driver-popover { max-width: 340px; }
 #systemic-tour-target { position: absolute; }
 .driver-popover.systemic-tour-end { max-width: 420px; width: 420px; }

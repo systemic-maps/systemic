@@ -108,7 +108,7 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
         icon_button("systemic-fit", "expand", labels$fit),
         shiny::tagAppendAttributes(
-          icon_button("systemic-edge-labels", "tag", labels$edge_labels),
+          icon_button("systemic-text", "font", labels$show_text),
           `aria-pressed` = "true"
         )
       ),
