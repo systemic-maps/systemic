@@ -494,6 +494,9 @@ msgstr ""
 msgid "Identifier must be letters, digits and _, starting with a letter."
 msgstr ""
 
+msgid "An entity has the same identifier."
+msgstr ""
+
 msgid "%s is missing."
 msgstr ""
 
