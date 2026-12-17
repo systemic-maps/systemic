@@ -4,7 +4,9 @@ Design document. Status: **provisional**, version 0.2 of the format.
 Last updated 2026-12-17.
 
 This says what a `.sysmap` file is, why it is that way, and what is still to
-decide. It describes where the work is going, which is ahead of `main`:
+decide. For the maps that are in it, see [systemic.md](systemic.md).
+
+It describes where the work is going, which is ahead of `main`:
 
 | Part | Code | State |
 | --- | --- | --- |
