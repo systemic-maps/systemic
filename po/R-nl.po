@@ -46,11 +46,20 @@ msgstr "Versie %d hersteld"
 msgid "This relationship will be removed."
 msgstr "Deze relatie wordt verwijderd."
 
+msgid "\"%s\" was removed."
+msgstr "\"%s\" is verwijderd."
+
 msgid "Remove entity?"
 msgstr "Entiteit verwijderen?"
 
 msgid "Remove relationship?"
 msgstr "Relatie verwijderen?"
+
+msgid "Why? (optional)"
+msgstr "Waarom? (optioneel)"
+
+msgid "Do not ask again. You can still say why in History."
+msgstr "Niet meer vragen. Je kunt de reden nog opgeven in Geschiedenis."
 
 msgid "Remove"
 msgstr "Verwijderen"
@@ -253,8 +262,17 @@ msgstr "Beschrijving van de versie"
 msgid "Record"
 msgstr "Vastleggen"
 
+msgid "Ask before removing, and why"
+msgstr "Vragen vóór het verwijderen, en waarom"
+
 msgid "Restore"
 msgstr "Herstellen"
+
+msgid "Why?"
+msgstr "Waarom?"
+
+msgid "Why? %s"
+msgstr "Waarom? %s"
 
 msgid "%s, saved at %s"
 msgstr "%s, opgeslagen om %s"
@@ -364,6 +382,15 @@ msgstr "Voorbeeld houden"
 msgid "Drag to another entity to relate them"
 msgstr "Sleep naar een andere entiteit om ze te verbinden"
 
+msgid "Added"
+msgstr "Toegevoegd"
+
+msgid "Removed"
+msgstr "Verwijderd"
+
+msgid "Edited"
+msgstr "Bewerkt"
+
 msgid "Could not write {.file {file}}."
 msgstr "Kan {.file {file}} niet schrijven."
 
@@ -372,6 +399,9 @@ msgstr "Dit is geen geldig .sysmap-bestand: {.file {path}} ontbreekt."
 
 msgid "This is not a valid .sysmap file: its history cannot be read."
 msgstr "Dit is geen geldig .sysmap-bestand: de geschiedenis kan niet worden gelezen."
+
+msgid "This file was saved by a newer version of systemic. Update the package to open it."
+msgstr "Dit bestand is opgeslagen met een nieuwere versie van systemic. Werk het pakket bij om het te openen."
 
 msgid "%s edited"
 msgstr "%s bewerkt"
@@ -457,8 +487,8 @@ msgstr "Navigeren"
 msgid "Zoom in, zoom out, or show the whole map."
 msgstr "Zoom in, zoom uit, of toon de hele kaart."
 
-msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to. Restoring one never loses the others."
-msgstr "De eerste versie is het bestand zoals het werd geopend. Leg andere versies vast op een punt waarnaar je misschien wilt terugkeren. Bij het herstellen van een versie gaan de andere nooit verloren."
+msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to, and say why things changed. Restoring one never loses the others."
+msgstr "De eerste versie is het bestand zoals het werd geopend. Leg andere versies vast op een punt waarnaar je misschien wilt terugkeren, en geef aan waarom er dingen zijn veranderd. Bij het herstellen van een versie gaan de andere nooit verloren."
 
 msgid "How many problems the map has, such as a relationship to an entity that does not exist. Click to see them. There are none in this example."
 msgstr "Hoeveel problemen de kaart heeft, zoals een relatie naar een entiteit die niet bestaat. Klik om ze te zien. Dit voorbeeld heeft er geen."
@@ -510,6 +540,11 @@ msgid_plural "%d versions not saved with history"
 msgstr[0] "%d versie niet opgeslagen met geschiedenis"
 msgstr[1] "%d versies niet opgeslagen met geschiedenis"
 
+msgid "%d reason not saved with history"
+msgid_plural "%d reasons not saved with history"
+msgstr[0] "%d reden niet opgeslagen met geschiedenis"
+msgstr[1] "%d redenen niet opgeslagen met geschiedenis"
+
 msgid "This map has %d error, see Checks."
 msgid_plural "This map has %d errors, see Checks."
 msgstr[0] "Deze kaart heeft %d fout, zie Controles."
@@ -519,6 +554,11 @@ msgid "\"%s\" and its %d relationship will be removed."
 msgid_plural "\"%s\" and its %d relationships will be removed."
 msgstr[0] "\"%s\" en %d bijbehorende relatie worden verwijderd."
 msgstr[1] "\"%s\" en %d bijbehorende relaties worden verwijderd."
+
+msgid "With its %d relationship"
+msgid_plural "With its %d relationships"
+msgstr[0] "Met de bijbehorende relatie (%d)"
+msgstr[1] "Met de bijbehorende %d relaties"
 
 msgid "%d entity"
 msgid_plural "%d entities"

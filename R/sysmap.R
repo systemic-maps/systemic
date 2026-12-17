@@ -1,16 +1,34 @@
 # A document is what the editor works on: a map, its versions, oldest first,
 # and the name of its file. Each version has a number, a date, a message, the
-# count of its changes, and the text of the map, as a SYSTEMIC file.
+# reasons of some of its changes, the count of its changes, and the text of the
+# map, as a SYSTEMIC file.
 #
 # A .systemic file only has the map. A .sysmap file (provisional) has both. It
 # is a zip archive:
 #
 #   map.systemic            the current map
-#   history/index.yml       number, file, date and message of each version
+#   history/index.yml       number, file, date, message and reasons of each
+#                           version
 #   history/0001.systemic   the first version, and so on
+#
+# A reason says why an entity or a relationship was added, removed or edited
+# since the previous version:
+#
+#   reasons:
+#     - section: entities
+#       id: literacy_86798xl7
+#       change: removed
+#       reason: Covered by digital exclusion
+#
+# Only the changes that have a reason are there. All of them can be found by
+# comparing the files of the versions.
 #
 # Versions are whole files rather than differences, so that they can be read
 # without this package.
+#
+# Version 0.1 had no reasons.
+
+sysmap_version <- "0.2"
 
 new_document <- function() {
   list(map = new_systemic(), versions = list())
@@ -31,13 +49,14 @@ read_document <- function(file, name = basename(file)) {
   c(doc, list(name = name))
 }
 
-record_version <- function(doc, message, text = format_systemic(doc$map)) {
+record_version <- function(doc, message, text = format_systemic(doc$map), reasons = list()) {
   numbers <- vapply(doc$versions, function(version) version$version, integer(1))
   previous <- last_version_map(doc)
   doc$versions <- c(doc$versions, list(list(
     version = max(0L, numbers) + 1L,
     date = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     message = message,
+    reasons = label_reasons(sort_reasons(reasons, previous, doc$map), previous, doc$map),
     changes = count_changes(previous, doc$map),
     text = text
   )))
@@ -67,10 +86,14 @@ write_sysmap <- function(doc, file) {
   write_text(format_systemic(doc$map), "map.systemic")
   index <- Map(function(version, path) {
     write_text(version$text, path)
-    c(version[c("version", "date", "message")], list(file = path))
+    reasons <- lapply(version$reasons, `[`, c("section", "id", "change", "reason"))
+    c(
+      version[c("version", "date", "message")], list(file = path),
+      if (length(reasons)) list(reasons = reasons)
+    )
   }, doc$versions, files)
   write_text(
-    yaml_format(list(sysmap_version = "0.1", versions = unname(index))),
+    yaml_format(list(sysmap_version = sysmap_version, versions = unname(index))),
     "history/index.yml"
   )
 
@@ -101,6 +124,14 @@ read_sysmap <- function(file) {
 
   map <- parse_systemic(read_text("map.systemic"), "map.systemic")
   index <- yaml_parse(read_text("history/index.yml"))
+  # What a newer version adds would be lost when the file is saved again.
+  version <- numeric_version(as_text(index$sysmap_version), strict = FALSE)
+  if (is.na(version)) {
+    cli::cli_abort(gettext("This is not a valid .sysmap file: its history cannot be read."))
+  }
+  if (version > sysmap_version) {
+    cli::cli_abort(gettext("This file was saved by a newer version of systemic. Update the package to open it."))
+  }
   versions <- lapply(index$versions, function(version) {
     path <- as_text(version$file)
     valid <- is.integer(version$version) && grepl("^history/[0-9]+[.]systemic$", path)
@@ -111,6 +142,7 @@ read_sysmap <- function(file) {
       version = version$version,
       date = as_text(version$date),
       message = as_text(version$message),
+      reasons = read_reasons(version$reasons),
       changes = NULL,
       text = read_text(path)
     )
@@ -119,9 +151,37 @@ read_sysmap <- function(file) {
   for (i in seq_along(versions)) {
     current <- version_map(versions[[i]])
     versions[[i]]["changes"] <- list(count_changes(previous, current))
+    versions[[i]]$reasons <- label_reasons(versions[[i]]$reasons, previous, current)
     previous <- current
   }
   list(map = map, versions = versions)
+}
+
+# The ids of what was added, removed, edited and moved. `old` can be NULL.
+compare_items <- function(old, new, section) {
+  items <- function(x) {
+    ids <- item_ids(x, section)
+    stats::setNames(as.list(x[[section]]), ids)[!is.na(ids) & !duplicated(ids)]
+  }
+  before <- items(old)
+  after <- items(new)
+  both <- intersect(names(before), names(after))
+  without_position <- function(item) item[names(item) != "entity_layout"]
+  edited <- !vapply(both, function(id) {
+    identical(without_position(before[[id]]), without_position(after[[id]]))
+  }, logical(1))
+  moved <- vapply(both, function(id) {
+    from <- before[[id]]$entity_layout
+    to <- after[[id]]$entity_layout
+    !is.null(from) && !is.null(to) && !identical(from, to)
+  }, logical(1))
+
+  list(
+    added = setdiff(names(after), names(before)),
+    removed = setdiff(names(before), names(after)),
+    edited = both[edited],
+    moved = both[moved]
+  )
 }
 
 # Counts rather than text, so that they can be shown in any language.
@@ -132,36 +192,10 @@ count_changes <- function(old, new) {
     return(list(total = count_items(new)))
   }
 
-  compare <- function(section) {
-    items <- function(x) {
-      ids <- item_ids(x, section)
-      stats::setNames(x[[section]], ids)[!is.na(ids) & !duplicated(ids)]
-    }
-    before <- items(old)
-    after <- items(new)
-    both <- intersect(names(before), names(after))
-    without_position <- function(item) item[names(item) != "entity_layout"]
-    edited <- !vapply(both, function(id) {
-      identical(without_position(before[[id]]), without_position(after[[id]]))
-    }, logical(1))
-    moved <- vapply(both, function(id) {
-      from <- before[[id]]$entity_layout
-      to <- after[[id]]$entity_layout
-      !is.null(from) && !is.null(to) && !identical(from, to)
-    }, logical(1))
-
-    c(
-      added = length(setdiff(names(after), names(before))),
-      removed = length(setdiff(names(before), names(after))),
-      edited = sum(edited),
-      moved = sum(moved)
-    )
-  }
-
   others <- setdiff(union(names(old), names(new)), c("entities", "relationships"))
   list(
-    entities = compare("entities"),
-    relationships = compare("relationships"),
+    entities = lengths(compare_items(old, new, "entities")),
+    relationships = lengths(compare_items(old, new, "relationships")),
     others = Filter(function(section) !identical(old[[section]], new[[section]]), others)
   )
 }

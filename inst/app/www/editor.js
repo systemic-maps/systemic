@@ -445,6 +445,51 @@ $(function () {
     }
   });
 
+  // Dialog to confirm a removal ---------------------------------------------
+
+  const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+  document.documentElement.classList.toggle('systemic-mac', mac);
+
+  // The reason can be typed right away, then Cmd+Enter or Ctrl+Enter removes.
+  $(document).on('shown.bs.modal', function () {
+    const reason = document.getElementById('remove_reason');
+    if (reason) {
+      reason.focus();
+    }
+  });
+
+  document.addEventListener('keydown', function (event) {
+    const confirm = document.getElementById('confirm_remove');
+    const chord = mac ? event.metaKey : event.ctrlKey;
+    if (event.key === 'Enter' && chord && !event.repeat && confirm) {
+      event.preventDefault();
+      confirm.focus(); // leaves the field being typed in, so that it is sent
+      confirm.click();
+    }
+  });
+
+  // Storage can be blocked: the choice then lasts as long as the page.
+  function rememberAsk(value) {
+    try {
+      localStorage.setItem('systemic-ask-removal', value);
+    } catch (e) { }
+  }
+
+  function askRemoval() {
+    try {
+      return localStorage.getItem('systemic-ask-removal') !== 'false';
+    } catch (e) {
+      return true;
+    }
+  }
+
+  Shiny.addCustomMessageHandler('systemic:ask-removal', rememberAsk);
+
+  $(document).on('change', '.systemic-ask input', function () {
+    rememberAsk(this.checked);
+    send('ask_removal', this.checked);
+  });
+
   // Toolbar ---------------------------------------------------------------
 
   document.getElementById('systemic-fit').addEventListener('click', fit);
@@ -726,8 +771,23 @@ $(function () {
   }
 
   function recordVersion(box) {
-    send('version_record', box.querySelector('input').value);
+    const input = box.querySelector('input');
+    send('version_record', input.value);
+    input.value = ''; // not a message for the next version
   }
+
+  // What is written for the next version is kept when the form is drawn again.
+  $(document).on('change', '.systemic-add-version input', function () {
+    send('version_message', this.value);
+  });
+  $(document).on('change', '.systemic-why', function () {
+    send('reason_edit', {
+      section: this.dataset.section,
+      id: this.dataset.id,
+      change: this.dataset.change,
+      value: this.value
+    });
+  });
 
   // The types that are open, to open them again when the form is drawn again.
   const openTypes = new Set();
@@ -826,6 +886,7 @@ $(function () {
   new ResizeObserver(function () { cy.resize(); }).observe(container);
 
   $(document).one('shiny:sessioninitialized', function () {
+    send('ask_removal', askRemoval());
     send('map_ready', document.documentElement.lang);
   });
 });

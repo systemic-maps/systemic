@@ -53,6 +53,23 @@
 .systemic-version { padding: 0.5rem 0; border-top: 1px solid #dee2e6; }
 .systemic-version > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
 .systemic-restore { padding: 0; }
+.systemic-changes { margin-bottom: 1rem; }
+.systemic-change-form { margin-bottom: 0.6rem; }
+.systemic-beside { margin-left: 1rem; }
+.systemic-why { field-sizing: content; min-height: 0; margin-top: 0.15rem; }
+.systemic-change { margin-right: 0.4rem; padding: 0 0.3rem; border-radius: 3px; background: #e9ecef; font-size: 0.7rem; }
+.systemic-change-added { background: #d3f9d8; }
+.systemic-change-removed { background: #ffe3e3; }
+.systemic-reason { margin-top: 0.35rem; }
+.systemic-reason-text { padding-left: 0.6rem; border-left: 2px solid #dee2e6; white-space: pre-line; }
+.systemic-why-removed { margin-top: 1rem; }
+.systemic-dont-ask { margin-top: 1rem; font-size: 0.875rem; }
+.systemic-dont-ask .form-group { margin-bottom: 0; }
+.systemic-shortcut { margin-left: 0.5rem; padding: 0.05rem 0.3rem; background: rgba(255, 255, 255, 0.2); color: inherit; font-size: 0.75rem; }
+.systemic-shortcut::after { content: "Ctrl+Enter"; }
+.systemic-mac .systemic-shortcut::after { content: "\2318 Enter"; }
+.systemic-ask { display: block; margin: 0.75rem 0; color: #6c757d; }
+.systemic-ask .form-check-input { margin-right: 0.4rem; }
 .sidebar .nav-underline { gap: 0.65rem; font-size: 0.85rem; flex-wrap: nowrap; }
 .sidebar .nav-underline .nav-link { white-space: nowrap; }
 /* The tabs stay next to the button that closes them, also when scrolling. */

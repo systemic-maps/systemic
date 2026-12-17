@@ -207,6 +207,8 @@ menu_item <- function(id, label, ...) {
   shiny::tags$button(id = id, type = "button", class = "dropdown-item", ..., label)
 }
 
+new_draft <- function() list(message = "", reasons = list())
+
 # `open` is a function that returns the document to start with. `templates` are
 # what a map can use, see find_systemplates().
 app_server <- function(open, templates = find_systemplates()) {
@@ -225,6 +227,10 @@ app_server <- function(open, templates = find_systemplates()) {
     # the field being edited keeps the focus.
     forms <- shiny::reactiveVal(0L)
     pending_removal <- NULL
+    # Whether to ask before an item is removed. The browser remembers it.
+    ask_removal <- shiny::reactiveVal(TRUE)
+    # What was written for the next version, until it is recorded.
+    draft <- shiny::reactiveVal(new_draft())
     # The state of the document when it was opened or saved: its map, its number
     # of versions, the name of the file, and when it was saved. What came since
     # would be lost by leaving.
@@ -244,8 +250,13 @@ app_server <- function(open, templates = find_systemplates()) {
 
     update_map <- function(x, refresh = FALSE) {
       map(x)
+      set_draft(reasons = current_reasons(draft()$reasons, recorded(), x))
       if (refresh) forms(forms() + 1L)
       send_map()
+    }
+
+    set_draft <- function(message = draft()$message, reasons = draft()$reasons) {
+      draft(list(message = message, reasons = reasons))
     }
 
     select_item <- function(section, id) {
@@ -255,32 +266,41 @@ app_server <- function(open, templates = find_systemplates()) {
     document <- function() list(map = map(), versions = versions())
 
     record <- function(message) {
-      updated <- record_version(document(), message)
+      updated <- record_version(document(), message, reasons = draft()$reasons)
       versions(updated$versions)
       recorded(map())
+      draft(new_draft())
     }
 
     open_document <- function(doc) {
       versions(doc$versions)
       recorded(last_version_map(doc))
+      draft(new_draft())
       saved(list(map = doc$map, versions = length(doc$versions), name = doc$name))
       show_map(doc$map)
     }
 
     unsaved <- shiny::reactive({
       !is.null(saved()) &&
-        (!identical(map(), saved()$map) || length(versions()) > saved()$versions)
+        (!identical(map(), saved()$map) || length(versions()) > saved()$versions ||
+          length(draft()$reasons) > 0L)
     })
 
     # What is not saved, in words.
-    unsaved_changes <- function(doc = list(map = map(), versions = versions(), saved = saved())) {
+    unsaved_changes <- function(doc = list(
+      map = map(), versions = versions(), saved = saved(), draft = draft()
+    )) {
       new_versions <- length(doc$versions) - doc$saved$versions
+      reasons <- length(doc$draft$reasons)
       changes <- count_changes(doc$saved$map, doc$map)
       c(
         if (has_changes(changes)) format_changes(changes),
         if (new_versions > 0L) sprintf(ngettext(
           new_versions, "%d version not saved with history", "%d versions not saved with history"
-        ), new_versions)
+        ), new_versions),
+        if (reasons > 0L) sprintf(ngettext(
+          reasons, "%d reason not saved with history", "%d reasons not saved with history"
+        ), reasons)
       )
     }
 
@@ -337,6 +357,7 @@ app_server <- function(open, templates = find_systemplates()) {
       map(own$map)
       versions(own$versions)
       recorded(own$recorded)
+      draft(own$draft)
       saved(own$saved)
       selected(own$selected)
       forms(forms() + 1L)
@@ -414,6 +435,7 @@ app_server <- function(open, templates = find_systemplates()) {
       own_map <- unsaved() || sum(count_items(map())) > 0L
       set_aside(list(
         map = map(), versions = versions(), recorded = recorded(), saved = saved(),
+        draft = draft(),
         selected = selected(), unsaved = unsaved()
       ))
       open_document(read_document(example_systemic()))
@@ -446,7 +468,10 @@ app_server <- function(open, templates = find_systemplates()) {
     output$save_sysmap <- shiny::downloadHandler(
       filename = function() file_name(".sysmap"),
       content = function(file) {
-        if (!identical(map(), recorded())) localized(record(gettext("Saved")))
+        if (!identical(map(), recorded())) {
+          message <- draft()$message
+          localized(record(if (nzchar(message)) message else gettext("Saved")))
+        }
         write_sysmap(document(), file)
         mark_saved(file_name(".sysmap"), length(versions()))
       }
@@ -458,6 +483,15 @@ app_server <- function(open, templates = find_systemplates()) {
       message <- trimws(input$version_record)
       record(if (nzchar(message)) message else gettext("Recorded"))
     }))
+
+    # What is written is kept without rendering the form again, which would lose
+    # the focus.
+    shiny::observeEvent(input$version_message, set_draft(message = trimws(input$version_message)))
+    shiny::observeEvent(input$reason_edit, {
+      edit <- input$reason_edit
+      reasons <- set_reason(draft()$reasons, edit$section, edit$id, edit$change, edit$value)
+      set_draft(reasons = current_reasons(reasons, recorded(), map()))
+    })
 
     # Restoring adds versions, it never removes any.
     shiny::observeEvent(input$version_restore, attempt({
@@ -475,7 +509,13 @@ app_server <- function(open, templates = find_systemplates()) {
     }))
 
     output$history <- shiny::renderUI(localized({
-      history_form(versions(), !identical(map(), recorded()))
+      forms()
+      written <- shiny::isolate(draft())
+      history_form(
+        versions(), !identical(map(), recorded()),
+        list_changes(recorded(), map(), written$reasons), written,
+        ask = ask_removal()
+      )
     }))
 
     # Canvas ----------------------------------------------------------------
@@ -539,25 +579,58 @@ app_server <- function(open, templates = find_systemplates()) {
         section <- "relationships"
         text <- gettext("This relationship will be removed.")
       }
+      if (!ask_removal()) {
+        label <- item_label(map(), section, id)
+        remove_now(section, id)
+        shiny::showNotification(gettextf("\"%s\" was removed.", label), duration = 3)
+        return()
+      }
       pending_removal <<- list(section = section, id = id)
       shiny::showModal(shiny::modalDialog(
         title = if (section == "entities") gettext("Remove entity?") else gettext("Remove relationship?"),
         text,
+        # What was added since the last version leaves no trace in the history.
+        if (id %in% item_ids(recorded(), section)) shiny::div(
+          class = "systemic-why-removed",
+          shiny::textAreaInput("remove_reason", gettext("Why? (optional)"), rows = 2, width = "100%")
+        ),
+        shiny::div(class = "systemic-dont-ask", shiny::checkboxInput(
+          "remove_dont_ask", gettext("Do not ask again. You can still say why in History."),
+          width = "100%"
+        )),
         footer = shiny::tagList(
           shiny::modalButton(gettext("Cancel")),
-          shiny::actionButton("confirm_remove", gettext("Remove"), class = "btn-danger")
+          shiny::actionButton(
+            "confirm_remove",
+            shiny::tagList(gettext("Remove"), shiny::tags$kbd(class = "systemic-shortcut")),
+            class = "btn-danger"
+          )
         ),
         easyClose = TRUE
       ))
     }))
 
+    remove_now <- function(section, id, reason = "") {
+      selected(NULL)
+      update_map(remove_item(map(), section, id))
+      reasons <- set_reason(draft()$reasons, section, id, "removed", reason)
+      set_draft(reasons = current_reasons(reasons, recorded(), map()))
+      forms(forms() + 1L)
+    }
+
     shiny::observeEvent(input$confirm_remove, {
       shiny::removeModal()
       shiny::req(pending_removal)
-      selected(NULL)
-      update_map(remove_item(map(), pending_removal$section, pending_removal$id))
+      if (isTRUE(input$remove_dont_ask)) {
+        ask_removal(FALSE)
+        session$sendCustomMessage("systemic:ask-removal", FALSE)
+      }
+      remove_now(pending_removal$section, pending_removal$id, as_text(input$remove_reason))
       pending_removal <<- NULL
     })
+
+    # From the checkbox in History, or what the browser remembers.
+    shiny::observeEvent(input$ask_removal, ask_removal(isTRUE(input$ask_removal)))
 
     # Properties ------------------------------------------------------------
 

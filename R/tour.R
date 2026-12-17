@@ -66,7 +66,7 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("History"),
-      gettext("The first version is the file as it was opened. Record others when you reach a point that you may want to come back to. Restoring one never loses the others."),
+      gettext("The first version is the file as it was opened. Record others when you reach a point that you may want to come back to, and say why things changed. Restoring one never loses the others."),
       element = sidebar, tab = "history"
     ),
     step(
