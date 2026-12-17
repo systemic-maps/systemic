@@ -6,8 +6,8 @@ to_attribute <- function(path) as.character(jsonlite::toJSON(as.character(path))
 
 # Shown when a type does not set them, as in cytoscape_default_styles().
 default_colors <- list(
-  entityTypes = c(fillcolor = "#ffffff", fgcolor = "#333333", color = "#333333"),
-  relationshipTypes = c(color = "#777777", fgcolor = "#333333")
+  entityTypes = c(fillcolor = "#ffffff", fontcolor = "#333333", pencolor = "#333333"),
+  relationshipTypes = c(pencolor = "#777777", fontcolor = "#333333")
 )
 
 # `color` is the color to show when there is none, for a color picker.
@@ -191,8 +191,7 @@ types_form <- function(x) {
         field_control(path, fields[[2]], type[[fields[[2]]]], gettext("Description")),
         shiny::div(class = "systemic-colors", lapply(names(aesthetics), function(name) {
           field_control(
-            c(path, nested), aesthetic_name(type[[nested]], name),
-            get_aesthetic(type[[nested]], name), aesthetics[[name]],
+            c(path, nested), name, type[[nested]][[name]], aesthetics[[name]],
             color = default_colors[[section]][[name]]
           )
         })),
@@ -240,8 +239,8 @@ types_form <- function(x) {
   }
   shiny::div(
     class = "systemic-form",
-    group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fgcolor = gettext("Text"), color = gettext("Border"))),
-    group("relationshipTypes", gettext("Relationship types"), c(color = gettext("Line"), fgcolor = gettext("Text")))
+    group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fontcolor = gettext("Text"), pencolor = gettext("Border"))),
+    group("relationshipTypes", gettext("Relationship types"), c(pencolor = gettext("Line"), fontcolor = gettext("Text")))
   )
 }
 

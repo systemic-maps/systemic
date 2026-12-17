@@ -93,20 +93,20 @@ SYSTEMIC:
   entityTypes:
     - entityType_id: biological
       entityType_label: "Biological"
-      entityType_aesthetics: {fillcolor: "#C5D6EA", fgcolor: "#222222", color: "#8FA6BF", shape: "round rectangle"}
+      entityType_aesthetics: {fillcolor: "#C5D6EA", fontcolor: "#222222", pencolor: "#8FA6BF", shape: "round rectangle"}
     - entityType_id: food
       entityType_label: "Food"
-      entityType_aesthetics: {fillcolor: "#EDE9F1", fgcolor: "#222222", color: "#B9B0C4", shape: "round rectangle"}
+      entityType_aesthetics: {fillcolor: "#EDE9F1", fontcolor: "#222222", pencolor: "#B9B0C4", shape: "round rectangle"}
     - entityType_id: psychological
       entityType_label: "Psychological"
-      entityType_aesthetics: {fillcolor: "#F6F4DA", fgcolor: "#222222", color: "#C9C58F", shape: "round rectangle"}
+      entityType_aesthetics: {fillcolor: "#F6F4DA", fontcolor: "#222222", pencolor: "#C9C58F", shape: "round rectangle"}
   relationshipTypes:
     - relationshipType_id: positive
       relationshipType_label: "Positive influence"
-      relationshipType_aesthetics: {color: "#E8862E", penwidth: 3, style: solid, arrowhead: triangle}
+      relationshipType_aesthetics: {pencolor: "#E8862E", penwidth: 3, style: solid, arrowhead: triangle}
     - relationshipType_id: negative
       relationshipType_label: "Negative influence"
-      relationshipType_aesthetics: {color: "#E8862E", penwidth: 3, style: dashed, arrowhead: square}
+      relationshipType_aesthetics: {pencolor: "#E8862E", penwidth: 3, style: dashed, arrowhead: square}
   global_aesthetics:
     aesthetics_graph:
       splines: curved

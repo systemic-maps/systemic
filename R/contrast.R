@@ -27,13 +27,13 @@ relative_luminance <- function(color) {
 entity_colors <- function(x, aesthetics = NULL) {
   asked <- function(name, default) {
     for (source in list(aesthetics, x$global_aesthetics$aesthetics_node)) {
-      value <- as_text(get_aesthetic(source, name))
+      value <- if (is_mapping(source)) as_text(source[[name]]) else ""
       if (nzchar(value)) return(value)
     }
     default
   }
   list(
     fill = asked("fillcolor", default_colors$entityTypes[["fillcolor"]]),
-    text = asked("fgcolor", default_colors$entityTypes[["fgcolor"]])
+    text = asked("fontcolor", default_colors$entityTypes[["fontcolor"]])
   )
 }

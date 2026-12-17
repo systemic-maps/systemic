@@ -61,11 +61,12 @@ cytoscape_edges <- function(x) {
   })
 }
 
-# SYSTEMIC aesthetics (Dot attributes) and their Cytoscape.js equivalent.
+# SYSTEMIC aesthetics and their Cytoscape.js equivalent. They are Dot attributes,
+# except that the standard has `pencolor` for all borders and lines.
 node_aesthetics <- c(
   fillcolor = "background-color",
-  fgcolor   = "color",
-  color     = "border-color",
+  fontcolor = "color",
+  pencolor  = "border-color",
   shape     = "shape",
   fontsize  = "font-size",
   fontname  = "font-family",
@@ -73,33 +74,15 @@ node_aesthetics <- c(
 )
 
 edge_aesthetics <- c(
-  color    = "line-color",
-  fgcolor  = "color",
-  style    = "line-style",
+  pencolor  = "line-color",
+  fontcolor = "color",
+  style     = "line-style",
   arrowhead = "target-arrow-shape",
   arrowtail = "source-arrow-shape",
-  fontsize = "font-size",
-  fontname = "font-family",
-  penwidth = "width"
+  fontsize  = "font-size",
+  fontname  = "font-family",
+  penwidth  = "width"
 )
-
-# The draft of the standard and the SYSTEMplate have other names for the same
-# things. The name that a map uses is kept when it is edited.
-aesthetic_aliases <- c(fgcolor = "fontcolor", color = "pencolor")
-
-# Which name `aesthetics` use for `name`: the one that has a value, or else one
-# that is there without a value.
-aesthetic_name <- function(aesthetics, name) {
-  if (!is_mapping(aesthetics)) return(name)
-  known <- c(name, aesthetic_aliases[names(aesthetic_aliases) == name])
-  present <- unname(known[known %in% names(aesthetics)])
-  set <- present[vapply(present, function(name) nzchar(as_text(aesthetics[[name]])), logical(1))]
-  c(set, present, name)[[1]]
-}
-
-get_aesthetic <- function(aesthetics, name) {
-  if (is_mapping(aesthetics)) aesthetics[[aesthetic_name(aesthetics, name)]]
-}
 
 # Values that Cytoscape.js names differently: those of Dot, and those of the
 # SYSTEMplate. Others are used as is.
@@ -127,7 +110,7 @@ cytoscape_value <- function(value, name) {
 
 cytoscape_aesthetics <- function(aesthetics, mapping) {
   if (!is_mapping(aesthetics)) return(list())
-  values <- lapply(stats::setNames(nm = names(mapping)), get_aesthetic, aesthetics = aesthetics)
+  values <- aesthetics[intersect(names(mapping), names(aesthetics))]
   values <- values[vapply(values, function(value) nzchar(as_text(value)), logical(1))]
   values <- Map(cytoscape_value, values, names(values))
   names(values) <- mapping[names(values)]

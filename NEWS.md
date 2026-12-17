@@ -8,8 +8,8 @@
   (provisional).
 * The editor is available in English and Dutch.
 * The text of entities is always readable on their fill.
-* Colors can be `fontcolor` and `pencolor`, as in the draft of the standard, or
-  `fgcolor` and `color`. The editor keeps the names that a map uses.
+* Colors have the names of the draft of the standard: `fontcolor` for text, and
+  `pencolor` for borders and lines. `fgcolor` and `color` are not drawn anymore.
 * Relationship types can have a line style and an arrow. Relationships are curved
   when the `aesthetics_graph` of the map has `splines: curved`.
 * `example_systemic("obesity")` is an excerpt of the Foresight Obesity System Map.
