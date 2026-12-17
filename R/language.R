@@ -52,6 +52,8 @@ static_labels <- function(language) {
     circle = gettext("Circle"),
     concentric = gettext("Concentric"),
     grid = gettext("Grid"),
+    template = gettext("Template"),
+    no_template = gettext("None"),
     fit = gettext("Fit to window"),
     add_entity = gettext("+ Entity"),
     zoom_in = gettext("Zoom in"),

@@ -120,7 +120,7 @@ SYSTEMIC:
       entity_level: "personal"         ### Text string; e.g. 'personal', 'societal'
 
     - entity_id: local_facilities_86797d86               ### Must match regex [a-zA-Z][a-zA-Z0-9_]*
-      entity_label: "Few local facilitees"
+      entity_label: "Few local facilities"
       entity_description: >            ### Can be any text string
         Some description
       entity_definition: >             ### Can be any text string
@@ -206,7 +206,7 @@ SYSTEMIC:
       relationship_to: "mental_health_problems_86798bhc"
       relationship_type: "causal"
 
-    - relationship_id: rel_7
+    - relationship_id: rel_07
       relationship_from: "loneliness_86796mcc"
       relationship_to: "physical_health_problems_867976zl"
       relationship_type: "causal"
@@ -222,7 +222,7 @@ SYSTEMIC:
         Something in the person
 
       entityType_aesthetics:
-        fgcolor: "black"
+        fontcolor: "black"
         fillcolor: "#3F7D3F"
 
     - entityType_id: env_condition
@@ -231,7 +231,7 @@ SYSTEMIC:
         Something in the environment
 
       entityType_aesthetics:
-        fgcolor: "black"
+        fontcolor: "black"
         fillcolor: "#443399"
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -245,7 +245,7 @@ SYSTEMIC:
         Cause and effect and all that
 
       relationshipType_aesthetics:
-        color: "black"
+        pencolor: "black"
 
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -257,15 +257,20 @@ SYSTEMIC:
     ### or personal level, the community level, the national level, etc).
     ### (There are no hardcoded levels; users can specify these themselves)
 
-    - level_id: level_id_1
-      level_label: "some label"
+    - level_id: personal
+      level_label: "Personal"
       level_description: >
-        some description
+        What is about the person
 
       ### Level aesthetics are specified using Dot attribute values
 
       level_aesthetics:
-        color: "black"
+        pencolor: "black"
+
+    - level_id: neighbourhood
+      level_label: "Neighbourhood"
+      level_description: >
+        What is about where the person lives
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -287,7 +292,7 @@ SYSTEMIC:
       ### relationship-level aesthetics.
 
       entity_cluster_aesthetics:
-        color: "black"
+        pencolor: "black"
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -316,7 +321,7 @@ SYSTEMIC:
       ### overwritten by values specified for a node's level, cluster, type, or
       ### at the entity specification itself.
 
-      fgcolor: "black"
+      pencolor: "black"
 
     aesthetics_edge:
 
@@ -324,7 +329,7 @@ SYSTEMIC:
       ### overwritten by values specified for a edge's level, cluster, type, or
       ### at the relationship specification itself.
 
-      fgcolor: "black"
+      pencolor: "black"
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ###

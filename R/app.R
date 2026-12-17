@@ -9,6 +9,10 @@
 #' @param language `"en"` or `"nl"`. By default, the language that the browser
 #'   prefers. It can also be set in the address, with `?lang=nl`, and changed in
 #'   the editor.
+#' @param systemplates Path to a folder with SYSTEMplates, YAML files that say how
+#'   maps look when they do not say it themselves. They are added to the ones of
+#'   this package, in the Template menu. A map keeps the identifier of its template
+#'   in its metadata (provisional).
 #' @param ... Passed to the `options` of [shiny::shinyApp()], for example
 #'   `port` or `launch.browser`.
 #'
@@ -20,7 +24,7 @@
 #'   run_systemic()
 #'   run_systemic(example_systemic())
 #' }
-run_systemic <- function(file = NULL, language = NULL, ...) {
+run_systemic <- function(file = NULL, language = NULL, systemplates = NULL, ...) {
   if (!is.null(language)) language <- match.arg(language, names(languages))
   # Each session opens the document, in its own language.
   open <- if (is.null(file)) {
@@ -30,15 +34,17 @@ run_systemic <- function(file = NULL, language = NULL, ...) {
     function() read_document(file)
   }
   open() # fail now rather than in the browser
+  if (!is.null(systemplates)) check_file_exist(systemplates)
+  templates <- find_systemplates(systemplates)
 
   ui <- function(request) {
     if (is.null(language)) language <- request_language(request)
-    with_language(language, app_ui(language))
+    with_language(language, app_ui(language, templates))
   }
-  shiny::shinyApp(ui, app_server(open), options = list(...))
+  shiny::shinyApp(ui, app_server(open, templates), options = list(...))
 }
 
-app_ui <- function(language = "en") {
+app_ui <- function(language = "en", templates = find_systemplates()) {
   labels <- static_labels(language)
   label <- function(name) shiny::span(`data-label` = name, labels[[name]])
 
@@ -83,6 +89,16 @@ app_ui <- function(language = "en") {
         menu_item(NULL, label("concentric"), `data-layout` = "concentric"),
         menu_item(NULL, label("grid"), `data-layout` = "grid")
       ),
+      do.call(menu, c(
+        list(label("template"), id = "systemic-template"),
+        unname(lapply(templates, function(template) {
+          default <- template$id == default_systemplate_id
+          menu_item(
+            NULL, if (default) label("no_template") else template$label,
+            `data-systemplate` = template$id
+          )
+        }))
+      )),
       shiny::tags$button(
         id = "add_entity", type = "button", class = "btn btn-sm btn-primary", label("add_entity")
       ),
@@ -96,7 +112,7 @@ app_ui <- function(language = "en") {
         id = "systemic-view-as", type = "button", class = "btn btn-sm btn-outline-secondary",
         shiny::icon("code"), label("view_yaml")
       ),
-      shiny::div(class = "systemic-title", shiny::textOutput("title", inline = TRUE)),
+      shiny::div(class = "systemic-title", shiny::uiOutput("title", inline = TRUE)),
       do.call(menu, c(
         list(label("language")),
         unname(Map(
@@ -172,8 +188,9 @@ menu_item <- function(id, label, ...) {
   shiny::tags$button(id = id, type = "button", class = "dropdown-item", ..., label)
 }
 
-# `open` is a function that returns the document to start with.
-app_server <- function(open) {
+# `open` is a function that returns the document to start with. `templates` are
+# what a map can use, see find_systemplates().
+app_server <- function(open, templates = find_systemplates()) {
   function(input, output, session) {
     # NULL until the browser says which language the page is in.
     language <- shiny::reactiveVal(NULL)
@@ -198,7 +215,9 @@ app_server <- function(open) {
     set_aside <- shiny::reactiveVal(NULL)
 
     send_map <- function(reset = FALSE) {
-      config <- systemic_to_cytoscape(map())
+      template <- map_systemplate(map(), templates)
+      config <- systemic_to_cytoscape(map(), template)
+      config$systemplate <- template$id
       config$reset <- reset
       config$selected <- if (is.null(selected())) "" else selected()$id
       session$sendCustomMessage("systemic:map", config)
@@ -534,7 +553,7 @@ app_server <- function(open) {
       update_map(
         set_field(map(), path, edit$field, value, remove = remove),
         # The note about the contrast depends on the colors.
-        refresh = isTRUE(edit$remove) || edit$field %in% c("fillcolor", "fgcolor")
+        refresh = isTRUE(edit$remove) || edit$field %in% c("fillcolor", "fontcolor")
       )
     }))
 
@@ -549,11 +568,26 @@ app_server <- function(open) {
       update_map(set_field(map(), path, name, parse_input(add$value)), refresh = TRUE)
     }))
 
+    shiny::observeEvent(input$contributor_add, attempt({
+      update_map(add_contributor(map(), trimws(input$contributor_add)), refresh = TRUE)
+    }))
+
+    shiny::observeEvent(input$contributor_remove, attempt({
+      update_map(
+        remove_contributor(map(), as.integer(input$contributor_remove)), refresh = TRUE
+      )
+    }))
+
     shiny::observeEvent(input$type_add, attempt({
       update_map(
         add_type(map(), input$type_add$section, trimws(input$type_add$id)),
         refresh = TRUE
       )
+    }))
+
+    shiny::observeEvent(input$systemplate, attempt({
+      shiny::req(input$systemplate %in% names(templates))
+      update_map(set_systemplate(map(), templates[[input$systemplate]]), refresh = TRUE)
     }))
 
     output$selection <- shiny::renderUI(localized({
@@ -569,7 +603,8 @@ app_server <- function(open) {
 
     output$types <- shiny::renderUI(localized({
       forms()
-      types_form(shiny::isolate(map()))
+      x <- shiny::isolate(map())
+      types_form(x, map_systemplate(x, templates))
     }))
 
     output$project <- shiny::renderUI(localized({
@@ -579,9 +614,11 @@ app_server <- function(open) {
 
     # Views of the whole map ------------------------------------------------
 
-    problems <- shiny::reactive(localized(validate_systemic(map())))
+    problems <- shiny::reactive(localized(
+      rbind(validate_systemic(map()), validate_systemplate(map(), templates))
+    ))
 
-    output$title <- shiny::renderText(as_text(map()$metadata$project_title))
+    output$title <- shiny::renderUI(project_heading(map()$metadata))
     output$size <- shiny::renderText(localized(
       format_changes(list(total = count_items(shiny::req(map()))))
     ))

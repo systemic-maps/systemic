@@ -5,14 +5,31 @@
   loses nothing but comments, not even what is next to the `SYSTEMIC` node. Use `systemic_tables()` for tibbles.
 * `validate_systemic()` checks identifiers and references, and reports relationships
   that have the identifier of an entity, as they cannot be drawn.
+* The place of an entity on the map is in `entity_layout` (provisional). It was
+  `entity_position`, too close to `entity_positions` in the standard, which is what
+  people think of an entity. The old name is not read anymore.
 * The editor records versions of a map, and saves them in a `.sysmap` file
   (provisional).
 * The editor is available in English and Dutch.
+* The Project tab has a form for the contributors of the project.
 * The text of entities is always readable on their fill.
+* Colors have the names of the draft of the standard: `fontcolor` for text, and
+  `pencolor` for borders and lines. `fgcolor` and `color` are not drawn anymore.
+* A SYSTEMplate says how maps look when they do not say it themselves. The Template
+  menu chooses the one of the map, if any. The map keeps its identifier (provisional).
+  `run_systemic(systemplates = )` adds those of a folder. The fonts of templates are
+  not loaded yet.
+* The background of the map is the `bgcolor` of its `aesthetics_graph`.
+* The aesthetics of levels, clusters, entities and relationships are drawn, with the
+  precedence of the standard.
+* A relationship without a label shows the label of its type, unless its
+  `relationship_label` is `""`.
 * Relationship types can have a line style and an arrow. Relationships are curved
   when the `aesthetics_graph` of the map has `splines: curved`.
 * The editor asks before unsaved changes are lost.
 * A status bar shows the file, what is not saved, and the size of the map.
 * "View as YAML" shows the file in the place of the map, with its syntax highlighted,
   at what is selected.
+* The Project tab has the title, link, version and identifier of the project, which
+  are also at the top of the editor.
 * The Tour button starts a tour of the editor, with the loneliness example.
