@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 15:19\n"
+"POT-Creation-Date: 2026-12-17 16:49\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -207,6 +207,15 @@ msgstr "Project"
 
 msgid "Title"
 msgstr "Titel"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "Version"
+msgstr "Versie"
+
+msgid "Identifier"
+msgstr "Identifier"
 
 msgid "There are changes since the last version."
 msgstr "Er zijn wijzigingen sinds de laatste versie."
