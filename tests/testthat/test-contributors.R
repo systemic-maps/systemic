@@ -42,6 +42,16 @@ test_that("the form shows every field of a contributor", {
   expect_no_match(html, 'data-field="project_contributors"')
 })
 
+test_that("contributors come after the project, before the additional fields", {
+  html <- as.character(project_form(example))
+  places <- vapply(
+    c("project_id", "systemic-contributors", "systemic-others"),
+    function(text) regexpr(text, html, fixed = TRUE)[[1]], integer(1)
+  )
+  expect_true(all(places > 0))
+  expect_false(is.unsorted(places))
+})
+
 test_that("a contributor is a line that opens", {
   x <- add_contributor(example, "Ann")
   html <- as.character(project_form(x))
