@@ -4,7 +4,7 @@
 \alias{run_systemic}
 \title{Launch the SYSTEMIC map editor}
 \usage{
-run_systemic(file = NULL, language = NULL, ...)
+run_systemic(file = NULL, language = NULL, systemplates = NULL, ...)
 }
 \arguments{
 \item{file}{Path to a \code{.systemic} or \code{.sysmap} file to open. By default,
@@ -14,6 +14,11 @@ is a zip archive with a map and its earlier versions.}
 \item{language}{\code{"en"} or \code{"nl"}. By default, the language that the browser
 prefers. It can also be set in the address, with \code{?lang=nl}, and changed in
 the editor.}
+
+\item{systemplates}{Path to a folder with SYSTEMplates, YAML files that say how
+maps look when they do not say it themselves. They are added to the ones of
+this package, in the Template menu. A map keeps the identifier of its template
+in its metadata (provisional).}
 
 \item{...}{Passed to the \code{options} of \code{\link[shiny:shinyApp]{shiny::shinyApp()}}, for example
 \code{port} or \code{launch.browser}.}

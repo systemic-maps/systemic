@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 16:38\n"
+"POT-Creation-Date: 2026-12-17 16:51\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -75,6 +75,9 @@ msgstr "Een identifier mag alleen letters, cijfers en _ bevatten, en moet met ee
 
 msgid "{.val {id}} already exists."
 msgstr "{.val {id}} bestaat al."
+
+msgid "Give the contributor a name."
+msgstr "Geef de bijdrager een naam."
 
 msgid "Remove %s"
 msgstr "%s verwijderen"
@@ -211,6 +214,30 @@ msgstr "Project"
 msgid "Title"
 msgstr "Titel"
 
+msgid "Link"
+msgstr "Link"
+
+msgid "Version"
+msgstr "Versie"
+
+msgid "Identifier"
+msgstr "Identifier"
+
+msgid "Contributors"
+msgstr "Bijdragers"
+
+msgid "Remove contributor"
+msgstr "Bijdrager verwijderen"
+
+msgid "No name"
+msgstr "Geen naam"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Name of the new contributor"
+msgstr "Naam van de nieuwe bijdrager"
+
 msgid "There are changes since the last version."
 msgstr "Er zijn wijzigingen sinds de laatste versie."
 
@@ -282,6 +309,12 @@ msgstr "Concentrisch"
 
 msgid "Grid"
 msgstr "Raster"
+
+msgid "Template"
+msgstr "Sjabloon"
+
+msgid "None"
+msgstr "Geen"
 
 msgid "Fit to window"
 msgstr "Passend in venster"
@@ -358,6 +391,18 @@ msgstr "Naamloze kaart"
 msgid "Causal relationship"
 msgstr "Causale relatie"
 
+msgid "{.file {file}} is not a SYSTEMplate: it has no {.field SYSTEMplate} node."
+msgstr "{.file {file}} is geen SYSTEMplate: er is geen {.field SYSTEMplate}-node."
+
+msgid "The SYSTEMplate {.file {file}} has no {.field identifier}."
+msgstr "De SYSTEMplate {.file {file}} heeft geen {.field identifier}."
+
+msgid "The SYSTEMplate \"%s\" was not found, the default one is used."
+msgstr "De SYSTEMplate \"%s\" is niet gevonden, de standaard wordt gebruikt."
+
+msgid "The map asks for version %s of the SYSTEMplate \"%s\", this is version %s."
+msgstr "De kaart vraagt om versie %s van de SYSTEMplate \"%s\", dit is versie %s."
+
 msgid "File {.file {file}} does not exist"
 msgstr "Bestand {.file {file}} bestaat niet"
 
@@ -415,8 +460,8 @@ msgstr "Zoom in, zoom uit, of toon de hele kaart."
 msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to. Restoring one never loses the others."
 msgstr "De eerste versie is het bestand zoals het werd geopend. Leg andere versies vast op een punt waarnaar je misschien wilt terugkeren. Bij het herstellen van een versie gaan de andere nooit verloren."
 
-msgid "How many problems the map has. Click to see them. This example uses two levels, personal and neighbourhood, that it does not define."
-msgstr "Hoeveel problemen de kaart heeft. Klik om ze te zien. Dit voorbeeld gebruikt twee niveaus, personal en neighbourhood, die het niet definieert."
+msgid "How many problems the map has, such as a relationship to an entity that does not exist. Click to see them. There are none in this example."
+msgstr "Hoeveel problemen de kaart heeft, zoals een relatie naar een entiteit die niet bestaat. Klik om ze te zien. Dit voorbeeld heeft er geen."
 
 msgid "Files"
 msgstr "Bestanden"

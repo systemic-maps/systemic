@@ -4,17 +4,11 @@
 
 to_attribute <- function(path) as.character(jsonlite::toJSON(as.character(path)))
 
-# Shown when a type does not set them, as in cytoscape_default_styles().
-default_colors <- list(
-  entityTypes = c(fillcolor = "#ffffff", fgcolor = "#333333", color = "#333333"),
-  relationshipTypes = c(color = "#777777", fgcolor = "#333333")
-)
-
 # `color` is the color to show when there is none, for a color picker.
 # Text is edited as is. Any other value (number, sequence, mapping, ...) is
-# edited as YAML.
+# edited as YAML. A field with a placeholder stays on one line.
 field_control <- function(path, field, value, label = field, choices = NULL,
-                          color = NULL, removable = FALSE) {
+                          color = NULL, removable = FALSE, placeholder = NULL) {
   is_text <- is.null(value) || (is.character(value) && length(value) == 1L && !inherits(value, "verbatim"))
   if (removable && is.null(value)) is_text <- FALSE
   kind <- if (is_text) "text" else "yaml"
@@ -40,12 +34,12 @@ field_control <- function(path, field, value, label = field, choices = NULL,
   } else if (is_text && !is.null(color)) {
     attributes$class <- "systemic-field form-control form-control-sm form-control-color"
     do.call(shiny::tags$input, c(attributes, type = "color", value = as_hex(text, color)))
-  } else if (!is_text || grepl("\n", text) || nchar(text) > 40L) {
+  } else if (!is_text || grepl("\n", text) || (nchar(text) > 40L && is.null(placeholder))) {
     rows <- min(8L, max(2L, length(strsplit(text, "\n")[[1]])))
     if (!is_text) attributes$class <- paste(attributes$class, "systemic-yaml")
     do.call(shiny::tags$textarea, c(attributes, rows = rows, text))
   } else {
-    do.call(shiny::tags$input, c(attributes, type = "text", value = text))
+    do.call(shiny::tags$input, c(attributes, type = "text", value = text, placeholder = placeholder))
   }
 
   shiny::div(
@@ -129,7 +123,7 @@ item_form <- function(x, section, id) {
     )
     known <- c(
       "entity_id", "entity_label", "entity_type", "entity_level", "entity_temporality",
-      "entity_description", "entity_definition", "entity_position"
+      "entity_description", "entity_definition", "entity_layout"
     )
   } else {
     entities <- item_choices(x, "entities")
@@ -175,7 +169,14 @@ selection_help <- function() {
   )
 }
 
-types_form <- function(x) {
+# A color that a type does not set is shown as it is drawn, from the map or its
+# template.
+types_form <- function(x, template = default_systemplate()) {
+  drawn <- with_systemplate(x, template)
+  inherited <- list(
+    entityTypes = drawn$global_aesthetics$aesthetics_node,
+    relationshipTypes = drawn$global_aesthetics$aesthetics_edge
+  )
   group <- function(section, title, aesthetics) {
     prefix <- item_prefixes[[section]]
     ids <- item_ids(x, section)
@@ -189,7 +190,7 @@ types_form <- function(x) {
       shiny::tags$details(
         class = "systemic-type", `data-type` = paste(section, id),
         shiny::tags$summary(
-          type_swatch(x, section, type[[nested]]),
+          type_swatch(section, type[[nested]], inherited[[section]]),
           shiny::span(
             class = "systemic-type-label", `data-shows` = fields[[1]], `data-empty` = gettext("No label"),
             as_text(type[[fields[[1]]]])
@@ -201,11 +202,11 @@ types_form <- function(x) {
         shiny::div(class = "systemic-colors", lapply(names(aesthetics), function(name) {
           field_control(
             c(path, nested), name, type[[nested]][[name]], aesthetics[[name]],
-            color = default_colors[[section]][[name]]
+            color = as_text(inherited[[section]][[name]])
           )
         })),
         if (section == "entityTypes") {
-          contrast_note(entity_colors(x, type[[nested]]))
+          contrast_note(entity_colors(drawn, type[[nested]]))
         } else {
           shiny::div(
             class = "systemic-colors",
@@ -248,28 +249,30 @@ types_form <- function(x) {
   }
   shiny::div(
     class = "systemic-form",
-    group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fgcolor = gettext("Text"), color = gettext("Border"))),
-    group("relationshipTypes", gettext("Relationship types"), c(color = gettext("Line"), fgcolor = gettext("Text")))
+    group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fontcolor = gettext("Text"), pencolor = gettext("Border"))),
+    group("relationshipTypes", gettext("Relationship types"), c(pencolor = gettext("Line"), fontcolor = gettext("Text")))
   )
 }
 
-# What the type looks like on the map: a fill and its border, or a line.
-type_swatch <- function(x, section, aesthetics) {
-  color <- as_hex(as_text(aesthetics$color), default_colors[[section]][["color"]])
+# What the type looks like on the map: a fill and its border, or a line. What it
+# does not set is `inherited`.
+type_swatch <- function(section, aesthetics, inherited) {
+  value <- function(name) {
+    own <- as_text(aesthetics[[name]])
+    if (nzchar(own)) own else as_text(inherited[[name]])
+  }
+  line_style <- function(style) if (style %in% c("dashed", "dotted")) style else "solid"
+  color <- as_hex(value("pencolor"), "#333333")
   if (section == "entityTypes") {
-    fill <- as_hex(entity_colors(x, aesthetics)$fill, default_colors$entityTypes[["fillcolor"]])
     return(shiny::span(
       class = "systemic-swatch",
-      style = sprintf("background-color: %s; border-color: %s", fill, color)
+      style = sprintf("background-color: %s; border-color: %s", as_hex(value("fillcolor"), "#ffffff"), color)
     ))
   }
-  style <- as_text(aesthetics$style)
   shiny::span(
     class = "systemic-swatch systemic-swatch-line",
-    style = sprintf(
-      "border-color: %s; border-style: %s",
-      color, if (style %in% c("dashed", "dotted")) style else "solid"
-    )
+    `data-style` = line_style(as_text(inherited$style)),
+    style = sprintf("border-color: %s; border-style: %s", color, line_style(value("style")))
   )
 }
 
@@ -287,11 +290,109 @@ contrast_note <- function(colors) {
 }
 
 project_form <- function(x) {
+  people <- x$metadata$project_contributors
+  control <- function(field, label) {
+    field_control("metadata", field, x$metadata[[field]], label)
+  }
   shiny::div(
     class = "systemic-form",
     shiny::h6(gettext("Project")),
-    field_control("metadata", "project_title", x$metadata$project_title, gettext("Title")),
-    other_fields(x$metadata, "metadata", "project_title")
+    control("project_title", gettext("Title")),
+    control("project_url", gettext("Link")),
+    shiny::div(
+      class = "systemic-pair",
+      control("project_version", gettext("Version")),
+      control("project_id", gettext("Identifier"))
+    ),
+    if (is_people(people)) contributors_form(people),
+    other_fields(x$metadata, "metadata", c(
+      "project_title", "project_url", "project_version", "project_id",
+      if (is_people(people)) "project_contributors"
+    ))
+  )
+}
+
+# The project in the bar at the top. Only web addresses are links: a file can
+# come from anyone, and could have `javascript:`.
+project_heading <- function(metadata) {
+  # A version that is a number, 1.0, is not shown as 1.
+  text <- function(field) {
+    value <- metadata[[field]]
+    if (is.numeric(value) && length(value) == 1L) yaml_format(value) else as_text(value)
+  }
+  title <- text("project_title")
+  url <- trimws(text("project_url"))
+  version <- text("project_version")
+  id <- text("project_id")
+  if (grepl("^https?://[^[:space:]]+$", url, ignore.case = TRUE)) {
+    title <- shiny::tags$a(
+      href = url, target = "_blank", rel = "noopener noreferrer", title = url,
+      if (nzchar(title)) title else url
+    )
+  }
+  shiny::tagList(
+    shiny::span(class = "systemic-project-title", title),
+    if (nzchar(version)) shiny::span(class = "systemic-project-version", version),
+    if (nzchar(id)) shiny::code(id)
+  )
+}
+
+# Anything but a sequence of mappings is edited as YAML.
+is_people <- function(x) {
+  is.null(x) || (is.list(x) && is.null(names(x)) && all(vapply(x, function(person) {
+    is_mapping(person) || identical(person, list())
+  }, logical(1))))
+}
+
+contributors_form <- function(people) {
+  known <- c("person_name", "person_url", "person_id")
+  shiny::div(
+    class = "systemic-contributors",
+    shiny::h6(gettext("Contributors")),
+    lapply(seq_along(people), function(i) {
+      person <- people[[i]]
+      path <- c(contributors_path, i)
+      name <- as_text(person$person_name)
+      remove <- if (nzchar(name)) gettextf("Remove %s", name) else gettext("Remove contributor")
+      shiny::div(
+        class = "systemic-person",
+        # editor.js updates the line when the fields change.
+        shiny::tags$details(
+          shiny::tags$summary(
+            shiny::span(
+              class = "systemic-person-name", `data-shows` = "person_name",
+              `data-empty` = gettext("No name"), name
+            ),
+            shiny::span(
+              class = "systemic-person-link", `data-shows` = "person_url",
+              as_text(person$person_url)
+            )
+          ),
+          field_control(path, "person_name", person$person_name, gettext("Name")),
+          field_control(
+            path, "person_url", person$person_url, gettext("Link"),
+            placeholder = "https://orcid.org/..."
+          ),
+          field_control(path, "person_id", person$person_id, gettext("Identifier")),
+          lapply(setdiff(names(person), known), function(field) {
+            field_control(path, field, person[[field]], removable = TRUE)
+          })
+        ),
+        shiny::tags$button(
+          type = "button", class = "systemic-remove-field systemic-remove-person",
+          title = remove, `aria-label` = remove, `data-index` = i, "\u00d7"
+        )
+      )
+    }),
+    shiny::div(
+      class = "systemic-add-person",
+      shiny::tags$input(
+        type = "text", class = "form-control form-control-sm",
+        placeholder = gettext("Name of the new contributor"),
+        `aria-label` = gettext("Name of the new contributor")
+      ),
+      shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Add"))
+    )
   )
 }
 

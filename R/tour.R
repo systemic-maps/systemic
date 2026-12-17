@@ -71,7 +71,7 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("Checks"),
-      gettext("How many problems the map has. Click to see them. This example uses two levels, personal and neighbourhood, that it does not define."),
+      gettext("How many problems the map has, such as a relationship to an entity that does not exist. Click to see them. There are none in this example."),
       element = "#systemic-checks"
     ),
     step(

@@ -7,13 +7,29 @@ test_that("each type is on one line, with what it looks like", {
 })
 
 test_that("the swatch has the colors and the line of the type", {
-  x <- new_systemic()
-  swatch <- function(section, ...) as.character(type_swatch(x, section, list(...)))
+  swatch <- function(section, ..., inherited = list()) {
+    as.character(type_swatch(section, list(...), inherited))
+  }
   expect_match(
-    swatch("entityTypes", fillcolor = "red", color = "blue"),
+    swatch("entityTypes", fillcolor = "red", pencolor = "blue"),
     "background-color: #FF0000; border-color: #0000FF"
   )
-  expect_match(swatch("relationshipTypes", color = "red", style = "dashed"), "border-color: #FF0000; border-style: dashed")
+  expect_match(
+    swatch("relationshipTypes", pencolor = "red", style = "dashed"),
+    "border-color: #FF0000; border-style: dashed"
+  )
   expect_match(swatch("relationshipTypes", style = "red; display: none"), "border-style: solid")
   expect_match(swatch("entityTypes", fillcolor = "not a color"), "background-color: #ffffff")
+})
+
+test_that("the swatch shows what the type does not set as it is drawn", {
+  inherited <- list(fillcolor = "red", pencolor = "blue", style = "dotted")
+  expect_match(
+    as.character(type_swatch("entityTypes", list(pencolor = "black"), inherited)),
+    "background-color: #FF0000; border-color: #000000"
+  )
+  expect_match(
+    as.character(type_swatch("relationshipTypes", NULL, inherited)),
+    "border-color: #0000FF; border-style: dotted"
+  )
 })
