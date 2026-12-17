@@ -37,7 +37,7 @@ run_systemic(example_systemic("obesity"))  # or open a file
   each entity in `entity_position` (provisional, not part of the
   SYSTEMIC standard yet). YAML comments are not kept.
 - Removed entities stay in the file, with `entity_status: removed`, and
-  can be restored from History. Relationships have a similar
+  can be restored from the Removed tab. Relationships have a similar
   `relationship_status` (provisional). What was added since the last
   version is deleted right away.
 

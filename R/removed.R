@@ -35,8 +35,23 @@ mark_removed <- function(x, section, id, recorded) {
   set_field(x, c(section, id), status_field(section), "removed")
 }
 
+relationships_of <- function(x, id) {
+  ids <- vapply(x$relationships, function(rel) {
+    ends <- c(as_text(rel$relationship_from), as_text(rel$relationship_to))
+    if (id %in% ends) as_text(rel$relationship_id) else ""
+  }, character(1))
+  ids[nzchar(ids)]
+}
+
 # Back to the status of the last version, or "updated" if it was removed there.
-restore_item <- function(x, section, id, recorded) {
+# An entity comes back with its relationships, or `alone`: they are then
+# removed on their own, and can be restored one by one.
+restore_item <- function(x, section, id, recorded, alone = FALSE) {
+  if (alone) {
+    for (rel in setdiff(relationships_of(x, id), removed_ids(x, "relationships"))) {
+      x <- mark_removed(x, "relationships", rel, recorded)
+    }
+  }
   field <- status_field(section)
   status <- "updated"
   if (id %in% item_ids(recorded, section) && !id %in% removed_ids(recorded, section)) {
@@ -45,8 +60,9 @@ restore_item <- function(x, section, id, recorded) {
   set_field(x, c(section, id), field, status, remove = is.null(status))
 }
 
-# What can be restored, with why it was removed, if that was said. A
-# relationship is left out as long as one of its ends is removed.
+# What can be restored, with why it was removed, if that was said, and the
+# relationships that would be `connected` to it again. A relationship is left
+# out as long as one of its ends is removed.
 list_removed <- function(x, versions, draft) {
   gone <- removed_ids(x, "entities")
   relationships <- Filter(function(id) {
@@ -59,7 +75,13 @@ list_removed <- function(x, versions, draft) {
   describe <- function(section) {
     function(id) {
       item <- list(section = section, id = id, change = "removed")
-      c(item, list(label = item_label(x, section, id), reason = find_reason(reasons, item)))
+      back <- if (section == "entities") {
+        relationships_of(without_removed(restore_item(x, section, id, NULL)), id)
+      }
+      c(item, list(
+        label = item_label(x, section, id), reason = find_reason(reasons, item),
+        connected = vapply(back, function(rel) item_label(x, "relationships", rel), "", USE.NAMES = FALSE)
+      ))
     }
   }
   c(lapply(gone, describe("entities")), lapply(relationships, describe("relationships")))

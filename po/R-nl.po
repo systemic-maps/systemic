@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 14:12\n"
+"POT-Creation-Date: 2026-12-17 14:22\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -55,8 +55,8 @@ msgstr "Entiteit verwijderen?"
 msgid "Remove relationship?"
 msgstr "Relatie verwijderen?"
 
-msgid "It can be restored from History."
-msgstr "Herstellen kan via Geschiedenis."
+msgid "It can be restored from the Removed tab."
+msgstr "Herstellen kan via het tabblad Verwijderd."
 
 msgid "Why? (optional)"
 msgstr "Waarom? (optioneel)"
@@ -81,6 +81,9 @@ msgstr "Geef het veld een naam."
 
 msgid "There is already a field {.field {name}}."
 msgstr "Er is al een veld {.field {name}}."
+
+msgid "Removed"
+msgstr "Verwijderd"
 
 msgid "Checks"
 msgstr "Controles"
@@ -247,14 +250,20 @@ msgstr "Vastleggen"
 msgid "Ask before removing, and why"
 msgstr "Vragen vóór het verwijderen, en waarom"
 
-msgid "Removed from the map (%d)"
-msgstr "Van de kaart verwijderd (%d)"
-
-msgid "Versions"
-msgstr "Versies"
-
 msgid "Restore"
 msgstr "Herstellen"
+
+msgid "These are not on the map anymore, but still in the file."
+msgstr "Deze staan niet meer op de kaart, maar nog wel in het bestand."
+
+msgid "Nothing is removed. What you remove from the map can be restored from here."
+msgstr "Er is niets verwijderd. Wat je van de kaart verwijdert, kun je hier herstellen."
+
+msgid "Restore with relationships"
+msgstr "Herstellen met relaties"
+
+msgid "Restore alone"
+msgstr "Zonder relaties herstellen"
 
 msgid "Why?"
 msgstr "Waarom?"
@@ -360,9 +369,6 @@ msgstr "Sleep naar een andere entiteit om ze te verbinden"
 
 msgid "Added"
 msgstr "Toegevoegd"
-
-msgid "Removed"
-msgstr "Verwijderd"
 
 msgid "Restored"
 msgstr "Hersteld"
@@ -583,3 +589,9 @@ msgid "%d removed item deleted permanently"
 msgid_plural "%d removed items deleted permanently"
 msgstr[0] "%d verwijderd item definitief verwijderd"
 msgstr[1] "%d verwijderde items definitief verwijderd"
+
+#~ msgid "Removed from the map (%d)"
+#~ msgstr "Van de kaart verwijderd (%d)"
+
+#~ msgid "Versions"
+#~ msgstr "Versies"

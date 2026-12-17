@@ -115,13 +115,17 @@ app_ui <- function(language = "en") {
       border = FALSE,
       padding = 0,
       sidebar = bslib::sidebar(
-        position = "right", width = 440, open = "always", class = "systemic-sidebar",
+        position = "right", width = 520, open = "always", class = "systemic-sidebar",
         bslib::navset_underline(
           id = "panel",
           bslib::nav_panel(label("selection"), value = "selection", shiny::uiOutput("selection")),
           bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
           bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
           bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
+          bslib::nav_panel(
+            shiny::uiOutput("removed_title", inline = TRUE),
+            value = "removed", shiny::uiOutput("removed")
+          ),
           bslib::nav_panel(
             shiny::uiOutput("checks_title", inline = TRUE),
             value = "checks", shiny::uiOutput("checks")
@@ -474,7 +478,6 @@ app_server <- function(open) {
       history_form(
         versions(), !identical(map(), recorded()),
         list_changes(recorded(), map(), written$reasons), written,
-        list_removed(map(), versions(), written),
         ask = ask_removal()
       )
     }))
@@ -554,7 +557,7 @@ app_server <- function(open) {
         # What was added since the last version leaves no trace in the history.
         if (id %in% item_ids(recorded(), section)) shiny::div(
           class = "systemic-why-removed",
-          shiny::p(class = "systemic-help", gettext("It can be restored from History.")),
+          shiny::p(class = "systemic-help", gettext("It can be restored from the Removed tab.")),
           shiny::textAreaInput("remove_reason", gettext("Why? (optional)"), rows = 2, width = "100%")
         ),
         shiny::div(class = "systemic-dont-ask", shiny::checkboxInput(
@@ -598,8 +601,12 @@ app_server <- function(open) {
     shiny::observeEvent(input$item_restore, attempt({
       item <- input$item_restore
       shiny::req(item$id %in% removed_ids(map(), item$section))
-      select_item(item$section, item$id)
-      update_map(restore_item(map(), item$section, item$id, recorded()), refresh = TRUE)
+      # The tab stays open, as there can be others to restore.
+      selected(list(section = item$section, id = item$id))
+      update_map(
+        restore_item(map(), item$section, item$id, recorded(), alone = isTRUE(item$alone)),
+        refresh = TRUE
+      )
     }))
 
     shiny::observeEvent(input$item_delete, attempt({
@@ -694,6 +701,15 @@ app_server <- function(open) {
       status_text(shiny::req(saved()), unsaved(), unsaved_changes())
     ))
     output$yaml <- shiny::renderText(format_systemic(shiny::req(map())))
+    removed <- shiny::reactive(list_removed(shiny::req(map()), versions(), draft()))
+    output$removed_title <- shiny::renderUI(localized({
+      n <- length(removed())
+      shiny::tagList(
+        gettext("Removed"), if (n > 0L) shiny::span(class = "badge text-bg-secondary", n)
+      )
+    }))
+    output$removed <- shiny::renderUI(localized(removed_list(removed())))
+    shiny::outputOptions(output, "removed_title", suspendWhenHidden = FALSE)
     output$checks_title <- shiny::renderUI(localized({
       n <- nrow(problems())
       error <- any(problems()$severity == "error")

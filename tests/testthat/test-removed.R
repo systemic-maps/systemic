@@ -72,7 +72,8 @@ test_that("items are removed, restored and deleted in the editor", {
     session$setInputs(map_remove = id, remove_reason = "Too broad", confirm_remove = 1)
     expect_equal(output$size, "7 entities, 0 relationships")
     session$setInputs(version_record = "Less")
-    expect_match(output$history$html, "Removed from the map (1)", fixed = TRUE)
+    expect_match(output$removed_title$html, "1")
+    expect_match(output$removed$html, "Too broad")
     expect_equal(list_removed(map(), versions(), draft())[[1]]$reason, "Too broad")
 
     session$setInputs(item_restore = list(section = "entities", id = id))
@@ -80,7 +81,7 @@ test_that("items are removed, restored and deleted in the editor", {
     expect_equal(selected()$id, id)
     expect_match(output$history$html, "With its 7 relationships")
     session$setInputs(version_record = "More")
-    expect_no_match(output$history$html, "Removed from the map")
+    expect_match(output$removed$html, "Nothing is removed")
 
     session$setInputs(map_remove = id, remove_reason = "", confirm_remove = 2)
     session$setInputs(item_delete = list(section = "entities", id = id))
@@ -101,5 +102,34 @@ test_that("items are removed, restored and deleted in the editor", {
     ))
     expect_null(selected())
     expect_equal(output$size, "6 entities, 0 relationships")
+  })
+})
+
+test_that("an entity can be restored without its relationships", {
+  x <- mark_removed(initial, "entities", id, initial)
+  expect_length(list_removed(x, list(), new_draft())[[1]]$connected, 7)
+
+  # They were in the last version: this removes them.
+  alone <- restore_item(x, "entities", id, initial, alone = TRUE)
+  expect_equal(unname(count_items(alone)), c(8, 0))
+  expect_equal(format_changes(count_changes(initial, alone)), "7 relationships removed")
+  removed <- list_removed(alone, list(), new_draft())
+  expect_equal(unique(vapply(removed, `[[`, "", "section")), "relationships")
+  expect_length(removed, 7)
+  expect_length(without_removed(restore_item(alone, "relationships", "rel_01", initial))$relationships, 1)
+
+  # They were removed with it before: only the entity comes back.
+  alone <- restore_item(x, "entities", id, x, alone = TRUE)
+  expect_equal(format_changes(count_changes(x, alone)), "1 entity restored")
+
+  # What would not come back is not counted.
+  x <- mark_removed(x, "entities", "literacy_86798xl7", initial)
+  expect_equal(lengths(lapply(list_removed(x, list(), new_draft()), `[[`, "connected")), c(6, 0))
+
+  shiny::testServer(app_server(function() read_document(example_systemic())), {
+    session$setInputs(map_ready = "en", map_remove = id, confirm_remove = 1)
+    expect_match(output$removed$html, "Restore alone")
+    session$setInputs(item_restore = list(section = "entities", id = id, alone = TRUE))
+    expect_equal(output$size, "8 entities, 0 relationships")
   })
 })

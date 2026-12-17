@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 14:12\n"
+"POT-Creation-Date: 2026-12-17 14:22\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -56,7 +56,7 @@ msgstr ""
 msgid "Remove relationship?"
 msgstr ""
 
-msgid "It can be restored from History."
+msgid "It can be restored from the Removed tab."
 msgstr ""
 
 msgid "Why? (optional)"
@@ -81,6 +81,9 @@ msgid "Give the field a name."
 msgstr ""
 
 msgid "There is already a field {.field {name}}."
+msgstr ""
+
+msgid "Removed"
 msgstr ""
 
 msgid "Checks"
@@ -248,13 +251,19 @@ msgstr ""
 msgid "Ask before removing, and why"
 msgstr ""
 
-msgid "Removed from the map (%d)"
-msgstr ""
-
-msgid "Versions"
-msgstr ""
-
 msgid "Restore"
+msgstr ""
+
+msgid "These are not on the map anymore, but still in the file."
+msgstr ""
+
+msgid "Nothing is removed. What you remove from the map can be restored from here."
+msgstr ""
+
+msgid "Restore with relationships"
+msgstr ""
+
+msgid "Restore alone"
 msgstr ""
 
 msgid "Why?"
@@ -360,9 +369,6 @@ msgid "Drag to another entity to relate them"
 msgstr ""
 
 msgid "Added"
-msgstr ""
-
-msgid "Removed"
 msgstr ""
 
 msgid "Restored"

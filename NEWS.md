@@ -10,7 +10,8 @@
   The dialog that asks for it when an item is removed can be turned off.
   `.sysmap` files are now version 0.2. Files of version 0.1 can still be opened.
 * Removed entities and relationships stay in the file, with the status `removed`,
-  and can be restored or deleted permanently from History. `relationship_status`
+  and can be restored, with or without their relationships, or deleted permanently
+  from the Removed tab. `relationship_status`
   is provisional.
 * The editor is available in English and Dutch.
 * The text of entities is always readable on their fill.
