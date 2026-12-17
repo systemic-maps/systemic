@@ -1,7 +1,6 @@
 project:
   type: website
   output-dir: _site
-  pre-render: bash builds.sh
 
 website:
   title: "systemic"

@@ -1,8 +1,10 @@
 #!/bin/bash
 # Writes _builds.md, about the latest build of the desktop application: the release
-# that .github/workflows/desktop.yaml makes. Quarto runs this before it renders.
+# that .github/workflows/desktop.yaml makes. Run it before `quarto render`, which
+# needs the file.
 # BUILDS_RELEASE can be a file with the release, to try the page without GitHub.
 set -euo pipefail
+cd "$(dirname "$0")"
 repo=systemic-maps/systemic
 url=https://github.com/$repo
 
