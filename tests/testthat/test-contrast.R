@@ -26,7 +26,7 @@ test_that("the example is drawn with readable text, and is not changed", {
     vapply(styles, function(style) style$style$color, "")
   }
   expect_equal(color(x), c("#ffffff", "#ffffff"))
-  expect_equal(x$entityTypes[[1]]$entityType_aesthetics$fgcolor, "black")
+  expect_equal(x$entityTypes[[1]]$entityType_aesthetics$fontcolor, "black")
 
   x <- set_field(x, c("entityTypes", "env_condition", "entityType_aesthetics"), "fillcolor", "#ffffcc")
   expect_equal(color(x), c("#ffffff", "black"))

@@ -4,12 +4,13 @@ test_that("aesthetics are drawn with the names of Dot or of the SYSTEMplate", {
   expect_equal(edge(arrowhead = "square")[["target-arrow-shape"]], "square")
   expect_equal(edge(arrowhead = "normal")[["target-arrow-shape"]], "triangle")
   expect_equal(edge(style = "dashed")[["line-style"]], "dashed")
-  expect_equal(edge(color = "red")[["target-arrow-color"]], "red")
+  expect_equal(edge(pencolor = "red")[["target-arrow-color"]], "red")
 
   node <- function(...) cytoscape_aesthetics(list(...), node_aesthetics)
   expect_equal(node(shape = "round rectangle")$shape, "round-rectangle")
   expect_equal(node(shape = "hexagon")$shape, "hexagon")
   expect_equal(node(fillcolor = "#11223344")[["background-color"]], "#112233")
+  expect_equal(node(pencolor = "red", fontcolor = "blue"), list(color = "blue", "border-color" = "red"))
 })
 
 test_that("relationships are curved when the map asks for it", {

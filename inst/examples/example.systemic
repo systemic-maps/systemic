@@ -222,7 +222,7 @@ SYSTEMIC:
         Something in the person
 
       entityType_aesthetics:
-        fgcolor: "black"
+        fontcolor: "black"
         fillcolor: "#3F7D3F"
 
     - entityType_id: env_condition
@@ -231,7 +231,7 @@ SYSTEMIC:
         Something in the environment
 
       entityType_aesthetics:
-        fgcolor: "black"
+        fontcolor: "black"
         fillcolor: "#443399"
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -245,7 +245,7 @@ SYSTEMIC:
         Cause and effect and all that
 
       relationshipType_aesthetics:
-        color: "black"
+        pencolor: "black"
 
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -265,7 +265,7 @@ SYSTEMIC:
       ### Level aesthetics are specified using Dot attribute values
 
       level_aesthetics:
-        color: "black"
+        pencolor: "black"
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -287,7 +287,7 @@ SYSTEMIC:
       ### relationship-level aesthetics.
 
       entity_cluster_aesthetics:
-        color: "black"
+        pencolor: "black"
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
@@ -316,7 +316,7 @@ SYSTEMIC:
       ### overwritten by values specified for a node's level, cluster, type, or
       ### at the entity specification itself.
 
-      fgcolor: "black"
+      pencolor: "black"
 
     aesthetics_edge:
 
@@ -324,7 +324,7 @@ SYSTEMIC:
       ### overwritten by values specified for a edge's level, cluster, type, or
       ### at the relationship specification itself.
 
-      fgcolor: "black"
+      pencolor: "black"
 
 ### - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 ###

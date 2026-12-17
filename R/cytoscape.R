@@ -61,11 +61,12 @@ cytoscape_edges <- function(x) {
   })
 }
 
-# SYSTEMIC aesthetics (Dot attributes) and their Cytoscape.js equivalent.
+# SYSTEMIC aesthetics and their Cytoscape.js equivalent. They are Dot attributes,
+# except that the standard has `pencolor` for all borders and lines.
 node_aesthetics <- c(
   fillcolor = "background-color",
-  fgcolor   = "color",
-  color     = "border-color",
+  fontcolor = "color",
+  pencolor  = "border-color",
   shape     = "shape",
   fontsize  = "font-size",
   fontname  = "font-family",
@@ -73,14 +74,14 @@ node_aesthetics <- c(
 )
 
 edge_aesthetics <- c(
-  color    = "line-color",
-  fgcolor  = "color",
-  style    = "line-style",
+  pencolor  = "line-color",
+  fontcolor = "color",
+  style     = "line-style",
   arrowhead = "target-arrow-shape",
   arrowtail = "source-arrow-shape",
-  fontsize = "font-size",
-  fontname = "font-family",
-  penwidth = "width"
+  fontsize  = "font-size",
+  fontname  = "font-family",
+  penwidth  = "width"
 )
 
 # Values that Cytoscape.js names differently: those of Dot, and those of the

@@ -34,6 +34,6 @@ entity_colors <- function(x, aesthetics = NULL) {
   }
   list(
     fill = asked("fillcolor", default_colors$entityTypes[["fillcolor"]]),
-    text = asked("fgcolor", default_colors$entityTypes[["fgcolor"]])
+    text = asked("fontcolor", default_colors$entityTypes[["fontcolor"]])
   )
 }

@@ -119,12 +119,12 @@ new_systemic <- function() {
       entityTypes = list(list(
         entityType_id = "entity",
         entityType_label = gettext("Entity"),
-        entityType_aesthetics = list(fgcolor = "#222222", fillcolor = "#DCE8F2")
+        entityType_aesthetics = list(fontcolor = "#222222", fillcolor = "#DCE8F2")
       )),
       relationshipTypes = list(list(
         relationshipType_id = "causal",
         relationshipType_label = gettext("Causal relationship"),
-        relationshipType_aesthetics = list(color = "#555555")
+        relationshipType_aesthetics = list(pencolor = "#555555")
       ))
     ),
     class = "systemic"
