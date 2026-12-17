@@ -20,7 +20,7 @@ they are what has to change. Each statement here comes from one of these:
 | **A** | Added by this package. Provisional, and not part of the standard |
 | **?** | Our guess |
 
-It describes the editor with #2, #5, #6 and #7, which are ahead of `main`.
+It describes the editor with #2 and #5 to #8, which are ahead of `main`.
 
 ## Where the editor differs from the standard
 
@@ -29,9 +29,6 @@ not know, it keeps.
 
 | The standard | The editor |
 | --- | --- |
-| Entities and relationships can have their own aesthetics | Not drawn |
-| Levels and clusters have aesthetics | Not drawn |
-| The label of a type is shown for relationships that have none | Nothing is shown |
 | A justification for each entity and relationship | Reasons, in the `.sysmap` file only. See [To decide](#to-decide) |
 | `entity_positions` is what people think | `entity_position` is where the entity is drawn |
 | Entities refer to clusters and sources | These references are not checked |
@@ -169,9 +166,12 @@ wins, and an attribute that is missing or null is inherited (S):
 | SYSTEMplate | No. The default shape is a hexagon, as in the draft |
 | `aesthetics_node`, `aesthetics_edge` | Yes |
 | `aesthetics_graph` | Only `splines: curved`. Not `bgcolor` or `engine` |
-| Levels, clusters | No |
+| Levels, clusters | Yes, on their entities. There is no box around a cluster |
 | Types | Yes |
-| Entity or relationship itself | No |
+| Entity or relationship itself | Yes |
+
+A relationship without a label shows the one of its type. An empty
+`relationship_label` hides it (A).
 
 ### Names of attributes
 
@@ -186,7 +186,8 @@ In Dot, `pencolor` is only for the border of clusters, so a map cannot be given 
 Graphviz as is.
 
 The editor and the examples had `fgcolor` and `color` at first. These are not drawn
-anymore. The draft still has one `fgcolor`, for entity types: we take it as a leftover.
+anymore. The draft still has one `fgcolor`, for entity types: we take it as a leftover
+([R-packages/systemic#16](https://codeberg.org/R-packages/systemic/issues/16)).
 
 The editor also knows `shape`, `fontsize`, `fontname`, `penwidth`, `arrowhead` and
 `arrowtail`. The values of the SYSTEMplate are understood, for shapes and arrows. The
@@ -260,8 +261,8 @@ Details of the draft that may be mistakes:
 
 For this package:
 
-15. **Draw what the standard has**: the aesthetics of entities, relationships, levels
-    and clusters, and the label of the type of a relationship.
+15. **Forms** for levels, clusters, and the aesthetics of entities and relationships.
+    These can only be edited as other fields, or not at all.
 16. **Check the references** to clusters and sources.
 17. **`systemic_version`.** Suggestion: warn when a file has a version that the
     package does not know.
