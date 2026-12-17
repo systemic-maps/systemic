@@ -1,8 +1,9 @@
 #' Check the identifiers and references of a SYSTEMIC map
 #'
 #' Missing, malformed or duplicated identifiers, and relationships to
-#' entities that do not exist are errors. References to types or levels that
-#' are not defined are warnings.
+#' entities that do not exist are errors. So are relationships that have the
+#' identifier of an entity. References to types or levels that are not defined
+#' are warnings.
 #'
 #' @param x A `systemic` object, see [read_systemic()].
 #'
@@ -31,6 +32,11 @@ validate_systemic <- function(x) {
     for (id in unique(ids[!is.na(ids) & !grepl("^[a-zA-Z][a-zA-Z0-9_]*$", ids)])) {
       report("error", section, id, gettext("Identifier must be letters, digits and _, starting with a letter."))
     }
+  }
+
+  # They would be the same element of the map, so the relationship is not drawn.
+  for (id in intersect(item_ids(x, "relationships"), item_ids(x, "entities"))) {
+    if (!is.na(id)) report("error", "relationships", id, gettext("An entity has the same identifier."))
   }
 
   check_reference <- function(section, field, target, severity) {
