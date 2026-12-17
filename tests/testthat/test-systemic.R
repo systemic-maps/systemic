@@ -74,11 +74,3 @@ test_that("systemic_tables() gives tibbles", {
   expect_equal(nrow(tables$relationships), 7)
   expect_equal(tables$entityTypes$entityType_aesthetics.fillcolor, c("#3F7D3F", "#443399"))
 })
-
-test_that("the obesity example is valid", {
-  x <- read_systemic(example_systemic("obesity"))
-  expect_length(x$entities, 6)
-  expect_length(x$relationships, 12)
-  expect_equal(nrow(validate_systemic(x)), 0)
-  expect_identical(roundtrip(x), x)
-})

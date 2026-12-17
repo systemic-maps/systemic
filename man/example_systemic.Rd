@@ -2,27 +2,16 @@
 % Please edit documentation in R/systemic.R
 \name{example_systemic}
 \alias{example_systemic}
-\title{Example SYSTEMIC files}
-\source{
-\code{"obesity"} is from the \href{https://www.gov.uk/government/publications/reducing-obesity-obesity-system-map}{obesity system map}
-of the Government Office for Science (2007). It contains public sector
-information licensed under the Open Government Licence v3.0.
-}
+\title{Example SYSTEMIC file}
 \usage{
-example_systemic(name = c("loneliness", "obesity"))
-}
-\arguments{
-\item{name}{\code{"loneliness"}, a small map that shows the parts of the
-format, or \code{"obesity"}, the core of the Foresight Obesity System Map: an
-excerpt with feedback loops, and positive and negative influences.}
+example_systemic()
 }
 \value{
-The path to an example SYSTEMIC file.
+The path to the file.
 }
 \description{
-Example SYSTEMIC files
+A small map about loneliness, that shows the parts of the format.
 }
 \examples{
 example_systemic()
-example_systemic("obesity")
 }
