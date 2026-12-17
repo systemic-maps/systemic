@@ -1,14 +1,15 @@
 heading <- function(...) as.character(project_heading(list(...)))
 
 test_that("the main fields of the project come before the additional ones", {
-  html <- as.character(project_form(read_systemic(example_systemic())))
+  x <- set_field(read_systemic(example_systemic()), "metadata", "project_funder", "NWO")
+  html <- as.character(project_form(x))
   parts <- strsplit(html, "systemic-others", fixed = TRUE)[[1]]
   for (field in c("project_title", "project_url", "project_version", "project_id")) {
     field <- sprintf('data-field="%s"', field)
     expect_match(parts[[1]], field)
     expect_no_match(parts[[2]], field)
   }
-  expect_match(parts[[2]], "project_repositories")
+  expect_match(parts[[2]], "project_funder")
 })
 
 test_that("the heading shows what the project has", {

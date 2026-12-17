@@ -30,14 +30,16 @@ resolve_path <- function(x, path) {
     }
     path[[2]] <- index
   }
-  # People are known by their place: identifiers can be missing, or shared.
-  if (length(path) >= 3L && identical(as.character(path[1:2]), contributors_path)) {
+  # Contributors and repositories are known by their place: identifiers can be
+  # missing, or shared.
+  if (length(path) >= 3L && path[[1]] == "metadata" && path[[2]] %in% names(project_lists)) {
     path[[3]] <- as.integer(path[[3]])
   }
   path
 }
 
-contributors_path <- c("metadata", "project_contributors")
+# The lists of the project that have a form, and the field that names their items.
+project_lists <- c(project_contributors = "person_name", project_repositories = "repo_label")
 
 get_at <- function(x, path) {
   Reduce(function(x, key) x[[key]], resolve_path(x, path), unclass(x))
@@ -124,18 +126,25 @@ delete_item <- function(x, section, id) {
   x
 }
 
-add_contributor <- function(x, name) {
-  if (!nzchar(name)) cli::cli_abort(gettext("Give the contributor a name."))
-  people <- c(get_at(x, contributors_path), list(list(person_name = name)))
-  set_field(x, "metadata", "project_contributors", people)
+add_listed <- function(x, field, name) {
+  field <- match.arg(field, names(project_lists))
+  if (!nzchar(name)) {
+    cli::cli_abort(switch(field,
+      project_contributors = gettext("Give the contributor a name."),
+      project_repositories = gettext("Give the repository a label.")
+    ))
+  }
+  item <- stats::setNames(list(name), project_lists[[field]])
+  set_field(x, "metadata", field, c(x$metadata[[field]], list(item)))
 }
 
-# The field goes with the last contributor.
-remove_contributor <- function(x, index) {
-  people <- get_at(x, contributors_path)
-  stopifnot(index %in% seq_along(people))
-  people <- people[-index]
-  set_field(x, "metadata", "project_contributors", people, remove = length(people) == 0L)
+# The field goes with the last item.
+remove_listed <- function(x, field, index) {
+  field <- match.arg(field, names(project_lists))
+  items <- x$metadata[[field]]
+  stopifnot(index %in% seq_along(items))
+  items <- items[-index]
+  set_field(x, "metadata", field, items, remove = length(items) == 0L)
 }
 
 as_position <- function(position) {
