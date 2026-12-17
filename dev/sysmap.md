@@ -32,7 +32,7 @@ sent to somebody else.
 
 ## Principles
 
-1. **`.systemic` stays plain.** The history and the reasons are not in it. A map can
+1. **`.systemic` stays plain.** The history and its reasons are not in it. A map can
    always be saved as a `.systemic` file, without them.
 2. **Readable without this package.** Unzip it, and everything is YAML text.
 3. **Versions are whole files, not differences.** Any of them can be taken out
@@ -111,6 +111,10 @@ reason of the entity covers them.
 the next, not about the map. An entity can be removed, restored and removed again,
 each time for another reason. A field of the entity could only hold the last one.
 
+The draft of the standard does have such a field, the justification in
+`entity_decision`. How the two go together is the first thing
+[to decide](systemic.md#to-decide) about `.systemic` files.
+
 ## Removed items
 
 What is removed from a map stays in it, so that it can be restored. This is in the
@@ -128,8 +132,8 @@ relationships:
     relationship_status: removed
 ```
 
-The example of the standard has `entity_status`, which can be `new`, `updated` or
-`removed`. `relationship_status` is an addition, and is provisional.
+Both fields are in the draft of the standard. They can be `new`, `updated` or
+`removed`.
 
 - **Removed items are out of the map** for everything but the file: they are not
   drawn, counted or compared, and their references are not checked. Their identifier
@@ -202,15 +206,14 @@ from 8 to 107 entities along the way, are 1.3 MB of text and a file of about
    Suggestion: keep `sysmap`, for **sys**tematic **m**odification, **a**rgument and
    **p**erspective documentation. Changing it is cheap until people have files.
 2. **The status of removed items.** Is `removed` meant to keep entities in the file,
-   as here? Can `relationship_status` be in the standard? Should a restored entity be
-   `updated`?
+   as here? Should a restored entity be `updated`?
 3. **Versions and iterations.** The standard has an `iteration`, with a cycle and
    contributors. A version is a save point, and an iteration probably spans many.
-   Should a version say which iteration it belongs to? Are `new` and `updated`, in
-   `entity_status`, relative to the previous iteration?
+   Should a version say which iteration it belongs to? Are `new` and `updated`
+   relative to the previous iteration?
 4. **Authors.** Should a version, or a reason, say who it is from? The contributors
-   of the project or of the iteration could be used, by their `person_id`. This
-   puts personal data in the file.
+   of the project or of the iteration could be used, by their `person_id`, as the
+   standard does for what people think of an entity. This puts personal data in the file.
 5. **Reasons for other changes.** Types, levels and metadata change too. Should
    these have reasons? Suggestion: not for now, the message of the version can say.
 6. **Unknown content.** Should it be kept, as in `.systemic` files? Suggestion: yes,
