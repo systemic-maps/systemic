@@ -23,10 +23,11 @@ relative_luminance <- function(color) {
   sum(linear * c(0.2126, 0.7152, 0.0722))
 }
 
-# The fill and text colors of an entity type, as asked by the map.
-entity_colors <- function(x, aesthetics = NULL) {
+# The fill and text colors that the map asks for, from aesthetics in order of
+# precedence. Those of the map itself come last.
+entity_colors <- function(x, ...) {
   asked <- function(name, default) {
-    for (source in list(aesthetics, x$global_aesthetics$aesthetics_node)) {
+    for (source in list(..., x$global_aesthetics$aesthetics_node)) {
       value <- if (is_mapping(source)) as_text(source[[name]]) else ""
       if (nzchar(value)) return(value)
     }

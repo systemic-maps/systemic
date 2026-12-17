@@ -1,11 +1,16 @@
 systemic_to_cytoscape <- function(x) {
   list(
     elements = c(cytoscape_nodes(x), cytoscape_edges(x)),
+    # The last style that sets a property wins. This is the order of the standard.
     style = c(
       cytoscape_default_styles(),
       cytoscape_global_styles(x),
+      cytoscape_group_styles(x, "levels", "level", "level_aesthetics"),
+      cytoscape_group_styles(x, "clusters", "cluster", "entity_cluster_aesthetics"),
       cytoscape_type_styles(x, "entityTypes", "node", node_aesthetics),
       cytoscape_type_styles(x, "relationshipTypes", "edge", edge_aesthetics),
+      cytoscape_entity_styles(x),
+      cytoscape_relationship_styles(x),
       cytoscape_selection_styles()
     ),
     curved = identical(x$global_aesthetics$aesthetics_graph$splines, "curved")
@@ -28,7 +33,9 @@ cytoscape_nodes <- function(x) {
       data = list(
         id = ids[[i]],
         label = if (nzchar(label)) label else ids[[i]],
-        type = as_text(entity$entity_type)
+        type = as_text(entity$entity_type),
+        level = as_text(entity$entity_level),
+        cluster = as_text(entity$entity_cluster)
       )
     )
     position <- entity$entity_position
@@ -48,17 +55,30 @@ cytoscape_edges <- function(x) {
 
   lapply(which(drawable & !is.na(ids) & !duplicated(ids) & !ids %in% entities), function(i) {
     relationship <- x$relationships[[i]]
+    # The label of the type is for relationships that have none. An empty label
+    # is one: it hides that of the type.
+    label <- relationship$relationship_label
+    if (is.null(label)) {
+      type <- find_item(x, "relationshipTypes", relationship$relationship_type)
+      label <- type$relationshipType_label
+    }
     list(
       group = "edges",
       data = list(
         id = ids[[i]],
         source = relationship$relationship_from,
         target = relationship$relationship_to,
-        label = as_text(relationship$relationship_label),
+        label = as_text(label),
         type = as_text(relationship$relationship_type)
       )
     )
   })
+}
+
+# NULL when there is none.
+find_item <- function(x, section, id) {
+  index <- match(as_text(id), item_ids(x, section))
+  if (!is.na(index)) x[[section]][[index]]
 }
 
 # SYSTEMIC aesthetics and their Cytoscape.js equivalent. They are Dot attributes,
@@ -144,6 +164,59 @@ cytoscape_global_styles <- function(x) {
   Filter(function(style) length(style$style) > 0L, styles)
 }
 
+# For example node[type = "some_id"].
+data_selector <- function(element, field, id) {
+  sprintf('%s[%s = "%s"]', element, field, gsub('(["\\\\])', "\\\\\\1", id))
+}
+
+# Entities of a level or of a cluster. The color of their text also depends on
+# their type, see cytoscape_entity_styles().
+cytoscape_group_styles <- function(x, section, data, field) {
+  ids <- item_ids(x, section)
+  styles <- lapply(which(!is.na(ids)), function(i) {
+    list(
+      selector = data_selector("node", data, ids[[i]]),
+      style = cytoscape_aesthetics(x[[section]][[i]][[field]], node_aesthetics)
+    )
+  })
+  Filter(function(style) length(style$style) > 0L, styles)
+}
+
+# What an entity sets itself. Its text must be readable on its fill, and each can
+# come from another place: if one is not from the type, the color is found here.
+cytoscape_entity_styles <- function(x) {
+  ids <- item_ids(x, "entities")
+  styles <- lapply(which(!is.na(ids) & !duplicated(ids)), function(i) {
+    entity <- x$entities[[i]]
+    own <- entity$entity_aesthetics
+    type <- find_item(x, "entityTypes", entity$entity_type)$entityType_aesthetics
+    cluster <- find_item(x, "clusters", entity$entity_cluster)$entity_cluster_aesthetics
+    level <- find_item(x, "levels", entity$entity_level)$level_aesthetics
+
+    style <- cytoscape_aesthetics(own, node_aesthetics)
+    set <- unlist(lapply(list(own, cluster, level), function(aesthetics) {
+      names(cytoscape_aesthetics(aesthetics, node_aesthetics))
+    }))
+    if (any(c("background-color", "color") %in% set)) {
+      colors <- entity_colors(x, own, type, cluster, level)
+      style[["color"]] <- readable_color(colors$text, colors$fill)
+    }
+    list(selector = data_selector("node", "id", ids[[i]]), style = style)
+  })
+  Filter(function(style) length(style$style) > 0L, styles)
+}
+
+cytoscape_relationship_styles <- function(x) {
+  ids <- item_ids(x, "relationships")
+  styles <- lapply(which(!is.na(ids) & !duplicated(ids)), function(i) {
+    list(
+      selector = data_selector("edge", "id", ids[[i]]),
+      style = cytoscape_aesthetics(x$relationships[[i]]$relationship_aesthetics, edge_aesthetics)
+    )
+  })
+  Filter(function(style) length(style$style) > 0L, styles)
+}
+
 cytoscape_type_styles <- function(x, section, element, mapping) {
   field <- paste0(item_prefixes[[section]], "_aesthetics")
   ids <- item_ids(x, section)
@@ -152,7 +225,7 @@ cytoscape_type_styles <- function(x, section, element, mapping) {
     style <- cytoscape_aesthetics(aesthetics, mapping)
     if (element == "node") style <- cytoscape_node_style(x, aesthetics, style)
     list(
-      selector = sprintf('%s[type = "%s"]', element, gsub('(["\\\\])', "\\\\\\1", ids[[i]])),
+      selector = data_selector(element, "type", ids[[i]]),
       style = style
     )
   })

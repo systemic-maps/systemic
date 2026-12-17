@@ -10,6 +10,10 @@
 * The text of entities is always readable on their fill.
 * Colors have the names of the draft of the standard: `fontcolor` for text, and
   `pencolor` for borders and lines. `fgcolor` and `color` are not drawn anymore.
+* The aesthetics of levels, clusters, entities and relationships are drawn, with the
+  precedence of the standard.
+* A relationship without a label shows the label of its type, unless its
+  `relationship_label` is `""`.
 * Relationship types can have a line style and an arrow. Relationships are curved
   when the `aesthetics_graph` of the map has `splines: curved`.
 * `example_systemic("obesity")` is an excerpt of the Foresight Obesity System Map.
