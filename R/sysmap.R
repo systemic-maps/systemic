@@ -169,13 +169,13 @@ compare_items <- function(old, new, section) {
   appeared <- setdiff(names(after), names(before))
   known <- item_ids(old, section)
   both <- intersect(names(before), names(after))
-  without_position <- function(item) item[names(item) != "entity_position"]
+  without_position <- function(item) item[names(item) != "entity_layout"]
   edited <- !vapply(both, function(id) {
     identical(without_position(before[[id]]), without_position(after[[id]]))
   }, logical(1))
   moved <- vapply(both, function(id) {
-    from <- before[[id]]$entity_position
-    to <- after[[id]]$entity_position
+    from <- before[[id]]$entity_layout
+    to <- after[[id]]$entity_layout
     !is.null(from) && !is.null(to) && !identical(from, to)
   }, logical(1))
 

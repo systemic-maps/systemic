@@ -84,6 +84,12 @@ $(function () {
       });
     }
     style.update();
+    document.getElementById('systemic-map').style.background = config.background;
+    document.querySelectorAll('[data-systemplate]').forEach(function (item) {
+      const active = item.dataset.systemplate === config.systemplate;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-current', active);
+    });
 
     let missing = cy.collection();
     cy.batch(function () {
@@ -157,6 +163,18 @@ $(function () {
     }
   });
 
+  // Going from one item to another unselects the first, then selects the second.
+  // R only hears of the result.
+  let reporting = null;
+
+  function reportSelected() {
+    clearTimeout(reporting);
+    reporting = setTimeout(function () {
+      const selected = cy.elements(':selected').first();
+      send('map_select', selected.nonempty() ? selected.id() : '');
+    }, 0);
+  }
+
   cy.on('select unselect', function () {
     if (hovered && !hovered.selected()) {
       hovered = null;
@@ -165,12 +183,89 @@ $(function () {
     if (applying) {
       return;
     }
-    const selected = cy.elements(':selected').first();
-    send('map_select', selected.nonempty() ? selected.id() : '');
+    reportSelected();
   });
 
   cy.on('dragfree', 'node', function (event) {
     sendPositions(event.target);
+  });
+
+  // What is selected is shown over the right of the map.
+  const selectedPanel = document.getElementById('systemic-selected');
+  const deselectButton = document.getElementById('systemic-deselect');
+
+  function deselect() {
+    cy.elements(':selected').unselect();
+    reportSelected();
+  }
+
+  Shiny.addCustomMessageHandler('systemic:selected', function (value) {
+    selectedPanel.hidden = !value;
+    if (value) {
+      uncover(cy.elements(':selected').first());
+    } else {
+      moveBack();
+    }
+  });
+
+  // The map moves only if the panel would hide what is selected. It moves back
+  // when the panel is closed, unless the user moved it in the meantime.
+  let moved = null;
+  let movingTo = null;
+
+  function movePan(pan, duration) {
+    if (duration) {
+      movingTo = pan;
+      cy.animate({ pan: pan, duration: duration, complete: function () { movingTo = null; } });
+    } else {
+      cy.pan(pan);
+    }
+  }
+
+  // Goes to the end of a move right away. `cy.stop(true, true)` would do it later.
+  function endMove() {
+    if (movingTo) {
+      cy.stop(true);
+      cy.pan(movingTo);
+      movingTo = null;
+    }
+  }
+
+  function isWhereMoved() {
+    const pan = cy.pan();
+    return moved && cy.zoom() === moved.zoom &&
+      Math.abs(pan.x - moved.to.x) < 1 && Math.abs(pan.y - moved.to.y) < 1;
+  }
+
+  // For a relationship, both ends, as long as they fit at the left of the panel.
+  function uncover(element, duration = 200) {
+    endMove();
+    if (element.empty()) {
+      return;
+    }
+    const box = element.union(element.connectedNodes()).renderedBoundingBox();
+    const hidden = Math.min(
+      box.x2 + 40 - (cy.width() - selectedPanel.offsetWidth),
+      element.isNode() ? Infinity : box.x1 - 20
+    );
+    if (hidden > 0) {
+      const from = Object.assign({}, isWhereMoved() ? moved.from : cy.pan());
+      const to = { x: cy.pan().x - hidden, y: cy.pan().y };
+      moved = { from: from, to: to, zoom: cy.zoom() };
+      movePan(to, duration);
+    }
+  }
+
+  function moveBack() {
+    endMove();
+    if (isWhereMoved()) {
+      movePan(moved.from, 200);
+    }
+    moved = null;
+  }
+
+  deselectButton.addEventListener('click', function () {
+    deselect();
   });
 
   // Adding ----------------------------------------------------------------
@@ -341,9 +436,12 @@ $(function () {
     const typing = event.target.closest('input, textarea, select, .modal');
     const selected = cy.elements(':selected').first();
     const touring = document.body.classList.contains('driver-active');
-    if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && !touring && selected.nonempty()) {
+    if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && !touring && !yamlView && selected.nonempty()) {
       event.preventDefault();
       send('map_remove', selected.id());
+    }
+    if (event.key === 'Escape' && !typing && !touring && !event.defaultPrevented && selected.nonempty()) {
+      deselect();
     }
   });
 
@@ -424,6 +522,53 @@ $(function () {
     input.click();
   });
 
+  // YAML --------------------------------------------------------------------
+
+  // It covers the map. The tools of the map do nothing in the meantime.
+  const yamlBox = document.getElementById('systemic-yaml');
+  const yamlEditor = document.getElementById('yaml');
+  const viewButton = document.getElementById('systemic-view-as');
+  let yamlView = false;
+  let yamlShown = null; // the item that the text was scrolled to
+
+  function viewAsYaml(value) {
+    yamlView = value;
+    yamlShown = null;
+    yamlBox.hidden = !value;
+    [container, tools, 'systemic-arrange', 'add_entity', 'systemic-view'].forEach(function (element) {
+      (element.nodeType ? element : document.getElementById(element)).inert = value;
+    });
+    const label = viewButton.querySelector('[data-label]');
+    label.dataset.label = value ? 'view_map' : 'view_yaml';
+    label.textContent = labels[label.dataset.label] || label.textContent;
+    send('yaml_view', value);
+  }
+
+  viewButton.addEventListener('click', function () {
+    viewAsYaml(!yamlView);
+  });
+
+  Shiny.addCustomMessageHandler('systemic:yaml', async function (message) {
+    await customElements.whenDefined('bslib-code-editor');
+    await yamlEditor.initPromise;
+    const scroller = yamlEditor.querySelector('.prism-code-editor');
+    const top = scroller.scrollTop;
+    yamlEditor.value = message.text;
+    scroller.scrollTop = top;
+    const lines = scroller.querySelectorAll('.pce-line');
+    lines.forEach(function (line, i) {
+      line.classList.toggle('systemic-selected-line',
+        Boolean(message.lines) && i + 1 >= message.lines[0] && i + 1 <= message.lines[1]);
+    });
+    // Not at each edit, only for another item.
+    if (message.lines && message.id !== yamlShown) {
+      const line = lines[message.lines[0] - 1];
+      scroller.scrollTop += line.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top - scroller.clientHeight / 4;
+    }
+    yamlShown = message.id;
+  });
+
   // Unsaved changes -------------------------------------------------------
 
   let unsaved = false;
@@ -459,10 +604,19 @@ $(function () {
 
   function activeTab() {
     const link = document.querySelector('.systemic-sidebar .nav-link.active');
-    return link ? link.dataset.value : 'selection';
+    return link ? link.dataset.value : 'project';
+  }
+
+  const tabsToggle = document.querySelector('.bslib-sidebar-layout > .collapse-toggle');
+
+  function tabsAreOpen() {
+    return tabsToggle.getAttribute('aria-expanded') === 'true';
   }
 
   function showTab(name) {
+    if (!tabsAreOpen()) {
+      tabsToggle.click();
+    }
     if (name !== activeTab()) {
       document.querySelector('.systemic-sidebar [data-value="' + name + '"]').click();
     }
@@ -473,6 +627,7 @@ $(function () {
   const tourButton = document.getElementById('systemic-tour');
   let touring = false;
   let tabBefore = null;
+  let tabsWereOpen = true;
 
   function labelTourButton() {
     tourButton.dataset.label = touring ? 'end_tour' : 'tour';
@@ -489,13 +644,20 @@ $(function () {
   Shiny.addCustomMessageHandler('systemic:touring', function (value) {
     if (touring && !value && tabBefore) {
       showTab(tabBefore);
+      if (!tabsWereOpen) {
+        tabsToggle.click();
+      }
     }
     touring = value;
     labelTourButton();
   });
 
   Shiny.addCustomMessageHandler('systemic:tour', function (steps) {
+    if (yamlView) {
+      viewAsYaml(false);
+    }
     tabBefore = activeTab();
+    tabsWereOpen = tabsAreOpen();
 
     const guide = window.driver.js.driver({
       steps: steps.map(function (step, i) {
@@ -526,9 +688,13 @@ $(function () {
                 cy.elements(':selected').unselect();
                 item.select();
               }
+              // Now, so that the step points at where the item ends up.
+              selectedPanel.hidden = false;
+              uncover(item, 0);
               pointAt(item);
             }
-            if (step.tab) {
+            if (step.tab && step.tab !== 'selection') {
+              deselect();
               showTab(step.tab);
             }
           }
@@ -556,6 +722,8 @@ $(function () {
     [
       [connectButton, 'connect'],
       [removeButton, 'remove'],
+      [deselectButton, 'deselect'],
+      [document.getElementById('systemic-help'), 'help'],
       [document.getElementById('systemic-zoom-in'), 'zoom_in'],
       [document.getElementById('systemic-zoom-out'), 'zoom_out'],
       [document.getElementById('systemic-fit'), 'fit']
@@ -563,6 +731,10 @@ $(function () {
       pair[0].title = message.labels[pair[1]];
       pair[0].setAttribute('aria-label', message.labels[pair[1]]);
     });
+  });
+
+  $(document).on('click', '[data-systemplate]', function () {
+    send('systemplate', this.dataset.systemplate);
   });
 
   $(document).on('click', '[data-language]', function () {
@@ -580,7 +752,7 @@ $(function () {
     });
   });
 
-  $(document).on('click', '.systemic-remove-field', function () {
+  $(document).on('click', '.systemic-remove-field:not(.systemic-remove-person)', function () {
     send('field_edit', {
       path: JSON.parse(this.dataset.path),
       field: this.dataset.field,
@@ -617,9 +789,75 @@ $(function () {
     });
   });
 
+  // The types that are open, to open them again when the form is drawn again.
+  const openTypes = new Set();
+
+  document.addEventListener('toggle', function (event) {
+    const type = event.target;
+    if (type.matches('.systemic-type') && type.isConnected) {
+      openTypes[type.open ? 'add' : 'delete'](type.dataset.type);
+    }
+  }, true); // toggle does not bubble
+
+  new MutationObserver(function () {
+    document.querySelectorAll('.systemic-type').forEach(function (type) {
+      type.open = openTypes.has(type.dataset.type);
+    });
+  }).observe(document.getElementById('types'), { childList: true });
+
+  $(document).on('change', '.systemic-type .systemic-field', function () {
+    const type = this.closest('.systemic-type');
+    const shown = type.querySelector('[data-shows="' + this.dataset.field + '"]');
+    const swatch = type.querySelector('.systemic-swatch');
+    if (shown) {
+      shown.textContent = this.value;
+    } else if (this.dataset.field === 'pencolor') {
+      swatch.style.borderColor = this.value;
+    } else if (this.dataset.field === 'style') {
+      swatch.style.borderStyle = this.value || swatch.dataset.style;
+    }
+  });
+
+  // A new type opens, to be edited.
   function addType(box) {
-    send('type_add', { section: box.dataset.section, id: box.querySelector('input').value });
+    const id = box.querySelector('input').value.trim();
+    openTypes.add(box.dataset.section + ' ' + id);
+    send('type_add', { section: box.dataset.section, id: id });
   }
+
+  $(document).on('change', '.systemic-person .systemic-field', function () {
+    const shown = this.closest('.systemic-person')
+      .querySelector('[data-shows="' + this.dataset.field + '"]');
+    if (shown) {
+      shown.textContent = this.value;
+    }
+  });
+
+  // The form is drawn again with the new person. The focus goes back to the
+  // box, to add the next one.
+  function addPerson(box) {
+    const name = box.querySelector('input').value;
+    if (name.trim()) {
+      $('#project').one('shiny:value', function () {
+        setTimeout(function () {
+          document.querySelector('.systemic-add-person input').focus();
+        });
+      });
+    }
+    send('contributor_add', name);
+  }
+
+  $(document).on('click', '.systemic-add-person button', function () {
+    addPerson(this.parentElement);
+  });
+  $(document).on('keydown', '.systemic-add-person input', function (event) {
+    if (event.key === 'Enter') {
+      addPerson(this.parentElement);
+    }
+  });
+  $(document).on('click', '.systemic-remove-person', function () {
+    send('contributor_remove', this.dataset.index);
+  });
 
   $(document).on('click', '.systemic-add-field button', function () {
     addField(this.parentElement);

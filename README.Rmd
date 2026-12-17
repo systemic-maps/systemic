@@ -46,7 +46,7 @@ run_systemic(example_systemic())  # or open a file
 - Select an entity or a relationship to edit its properties. Any other field
   can be added, with a YAML value.
 - File > Save writes the map to a SYSTEMIC file, with the position of each entity in
-  `entity_position` (provisional, not part of the SYSTEMIC standard yet).
+  `entity_layout` (provisional, not part of the SYSTEMIC standard yet).
   YAML comments are not kept.
 - Removed entities stay in the file, with `entity_status: removed`, and can be
   restored from the Removed tab. Relationships have a similar `relationship_status`

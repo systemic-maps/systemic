@@ -9,6 +9,10 @@
 #' @param language `"en"` or `"nl"`. By default, the language that the browser
 #'   prefers. It can also be set in the address, with `?lang=nl`, and changed in
 #'   the editor.
+#' @param systemplates Path to a folder with SYSTEMplates, YAML files that say how
+#'   maps look when they do not say it themselves. They are added to the ones of
+#'   this package, in the Template menu. A map keeps the identifier of its template
+#'   in its metadata (provisional).
 #' @param ... Passed to the `options` of [shiny::shinyApp()], for example
 #'   `port` or `launch.browser`.
 #'
@@ -20,7 +24,7 @@
 #'   run_systemic()
 #'   run_systemic(example_systemic())
 #' }
-run_systemic <- function(file = NULL, language = NULL, ...) {
+run_systemic <- function(file = NULL, language = NULL, systemplates = NULL, ...) {
   if (!is.null(language)) language <- match.arg(language, names(languages))
   # Each session opens the document, in its own language.
   open <- if (is.null(file)) {
@@ -30,15 +34,17 @@ run_systemic <- function(file = NULL, language = NULL, ...) {
     function() read_document(file)
   }
   open() # fail now rather than in the browser
+  if (!is.null(systemplates)) check_file_exist(systemplates)
+  templates <- find_systemplates(systemplates)
 
   ui <- function(request) {
     if (is.null(language)) language <- request_language(request)
-    with_language(language, app_ui(language))
+    with_language(language, app_ui(language, templates))
   }
-  shiny::shinyApp(ui, app_server(open), options = list(...))
+  shiny::shinyApp(ui, app_server(open, templates), options = list(...))
 }
 
-app_ui <- function(language = "en") {
+app_ui <- function(language = "en", templates = find_systemplates()) {
   labels <- static_labels(language)
   label <- function(name) shiny::span(`data-label` = name, labels[[name]])
 
@@ -83,6 +89,16 @@ app_ui <- function(language = "en") {
         menu_item(NULL, label("concentric"), `data-layout` = "concentric"),
         menu_item(NULL, label("grid"), `data-layout` = "grid")
       ),
+      do.call(menu, c(
+        list(label("template"), id = "systemic-template"),
+        unname(lapply(templates, function(template) {
+          default <- template$id == default_systemplate_id
+          menu_item(
+            NULL, if (default) label("no_template") else template$label,
+            `data-systemplate` = template$id
+          )
+        }))
+      )),
       shiny::tags$button(
         id = "add_entity", type = "button", class = "btn btn-sm btn-primary", label("add_entity")
       ),
@@ -92,7 +108,11 @@ app_ui <- function(language = "en") {
         icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
         icon_button("systemic-fit", "expand", labels$fit)
       ),
-      shiny::div(class = "systemic-title", shiny::textOutput("title", inline = TRUE)),
+      shiny::tags$button(
+        id = "systemic-view-as", type = "button", class = "btn btn-sm btn-outline-secondary",
+        shiny::icon("code"), label("view_yaml")
+      ),
+      shiny::div(class = "systemic-title", shiny::uiOutput("title", inline = TRUE)),
       do.call(menu, c(
         list(label("language")),
         unname(Map(
@@ -104,6 +124,15 @@ app_ui <- function(language = "en") {
         id = "systemic-tour", type = "button",
         class = "btn btn-sm btn-outline-secondary", label("tour")
       ),
+      shiny::div(
+        class = "dropdown",
+        shiny::tags$button(
+          id = "systemic-help", type = "button", class = "btn btn-sm btn-outline-secondary",
+          `data-bs-toggle` = "dropdown", `aria-expanded` = "false",
+          title = labels$help, `aria-label` = labels$help, "?"
+        ),
+        shiny::div(class = "dropdown-menu dropdown-menu-end", shiny::uiOutput("help"))
+      ),
       shiny::div(class = "systemic-hidden", shiny::fileInput(
         "open_file", NULL,
         accept = c(".systemic", ".sysmap", ".yml", ".yaml")
@@ -114,32 +143,46 @@ app_ui <- function(language = "en") {
       border = FALSE,
       padding = 0,
       sidebar = bslib::sidebar(
-        position = "right", width = 520, open = "always", class = "systemic-sidebar",
+        position = "left", width = 400, class = "systemic-sidebar",
         bslib::navset_underline(
           id = "panel",
-          bslib::nav_panel(label("selection"), value = "selection", shiny::uiOutput("selection")),
-          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
           bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
+          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
           bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
           bslib::nav_panel(
             shiny::uiOutput("removed_title", inline = TRUE),
             value = "removed", shiny::uiOutput("removed")
-          ),
-          bslib::nav_panel(
-            shiny::uiOutput("checks_title", inline = TRUE),
-            value = "checks", shiny::uiOutput("checks")
-          ),
-          bslib::nav_panel("YAML", value = "yaml", shiny::verbatimTextOutput("yaml"))
+          )
         )
       ),
       shiny::div(
         class = "systemic-canvas",
         shiny::div(id = "systemic-map"),
-        shiny::div(id = "systemic-tools")
+        shiny::div(id = "systemic-tools"),
+        # Over the map, which keeps its size and place.
+        shiny::div(
+          id = "systemic-yaml", hidden = NA,
+          bslib::input_code_editor("yaml", language = "yaml", read_only = TRUE, height = "100%")
+        ),
+        # Also over the map. The tabs, on the other side, are about the whole map.
+        shiny::div(
+          id = "systemic-selected", hidden = NA,
+          shiny::tags$button(id = "systemic-deselect", type = "button", class = "btn-close"),
+          shiny::uiOutput("selection")
+        )
       )
     ),
     shiny::div(
       class = "systemic-status",
+      shiny::div(
+        class = "dropup",
+        shiny::tags$button(
+          id = "systemic-checks", type = "button", class = "dropdown-toggle",
+          `data-bs-toggle` = "dropdown", `data-bs-auto-close` = "outside", `aria-expanded` = "false",
+          shiny::uiOutput("checks_title", inline = TRUE)
+        ),
+        shiny::div(class = "dropdown-menu", shiny::uiOutput("checks"))
+      ),
       shiny::div(role = "status", shiny::uiOutput("status", inline = TRUE)),
       shiny::textOutput("size", inline = TRUE)
     )
@@ -170,8 +213,9 @@ menu_item <- function(id, label, ...) {
 
 new_draft <- function() list(message = "", reasons = list())
 
-# `open` is a function that returns the document to start with.
-app_server <- function(open) {
+# `open` is a function that returns the document to start with. `templates` are
+# what a map can use, see find_systemplates().
+app_server <- function(open, templates = find_systemplates()) {
   function(input, output, session) {
     # NULL until the browser says which language the page is in.
     language <- shiny::reactiveVal(NULL)
@@ -201,7 +245,9 @@ app_server <- function(open) {
     set_aside <- shiny::reactiveVal(NULL)
 
     send_map <- function(reset = FALSE) {
-      config <- systemic_to_cytoscape(map())
+      template <- map_systemplate(map(), templates)
+      config <- systemic_to_cytoscape(map(), template)
+      config$systemplate <- template$id
       config$reset <- reset
       config$selected <- if (is.null(selected())) "" else selected()$id
       session$sendCustomMessage("systemic:map", config)
@@ -223,7 +269,6 @@ app_server <- function(open) {
 
     select_item <- function(section, id) {
       selected(list(section = section, id = id))
-      bslib::nav_select("panel", "selection")
     }
 
     document <- function() list(map = map(), versions = versions())
@@ -645,7 +690,7 @@ app_server <- function(open) {
       update_map(
         set_field(map(), path, edit$field, value, remove = remove),
         # The note about the contrast depends on the colors.
-        refresh = isTRUE(edit$remove) || edit$field %in% c("fillcolor", "fgcolor")
+        refresh = isTRUE(edit$remove) || edit$field %in% c("fillcolor", "fontcolor")
       )
     }))
 
@@ -660,6 +705,16 @@ app_server <- function(open) {
       update_map(set_field(map(), path, name, parse_input(add$value)), refresh = TRUE)
     }))
 
+    shiny::observeEvent(input$contributor_add, attempt({
+      update_map(add_contributor(map(), trimws(input$contributor_add)), refresh = TRUE)
+    }))
+
+    shiny::observeEvent(input$contributor_remove, attempt({
+      update_map(
+        remove_contributor(map(), as.integer(input$contributor_remove)), refresh = TRUE
+      )
+    }))
+
     shiny::observeEvent(input$type_add, attempt({
       update_map(
         add_type(map(), input$type_add$section, trimws(input$type_add$id)),
@@ -667,20 +722,30 @@ app_server <- function(open) {
       )
     }))
 
+    shiny::observeEvent(input$systemplate, attempt({
+      shiny::req(input$systemplate %in% names(templates))
+      update_map(set_systemplate(map(), templates[[input$systemplate]]), refresh = TRUE)
+    }))
+
     output$selection <- shiny::renderUI(localized({
       forms()
       item <- selected()
       x <- shiny::isolate(map())
-      if (is.null(item)) {
-        selection_help()
-      } else if (item$id %in% item_ids(without_removed(x), item$section)) {
+      if (!is.null(item) && item$id %in% item_ids(without_removed(x), item$section)) {
         item_form(x, item$section, item$id)
       }
     }))
+    # It has to be there when it is shown.
+    shiny::outputOptions(output, "selection", suspendWhenHidden = FALSE)
+    shiny::observe(session$sendCustomMessage("systemic:selected", !is.null(selected())))
+
+    output$help <- shiny::renderUI(localized(selection_help()))
+    shiny::outputOptions(output, "help", suspendWhenHidden = FALSE)
 
     output$types <- shiny::renderUI(localized({
       forms()
-      types_form(shiny::isolate(map()))
+      x <- shiny::isolate(map())
+      types_form(x, map_systemplate(x, templates))
     }))
 
     output$project <- shiny::renderUI(localized({
@@ -690,16 +755,27 @@ app_server <- function(open) {
 
     # Views of the whole map ------------------------------------------------
 
-    problems <- shiny::reactive(localized(validate_systemic(map())))
+    problems <- shiny::reactive(localized(
+      rbind(validate_systemic(map()), validate_systemplate(map(), templates))
+    ))
 
-    output$title <- shiny::renderText(as_text(map()$metadata$project_title))
+    output$title <- shiny::renderUI(project_heading(map()$metadata))
     output$size <- shiny::renderText(localized(
       format_changes(list(total = count_items(shiny::req(map()))))
     ))
     output$status <- shiny::renderUI(localized(
       status_text(shiny::req(saved()), unsaved(), unsaved_changes())
     ))
-    output$yaml <- shiny::renderText(format_systemic(shiny::req(map())))
+    shiny::observe({
+      shiny::req(input$yaml_view, map())
+      text <- format_systemic(map())
+      item <- selected()
+      session$sendCustomMessage("systemic:yaml", list(
+        text = text,
+        id = if (is.null(item)) "" else item$id,
+        lines = if (!is.null(item)) as.list(item_lines(text, item$section, item$id))
+      ))
+    })
     removed <- shiny::reactive(list_removed(shiny::req(map()), versions(), draft()))
     output$removed_title <- shiny::renderUI(localized({
       n <- length(removed())
@@ -714,9 +790,9 @@ app_server <- function(open) {
       error <- any(problems()$severity == "error")
       shiny::tagList(gettext("Checks"), if (n > 0L) shiny::span(
         class = paste("badge", if (error) "text-bg-danger" else "text-bg-warning"), n
-      ))
+      ) else "\u2713")
     }))
     output$checks <- shiny::renderUI(localized(checks_list(problems())))
-    shiny::outputOptions(output, "checks_title", suspendWhenHidden = FALSE)
+    shiny::outputOptions(output, "checks", suspendWhenHidden = FALSE)
   }
 }

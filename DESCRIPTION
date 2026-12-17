@@ -21,7 +21,7 @@ Config/testthat/edition: 3
 Depends: 
     R (>= 4.2.0)
 Imports: 
-    bslib,
+    bslib (>= 0.10.0),
     cli,
     fs,
     grDevices,

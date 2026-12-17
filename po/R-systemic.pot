@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 15:21\n"
+"POT-Creation-Date: 2026-12-17 16:51\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -101,6 +101,9 @@ msgstr ""
 msgid "{.val {id}} already exists."
 msgstr ""
 
+msgid "Give the contributor a name."
+msgstr ""
+
 msgid "Remove %s"
 msgstr ""
 
@@ -159,6 +162,9 @@ msgid "Drag entities to move them, the background to pan, and scroll to zoom."
 msgstr ""
 
 msgid "Press Delete to remove what is selected."
+msgstr ""
+
+msgid "No label"
 msgstr ""
 
 msgid "Line style"
@@ -231,6 +237,30 @@ msgid "Project"
 msgstr ""
 
 msgid "Title"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Identifier"
+msgstr ""
+
+msgid "Contributors"
+msgstr ""
+
+msgid "Remove contributor"
+msgstr ""
+
+msgid "No name"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Name of the new contributor"
 msgstr ""
 
 msgid "There are changes since the last version."
@@ -326,6 +356,12 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
+msgid "Template"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
 msgid "Fit to window"
 msgstr ""
 
@@ -338,7 +374,16 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
-msgid "Selection"
+msgid "View as YAML"
+msgstr ""
+
+msgid "View as map"
+msgstr ""
+
+msgid "Help"
+msgstr ""
+
+msgid "Close"
 msgstr ""
 
 msgid "Types"
@@ -404,6 +449,18 @@ msgstr ""
 msgid "Causal relationship"
 msgstr ""
 
+msgid "{.file {file}} is not a SYSTEMplate: it has no {.field SYSTEMplate} node."
+msgstr ""
+
+msgid "The SYSTEMplate {.file {file}} has no {.field identifier}."
+msgstr ""
+
+msgid "The SYSTEMplate \"%s\" was not found, the default one is used."
+msgstr ""
+
+msgid "The map asks for version %s of the SYSTEMplate \"%s\", this is version %s."
+msgstr ""
+
 msgid "File {.file {file}} does not exist"
 msgstr ""
 
@@ -461,7 +518,7 @@ msgstr ""
 msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to, and say why things changed. Restoring one never loses the others."
 msgstr ""
 
-msgid "Problems in the map. This example uses two levels, personal and neighbourhood, that it does not define."
+msgid "How many problems the map has, such as a relationship to an entity that does not exist. Click to see them. There are none in this example."
 msgstr ""
 
 msgid "Files"
