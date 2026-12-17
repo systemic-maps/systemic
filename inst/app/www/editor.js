@@ -554,8 +554,23 @@ $(function () {
   }
 
   function recordVersion(box) {
-    send('version_record', box.querySelector('input').value);
+    const input = box.querySelector('input');
+    send('version_record', input.value);
+    input.value = ''; // not a message for the next version
   }
+
+  // What is written for the next version is kept when the form is drawn again.
+  $(document).on('change', '.systemic-add-version input', function () {
+    send('version_message', this.value);
+  });
+  $(document).on('change', '.systemic-why', function () {
+    send('reason_edit', {
+      section: this.dataset.section,
+      id: this.dataset.id,
+      change: this.dataset.change,
+      value: this.value
+    });
+  });
 
   function addType(box) {
     send('type_add', { section: box.dataset.section, id: box.querySelector('input').value });

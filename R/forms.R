@@ -266,7 +266,9 @@ project_form <- function(x) {
   )
 }
 
-history_form <- function(versions, changed) {
+# `draft` is what was written for the next version: its message, and reasons.
+# `changes` is what it would have, from list_changes().
+history_form <- function(versions, changed, changes = list(), draft = new_draft()) {
   last <- length(versions)
   shiny::div(
     class = "systemic-form",
@@ -277,10 +279,15 @@ history_form <- function(versions, changed) {
     if (changed) shiny::div(
       class = "systemic-add-version",
       shiny::tags$input(
-        type = "text", class = "form-control form-control-sm",
+        type = "text", class = "form-control form-control-sm", value = draft$message,
         placeholder = gettext("What changed?"), `aria-label` = gettext("Description of the version")
       ),
       shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Record"))
+    ),
+    if (length(changes)) shiny::div(
+      class = "systemic-changes",
+      shiny::h6(gettext("Why? (optional)")),
+      lapply(changes, change_form, draft$reasons)
     ),
     lapply(rev(seq_along(versions)), function(i) {
       version <- versions[[i]]
@@ -294,9 +301,44 @@ history_form <- function(versions, changed) {
           )
         ),
         shiny::div(class = "systemic-help", format_changes(version$changes)),
+        lapply(version$reasons, function(reason) {
+          shiny::div(
+            class = "systemic-reason",
+            change_heading(reason),
+            shiny::div(class = "systemic-reason-text", reason$reason)
+          )
+        }),
         shiny::div(class = "systemic-help", format_date(version$date))
       )
     })
+  )
+}
+
+change_heading <- function(change) {
+  shiny::div(
+    shiny::span(
+      class = paste0("systemic-change systemic-change-", change$change),
+      change_name(change$change)
+    ),
+    change$label
+  )
+}
+
+change_form <- function(change, reasons) {
+  connected <- length(change$connected)
+  shiny::div(
+    class = "systemic-change-form",
+    change_heading(change),
+    if (connected) shiny::div(
+      class = "systemic-help", title = paste(change$connected, collapse = "\n"),
+      sprintf(ngettext(connected, "With its %d relationship", "With its %d relationships"), connected)
+    ),
+    shiny::tags$textarea(
+      class = "systemic-why form-control form-control-sm", rows = 1,
+      `data-section` = change$section, `data-id` = change$id, `data-change` = change$change,
+      placeholder = gettext("Why?"), `aria-label` = gettextf("Why? %s", change$label),
+      find_reason(reasons, change)
+    )
   )
 }
 

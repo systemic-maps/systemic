@@ -37,6 +37,15 @@
 .systemic-version { padding: 0.5rem 0; border-top: 1px solid #dee2e6; }
 .systemic-version > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
 .systemic-restore { padding: 0; }
+.systemic-changes { margin-bottom: 1rem; }
+.systemic-change-form { margin-bottom: 0.6rem; }
+.systemic-why { field-sizing: content; min-height: 0; margin-top: 0.15rem; }
+.systemic-change { margin-right: 0.4rem; padding: 0 0.3rem; border-radius: 3px; background: #e9ecef; font-size: 0.7rem; }
+.systemic-change-added { background: #d3f9d8; }
+.systemic-change-removed { background: #ffe3e3; }
+.systemic-reason { margin-top: 0.35rem; }
+.systemic-reason-text { padding-left: 0.6rem; border-left: 2px solid #dee2e6; white-space: pre-line; }
+.systemic-why-removed { margin-top: 1rem; }
 .sidebar .nav-underline { gap: 0.65rem; font-size: 0.85rem; flex-wrap: nowrap; }
 .sidebar .nav-underline .nav-link { white-space: nowrap; }
 .systemic-add-field, .systemic-add-type, .systemic-add-version { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }

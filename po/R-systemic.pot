@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:58\n"
+"POT-Creation-Date: 2026-12-17 14:01\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -51,6 +51,9 @@ msgid "Remove entity?"
 msgstr ""
 
 msgid "Remove relationship?"
+msgstr ""
+
+msgid "Why? (optional)"
 msgstr ""
 
 msgid "Remove"
@@ -227,6 +230,12 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
+msgid "Why?"
+msgstr ""
+
+msgid "Why? %s"
+msgstr ""
+
 msgid "%s, saved at %s"
 msgstr ""
 
@@ -323,6 +332,15 @@ msgstr ""
 msgid "Drag to another entity to relate them"
 msgstr ""
 
+msgid "Added"
+msgstr ""
+
+msgid "Removed"
+msgstr ""
+
+msgid "Edited"
+msgstr ""
+
 msgid "Could not write {.file {file}}."
 msgstr ""
 
@@ -330,6 +348,9 @@ msgid "This is not a valid .sysmap file: it has no {.file {path}}."
 msgstr ""
 
 msgid "This is not a valid .sysmap file: its history cannot be read."
+msgstr ""
+
+msgid "This file was saved by a newer version of systemic. Update the package to open it."
 msgstr ""
 
 msgid "%s edited"
@@ -404,7 +425,7 @@ msgstr ""
 msgid "Zoom in, zoom out, or show the whole map."
 msgstr ""
 
-msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to. Restoring one never loses the others."
+msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to, and say why things changed. Restoring one never loses the others."
 msgstr ""
 
 msgid "Problems in the map. This example uses two levels, personal and neighbourhood, that it does not define."
@@ -454,6 +475,11 @@ msgid_plural "%d versions not saved with history"
 msgstr[0]    ""
 msgstr[1]    ""
 
+msgid        "%d reason not saved with history"
+msgid_plural "%d reasons not saved with history"
+msgstr[0]    ""
+msgstr[1]    ""
+
 msgid        "This map has %d error, see Checks."
 msgid_plural "This map has %d errors, see Checks."
 msgstr[0]    ""
@@ -461,6 +487,11 @@ msgstr[1]    ""
 
 msgid        "\"%s\" and its %d relationship will be removed."
 msgid_plural "\"%s\" and its %d relationships will be removed."
+msgstr[0]    ""
+msgstr[1]    ""
+
+msgid        "With its %d relationship"
+msgid_plural "With its %d relationships"
 msgstr[0]    ""
 msgstr[1]    ""
 

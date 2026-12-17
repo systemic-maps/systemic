@@ -38,9 +38,10 @@ run_systemic(example_systemic("obesity"))  # or open a file
   SYSTEMIC standard yet). YAML comments are not kept.
 
 The editor can also save a `.sysmap` file, which holds the map and its
-earlier versions, so that any of them can be restored. This format is
-provisional. It is a zip archive, where each version is a `.systemic`
-file.
+earlier versions, so that any of them can be restored. Each version has
+a message, and can say why each entity or relationship was added,
+removed or edited. This format is provisional. It is a zip archive,
+where each version is a `.systemic` file.
 
 The editor is in English and Dutch. It starts in the language that the
 browser prefers, and has a menu to change it.
