@@ -136,3 +136,28 @@ test_that("the tour does not lose the reasons of the user's own map", {
     expect_identical(draft(), own)
   })
 })
+
+test_that("the question before a removal can be turned off, and on again", {
+  shiny::testServer(app_server(function() read_document(example_systemic())), {
+    session$setInputs(ask_removal = TRUE, map_ready = "en")
+    session$setInputs(map_remove = "rel_01", remove_dont_ask = TRUE, remove_reason = "a")
+    expect_length(map()$relationships, 7)
+    expect_true(ask_removal())
+    session$setInputs(confirm_remove = 1)
+    expect_length(map()$relationships, 6)
+    expect_false(ask_removal())
+
+    # Removed right away, and the reason can be given in History.
+    session$setInputs(map_remove = "rel_02")
+    expect_length(map()$relationships, 5)
+    expect_length(draft()$reasons, 1)
+    expect_equal(
+      vapply(list_changes(recorded(), map()), `[[`, "", "id"), c("rel_01", "rel_02")
+    )
+
+    session$setInputs(ask_removal = FALSE)
+    session$setInputs(ask_removal = TRUE)
+    session$setInputs(map_remove = "rel_03")
+    expect_length(map()$relationships, 5)
+  })
+})

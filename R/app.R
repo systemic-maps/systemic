@@ -184,6 +184,8 @@ app_server <- function(open) {
     # the field being edited keeps the focus.
     forms <- shiny::reactiveVal(0L)
     pending_removal <- NULL
+    # Whether to ask before an item is removed. The browser remembers it.
+    ask_removal <- shiny::reactiveVal(TRUE)
     # What was written for the next version, until it is recorded.
     draft <- shiny::reactiveVal(new_draft())
     # The state of the document when it was opened or saved: its map, its number
@@ -467,7 +469,8 @@ app_server <- function(open) {
       written <- shiny::isolate(draft())
       history_form(
         versions(), !identical(map(), recorded()),
-        list_changes(recorded(), map(), written$reasons), written
+        list_changes(recorded(), map(), written$reasons), written,
+        ask = ask_removal()
       )
     }))
 
@@ -532,6 +535,12 @@ app_server <- function(open) {
         section <- "relationships"
         text <- gettext("This relationship will be removed.")
       }
+      if (!ask_removal()) {
+        label <- item_label(map(), section, id)
+        remove_now(section, id)
+        shiny::showNotification(gettextf("\"%s\" was removed.", label), duration = 3)
+        return()
+      }
       pending_removal <<- list(section = section, id = id)
       shiny::showModal(shiny::modalDialog(
         title = if (section == "entities") gettext("Remove entity?") else gettext("Remove relationship?"),
@@ -541,27 +550,43 @@ app_server <- function(open) {
           class = "systemic-why-removed",
           shiny::textAreaInput("remove_reason", gettext("Why? (optional)"), rows = 2, width = "100%")
         ),
+        shiny::div(class = "systemic-dont-ask", shiny::checkboxInput(
+          "remove_dont_ask", gettext("Do not ask again. You can still say why in History."),
+          width = "100%"
+        )),
         footer = shiny::tagList(
           shiny::modalButton(gettext("Cancel")),
-          shiny::actionButton("confirm_remove", gettext("Remove"), class = "btn-danger")
+          shiny::actionButton(
+            "confirm_remove",
+            shiny::tagList(gettext("Remove"), shiny::tags$kbd(class = "systemic-shortcut")),
+            class = "btn-danger"
+          )
         ),
         easyClose = TRUE
       ))
     }))
 
+    remove_now <- function(section, id, reason = "") {
+      selected(NULL)
+      update_map(remove_item(map(), section, id))
+      reasons <- set_reason(draft()$reasons, section, id, "removed", reason)
+      set_draft(reasons = current_reasons(reasons, recorded(), map()))
+      forms(forms() + 1L)
+    }
+
     shiny::observeEvent(input$confirm_remove, {
       shiny::removeModal()
       shiny::req(pending_removal)
-      selected(NULL)
-      update_map(remove_item(map(), pending_removal$section, pending_removal$id))
-      reasons <- set_reason(
-        draft()$reasons, pending_removal$section, pending_removal$id, "removed",
-        as_text(input$remove_reason)
-      )
-      set_draft(reasons = current_reasons(reasons, recorded(), map()))
+      if (isTRUE(input$remove_dont_ask)) {
+        ask_removal(FALSE)
+        session$sendCustomMessage("systemic:ask-removal", FALSE)
+      }
+      remove_now(pending_removal$section, pending_removal$id, as_text(input$remove_reason))
       pending_removal <<- NULL
-      forms(forms() + 1L)
     })
+
+    # From the checkbox in History, or what the browser remembers.
+    shiny::observeEvent(input$ask_removal, ask_removal(isTRUE(input$ask_removal)))
 
     # Properties ------------------------------------------------------------
 

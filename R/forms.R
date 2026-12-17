@@ -268,7 +268,8 @@ project_form <- function(x) {
 
 # `draft` is what was written for the next version: its message, and reasons.
 # `changes` is what it would have, from list_changes().
-history_form <- function(versions, changed, changes = list(), draft = new_draft()) {
+# `ask` is whether the editor asks before an item is removed.
+history_form <- function(versions, changed, changes = list(), draft = new_draft(), ask = TRUE) {
   last <- length(versions)
   shiny::div(
     class = "systemic-form",
@@ -288,6 +289,13 @@ history_form <- function(versions, changed, changes = list(), draft = new_draft(
       class = "systemic-changes",
       shiny::h6(gettext("Why? (optional)")),
       lapply(changes, change_form, draft$reasons)
+    ),
+    shiny::tags$label(
+      class = "systemic-ask form-check",
+      shiny::tags$input(
+        type = "checkbox", class = "form-check-input", checked = if (ask) NA
+      ),
+      gettext("Ask before removing, and why")
     ),
     lapply(rev(seq_along(versions)), function(i) {
       version <- versions[[i]]

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 14:01\n"
+"POT-Creation-Date: 2026-12-17 14:12\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -46,6 +46,9 @@ msgstr "Versie %d hersteld"
 msgid "This relationship will be removed."
 msgstr "Deze relatie wordt verwijderd."
 
+msgid "\"%s\" was removed."
+msgstr "\"%s\" is verwijderd."
+
 msgid "Remove entity?"
 msgstr "Entiteit verwijderen?"
 
@@ -54,6 +57,9 @@ msgstr "Relatie verwijderen?"
 
 msgid "Why? (optional)"
 msgstr "Waarom? (optioneel)"
+
+msgid "Do not ask again. You can still say why in History."
+msgstr "Niet meer vragen. Je kunt de reden nog opgeven in Geschiedenis."
 
 msgid "Remove"
 msgstr "Verwijderen"
@@ -225,6 +231,9 @@ msgstr "Beschrijving van de versie"
 
 msgid "Record"
 msgstr "Vastleggen"
+
+msgid "Ask before removing, and why"
+msgstr "Vragen vóór het verwijderen, en waarom"
 
 msgid "Restore"
 msgstr "Herstellen"
