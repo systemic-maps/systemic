@@ -1,6 +1,6 @@
 # Removed entities and relationships stay in the map, with the status
-# "removed", so that they can be restored. `entity_status` is in the SYSTEMIC
-# standard, `relationship_status` is provisional.
+# "removed", so that they can be restored. `entity_status` and
+# `relationship_status` are in the draft of the SYSTEMIC standard.
 #
 # The relationships of a removed entity are not marked. They are out of the map
 # as long as one of their ends is, and come back with it.
