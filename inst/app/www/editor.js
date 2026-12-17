@@ -72,10 +72,13 @@ $(function () {
     sendPositions(missing, 'map_placed');
   }
 
-  Shiny.addCustomMessageHandler('systemic:map', function (config) {
-    applying = true;
-    curved = config.curved;
-    const style = cy.style().fromJson(config.style);
+  const textButton = document.getElementById('systemic-text');
+  let textShown = recall('systemic-text') !== 'false';
+  let mapStyle = null; // as R sent it
+  textButton.setAttribute('aria-pressed', textShown);
+
+  function applyStyle() {
+    const style = cy.style().fromJson(mapStyle);
     if (curved) {
       style.selector('edge[curve]').style({
         'curve-style': 'unbundled-bezier',
@@ -83,7 +86,28 @@ $(function () {
         'control-point-distances': 'data(curve)'
       });
     }
+    if (!textShown) {
+      style.selector('node, edge').style({ label: '' });
+    }
     style.update();
+  }
+
+  // How one looks at the map, which is not part of the map.
+  textButton.addEventListener('click', function () {
+    textShown = !textShown;
+    textButton.setAttribute('aria-pressed', textShown);
+    remember('systemic-text', textShown);
+    if (mapStyle) {
+      applyStyle();
+    }
+    placeHint();
+  });
+
+  Shiny.addCustomMessageHandler('systemic:map', function (config) {
+    applying = true;
+    curved = config.curved;
+    mapStyle = config.style;
+    applyStyle();
     document.getElementById('systemic-map').style.background = config.background;
     document.querySelectorAll('[data-systemplate]').forEach(function (item) {
       const active = item.dataset.systemplate === config.systemplate;
@@ -344,6 +368,40 @@ $(function () {
   const connectButton = toolButton('systemic-connect', '', '');
   const removeButton = toolButton('systemic-remove', '', '×');
 
+  // The text of what is under the mouse, when it is hidden or too small to read.
+  const hint = document.createElement('div');
+  hint.className = 'systemic-hint';
+  hint.hidden = true;
+  tools.appendChild(hint);
+  let pointed = null;
+
+  function placeHint() {
+    const element = pointed && pointed.inside() ? pointed : null;
+    const text = element ? element.data('label') : '';
+    hint.hidden = !text ||
+      (textShown && element.numericStyle('font-size') * cy.zoom() >= 9);
+    if (hint.hidden) {
+      return;
+    }
+    hint.textContent = text;
+    let x, above, below;
+    if (element.isNode()) {
+      const box = element.renderedBoundingBox({ includeLabels: false, includeOverlays: false });
+      x = (box.x1 + box.x2) / 2;
+      above = box.y1 - 6;
+      below = box.y2 + 6;
+    } else {
+      const middle = element.renderedMidpoint();
+      x = middle.x;
+      above = middle.y - 30; // the button to remove it is there
+      below = middle.y + 10;
+    }
+    const left = Math.min(x - hint.offsetWidth / 2, tools.clientWidth - hint.offsetWidth - 4);
+    const fits = below + hint.offsetHeight <= tools.clientHeight;
+    hint.style.left = Math.max(4, left) + 'px';
+    hint.style.top = (fits ? below : above - hint.offsetHeight) + 'px';
+  }
+
   // The buttons are shown for what is under the mouse, or else selected.
   function activeElement() {
     if (hovered && hovered.inside()) {
@@ -377,15 +435,19 @@ $(function () {
     clearTimeout(hideTimer);
     hideTimer = setTimeout(function () {
       hovered = null;
+      pointed = null;
       placeTools();
+      placeHint();
     }, 250);
   }
 
   cy.on('mouseover', 'node, edge', function (event) {
+    clearTimeout(hideTimer);
+    pointed = event.target;
+    placeHint();
     if (connecting) {
       return;
     }
-    clearTimeout(hideTimer);
     hovered = event.target;
     placeTools();
   });
@@ -393,6 +455,7 @@ $(function () {
   // Cytoscape has no mouseout when the pointer leaves the canvas.
   container.addEventListener('mouseleave', hideSoon);
   cy.on('render', placeTools);
+  cy.on('render', placeHint);
 
   connectButton.addEventListener('mousedown', function (event) {
     const node = activeElement();
@@ -469,18 +532,26 @@ $(function () {
   });
 
   // Storage can be blocked: the choice then lasts as long as the page.
-  function rememberAsk(value) {
+  function remember(name, value) {
     try {
-      localStorage.setItem('systemic-ask-removal', value);
+      localStorage.setItem(name, value);
     } catch (e) { }
   }
 
-  function askRemoval() {
+  function recall(name) {
     try {
-      return localStorage.getItem('systemic-ask-removal') !== 'false';
+      return localStorage.getItem(name);
     } catch (e) {
-      return true;
+      return null;
     }
+  }
+
+  function rememberAsk(value) {
+    remember('systemic-ask-removal', value);
+  }
+
+  function askRemoval() {
+    return recall('systemic-ask-removal') !== 'false';
   }
 
   Shiny.addCustomMessageHandler('systemic:ask-removal', rememberAsk);
@@ -726,7 +797,8 @@ $(function () {
       [document.getElementById('systemic-help'), 'help'],
       [document.getElementById('systemic-zoom-in'), 'zoom_in'],
       [document.getElementById('systemic-zoom-out'), 'zoom_out'],
-      [document.getElementById('systemic-fit'), 'fit']
+      [document.getElementById('systemic-fit'), 'fit'],
+      [textButton, 'show_text']
     ].forEach(function (pair) {
       pair[0].title = message.labels[pair[1]];
       pair[0].setAttribute('aria-label', message.labels[pair[1]]);
