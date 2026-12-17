@@ -6,9 +6,9 @@ to_attribute <- function(path) as.character(jsonlite::toJSON(as.character(path))
 
 # `color` is the color to show when there is none, for a color picker.
 # Text is edited as is. Any other value (number, sequence, mapping, ...) is
-# edited as YAML.
+# edited as YAML. A field with a placeholder stays on one line.
 field_control <- function(path, field, value, label = field, choices = NULL,
-                          color = NULL, removable = FALSE) {
+                          color = NULL, removable = FALSE, placeholder = NULL) {
   is_text <- is.null(value) || (is.character(value) && length(value) == 1L && !inherits(value, "verbatim"))
   if (removable && is.null(value)) is_text <- FALSE
   kind <- if (is_text) "text" else "yaml"
@@ -34,12 +34,12 @@ field_control <- function(path, field, value, label = field, choices = NULL,
   } else if (is_text && !is.null(color)) {
     attributes$class <- "systemic-field form-control form-control-sm form-control-color"
     do.call(shiny::tags$input, c(attributes, type = "color", value = as_hex(text, color)))
-  } else if (!is_text || grepl("\n", text) || nchar(text) > 40L) {
+  } else if (!is_text || grepl("\n", text) || (nchar(text) > 40L && is.null(placeholder))) {
     rows <- min(8L, max(2L, length(strsplit(text, "\n")[[1]])))
     if (!is_text) attributes$class <- paste(attributes$class, "systemic-yaml")
     do.call(shiny::tags$textarea, c(attributes, rows = rows, text))
   } else {
-    do.call(shiny::tags$input, c(attributes, type = "text", value = text))
+    do.call(shiny::tags$input, c(attributes, type = "text", value = text, placeholder = placeholder))
   }
 
   shiny::div(
@@ -259,6 +259,7 @@ contrast_note <- function(colors) {
 }
 
 project_form <- function(x) {
+  people <- x$metadata$project_contributors
   control <- function(field, label) {
     field_control("metadata", field, x$metadata[[field]], label)
   }
@@ -272,10 +273,11 @@ project_form <- function(x) {
       control("project_version", gettext("Version")),
       control("project_id", gettext("Identifier"))
     ),
-    other_fields(
-      x$metadata, "metadata",
-      c("project_title", "project_url", "project_version", "project_id")
-    )
+    if (is_people(people)) contributors_form(people),
+    other_fields(x$metadata, "metadata", c(
+      "project_title", "project_url", "project_version", "project_id",
+      if (is_people(people)) "project_contributors"
+    ))
   )
 }
 
@@ -301,6 +303,65 @@ project_heading <- function(metadata) {
     shiny::span(class = "systemic-project-title", title),
     if (nzchar(version)) shiny::span(class = "systemic-project-version", version),
     if (nzchar(id)) shiny::code(id)
+  )
+}
+
+# Anything but a sequence of mappings is edited as YAML.
+is_people <- function(x) {
+  is.null(x) || (is.list(x) && is.null(names(x)) && all(vapply(x, function(person) {
+    is_mapping(person) || identical(person, list())
+  }, logical(1))))
+}
+
+contributors_form <- function(people) {
+  known <- c("person_name", "person_url", "person_id")
+  shiny::div(
+    class = "systemic-contributors",
+    shiny::h6(gettext("Contributors")),
+    lapply(seq_along(people), function(i) {
+      person <- people[[i]]
+      path <- c(contributors_path, i)
+      name <- as_text(person$person_name)
+      remove <- if (nzchar(name)) gettextf("Remove %s", name) else gettext("Remove contributor")
+      shiny::div(
+        class = "systemic-person",
+        # editor.js updates the line when the fields change.
+        shiny::tags$details(
+          shiny::tags$summary(
+            shiny::span(
+              class = "systemic-person-name", `data-shows` = "person_name",
+              `data-empty` = gettext("No name"), name
+            ),
+            shiny::span(
+              class = "systemic-person-link", `data-shows` = "person_url",
+              as_text(person$person_url)
+            )
+          ),
+          field_control(path, "person_name", person$person_name, gettext("Name")),
+          field_control(
+            path, "person_url", person$person_url, gettext("Link"),
+            placeholder = "https://orcid.org/..."
+          ),
+          field_control(path, "person_id", person$person_id, gettext("Identifier")),
+          lapply(setdiff(names(person), known), function(field) {
+            field_control(path, field, person[[field]], removable = TRUE)
+          })
+        ),
+        shiny::tags$button(
+          type = "button", class = "systemic-remove-field systemic-remove-person",
+          title = remove, `aria-label` = remove, `data-index` = i, "\u00d7"
+        )
+      )
+    }),
+    shiny::div(
+      class = "systemic-add-person",
+      shiny::tags$input(
+        type = "text", class = "form-control form-control-sm",
+        placeholder = gettext("Name of the new contributor"),
+        `aria-label` = gettext("Name of the new contributor")
+      ),
+      shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Add"))
+    )
   )
 }
 

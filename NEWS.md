@@ -11,6 +11,7 @@
 * The editor records versions of a map, and saves them in a `.sysmap` file
   (provisional).
 * The editor is available in English and Dutch.
+* The Project tab has a form for the contributors of the project.
 * The text of entities is always readable on their fill.
 * Colors have the names of the draft of the standard: `fontcolor` for text, and
   `pencolor` for borders and lines. `fgcolor` and `color` are not drawn anymore.

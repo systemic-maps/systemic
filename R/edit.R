@@ -30,8 +30,14 @@ resolve_path <- function(x, path) {
     }
     path[[2]] <- index
   }
+  # People are known by their place: identifiers can be missing, or shared.
+  if (length(path) >= 3L && identical(as.character(path[1:2]), contributors_path)) {
+    path[[3]] <- as.integer(path[[3]])
+  }
   path
 }
+
+contributors_path <- c("metadata", "project_contributors")
 
 get_at <- function(x, path) {
   Reduce(function(x, key) x[[key]], resolve_path(x, path), unclass(x))
@@ -115,6 +121,20 @@ remove_item <- function(x, section, id) {
     x$relationships <- x$relationships[!connected]
   }
   x
+}
+
+add_contributor <- function(x, name) {
+  if (!nzchar(name)) cli::cli_abort(gettext("Give the contributor a name."))
+  people <- c(get_at(x, contributors_path), list(list(person_name = name)))
+  set_field(x, "metadata", "project_contributors", people)
+}
+
+# The field goes with the last contributor.
+remove_contributor <- function(x, index) {
+  people <- get_at(x, contributors_path)
+  stopifnot(index %in% seq_along(people))
+  people <- people[-index]
+  set_field(x, "metadata", "project_contributors", people, remove = length(people) == 0L)
 }
 
 as_position <- function(position) {

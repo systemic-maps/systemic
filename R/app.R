@@ -560,6 +560,16 @@ app_server <- function(open, templates = find_systemplates()) {
       update_map(set_field(map(), path, name, parse_input(add$value)), refresh = TRUE)
     }))
 
+    shiny::observeEvent(input$contributor_add, attempt({
+      update_map(add_contributor(map(), trimws(input$contributor_add)), refresh = TRUE)
+    }))
+
+    shiny::observeEvent(input$contributor_remove, attempt({
+      update_map(
+        remove_contributor(map(), as.integer(input$contributor_remove)), refresh = TRUE
+      )
+    }))
+
     shiny::observeEvent(input$type_add, attempt({
       update_map(
         add_type(map(), input$type_add$section, trimws(input$type_add$id)),
