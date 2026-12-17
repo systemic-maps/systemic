@@ -30,7 +30,7 @@ test_that("nested mappings are created when missing", {
 test_that("entities and relationships are added and removed", {
   added <- add_entity(example(), list(x = 10.123, y = 20))
   x <- added$x
-  expect_equal(get_at(x, c("entities", added$id))$entity_position, list(x = 10.1, y = 20))
+  expect_equal(get_at(x, c("entities", added$id))$entity_layout, list(x = 10.1, y = 20))
 
   rel <- add_relationship(x, added$id, "loneliness_86796mcc")
   expect_equal(rel$id, "rel_08")
@@ -54,7 +54,7 @@ test_that("an empty map can be edited", {
 
 test_that("positions are stored with entities and drawn", {
   x <- set_positions(example(), list(loneliness_86796mcc = list(x = 1, y = 2)))
-  expect_equal(x$entities[[1]]$entity_position, list(x = 1, y = 2))
+  expect_equal(x$entities[[1]]$entity_layout, list(x = 1, y = 2))
   nodes <- cytoscape_nodes(x)
   expect_equal(nodes[[1]]$position, list(x = 1, y = 2))
   expect_null(nodes[[2]]$position)

@@ -1,0 +1,33 @@
+### The defaults of the {systemic} app: how maps look when they have no SYSTEMplate,
+### or one that does not say.
+###
+### It has all the attributes that the app needs. Other SYSTEMplates can leave some
+### out: these come from this one.
+
+SYSTEMplate:
+
+  systemplate_version: "1.0"
+
+  identifier: systemic_default
+  version: "1.0"
+  label: "Default"
+
+  graph:
+    bgcolor: "#F8F9FA"
+
+  entities:
+    shape: "hexagon"
+    fillcolor: "#FFFFFF"
+    pencolor: "#333333"
+    penwidth: 1
+    fontcolor: "#333333"
+    fontsize: 13
+
+  relationships:
+    linetype: "solid"
+    penwidth: 2
+    pencolor: "#777777"
+    fontcolor: "#333333"
+    fontsize: 11
+    arrowhead: "triangle"
+    arrowtail: "none"
