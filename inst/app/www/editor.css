@@ -49,6 +49,11 @@
 .systemic-yaml { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75rem; }
 .systemic-remove-field { margin-left: auto; border: 0; background: none; color: #adb5bd; font-size: 1rem; line-height: 1; }
 .systemic-remove-field:hover { color: #b91c1c; }
+.systemic-fold { margin-top: 1rem; }
+.systemic-fold > summary { margin-bottom: 0.5rem; }
+.systemic-fold > summary:hover { background: #e9ecef; }
+.systemic-fold > summary h6 { display: inline; }
+.systemic-count { margin-left: 0.35rem; color: #6c757d; font-size: 0.75rem; }
 .systemic-others { border-top: 1px solid #dee2e6; margin-top: 1rem; }
 .systemic-version { padding: 0.5rem 0; border-top: 1px solid #dee2e6; }
 .systemic-version > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }

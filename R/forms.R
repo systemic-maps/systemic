@@ -66,11 +66,23 @@ as_hex <- function(color, default) {
 }
 
 # Every field that has no control of its own, and a way to add more.
-other_fields <- function(item, path, except) {
+# A part of a form that folds, folded at first. `count` is how many items it has.
+# editor.js remembers the ones that are open, by `id`.
+fold <- function(id, title, ..., count = 0L) {
+  shiny::tags$details(
+    class = "systemic-fold", `data-fold` = id,
+    shiny::tags$summary(
+      shiny::h6(title),
+      if (count > 0L) shiny::span(class = "systemic-count", count)
+    ),
+    ...
+  )
+}
+
+other_fields <- function(item, path, except, folds = FALSE) {
   fields <- setdiff(names(item), except)
-  shiny::div(
-    class = "systemic-others",
-    shiny::h6(gettext("Additional fields")),
+  title <- gettext("Additional fields")
+  content <- shiny::tagList(
     lapply(fields, function(field) {
       field_control(path, field, item[[field]], removable = TRUE)
     }),
@@ -88,6 +100,14 @@ other_fields <- function(item, path, except) {
         type = "button", class = "btn btn-sm btn-outline-primary systemic-add-button", gettext("Add")
       )
     )
+  )
+  shiny::div(
+    class = "systemic-others",
+    if (folds) {
+      fold("others", title, content, count = length(fields))
+    } else {
+      shiny::tagList(shiny::h6(title), content)
+    }
   )
 }
 
@@ -296,13 +316,15 @@ project_form <- function(x) {
   lists <- Filter(function(field) is_listed(x$metadata[[field]]), names(project_lists))
   shiny::div(
     class = "systemic-form",
-    shiny::h6(gettext("Project")),
-    control("project_title", gettext("Title")),
-    control("project_url", gettext("Link")),
-    shiny::div(
-      class = "systemic-pair",
-      control("project_version", gettext("Version")),
-      control("project_id", gettext("Identifier"))
+    fold(
+      "project", gettext("Project"),
+      control("project_title", gettext("Title")),
+      control("project_url", gettext("Link")),
+      shiny::div(
+        class = "systemic-pair",
+        control("project_version", gettext("Version")),
+        control("project_id", gettext("Identifier"))
+      )
     ),
     lapply(lists, function(field) {
       switch(field,
@@ -312,7 +334,7 @@ project_form <- function(x) {
     }),
     other_fields(x$metadata, "metadata", c(
       "project_title", "project_url", "project_version", "project_id", lists
-    ))
+    ), folds = TRUE)
   )
 }
 
@@ -396,42 +418,44 @@ listed_form <- function(items, field, title, fields, shown, empty, remove, add) 
   name_field <- project_lists[[field]]
   shiny::div(
     class = "systemic-list", `data-field` = field,
-    shiny::h6(title),
-    lapply(seq_along(items), function(i) {
-      item <- items[[i]]
-      path <- c("metadata", field, i)
-      name <- as_text(item[[name_field]])
-      remove <- if (nzchar(name)) gettextf("Remove %s", name) else remove
-      controls <- fields(path, item)
-      shiny::div(
-        class = "systemic-listed",
-        # editor.js updates the line when the fields change.
-        shiny::tags$details(
-          shiny::tags$summary(
-            shiny::span(
-              class = "systemic-listed-name", `data-shows` = name_field, `data-empty` = empty, name
+    fold(
+      field, title, count = length(items),
+      lapply(seq_along(items), function(i) {
+        item <- items[[i]]
+        path <- c("metadata", field, i)
+        name <- as_text(item[[name_field]])
+        remove <- if (nzchar(name)) gettextf("Remove %s", name) else remove
+        controls <- fields(path, item)
+        shiny::div(
+          class = "systemic-listed",
+          # editor.js updates the line when the fields change.
+          shiny::tags$details(
+            shiny::tags$summary(
+              shiny::span(
+                class = "systemic-listed-name", `data-shows` = name_field, `data-empty` = empty, name
+              ),
+              shiny::span(
+                class = "systemic-listed-link", `data-shows` = shown, as_text(item[[shown]])
+              )
             ),
-            shiny::span(
-              class = "systemic-listed-link", `data-shows` = shown, as_text(item[[shown]])
-            )
+            unname(controls),
+            lapply(setdiff(names(item), names(controls)), function(field) {
+              field_control(path, field, item[[field]], removable = TRUE)
+            })
           ),
-          unname(controls),
-          lapply(setdiff(names(item), names(controls)), function(field) {
-            field_control(path, field, item[[field]], removable = TRUE)
-          })
-        ),
-        shiny::tags$button(
-          type = "button", class = "systemic-remove-field systemic-remove-listed",
-          title = remove, `aria-label` = remove, `data-index` = i, "\u00d7"
+          shiny::tags$button(
+            type = "button", class = "systemic-remove-field systemic-remove-listed",
+            title = remove, `aria-label` = remove, `data-index` = i, "\u00d7"
+          )
         )
+      }),
+      shiny::div(
+        class = "systemic-add-listed",
+        shiny::tags$input(
+          type = "text", class = "form-control form-control-sm", placeholder = add, `aria-label` = add
+        ),
+        shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Add"))
       )
-    }),
-    shiny::div(
-      class = "systemic-add-listed",
-      shiny::tags$input(
-        type = "text", class = "form-control form-control-sm", placeholder = add, `aria-label` = add
-      ),
-      shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Add"))
     )
   )
 }

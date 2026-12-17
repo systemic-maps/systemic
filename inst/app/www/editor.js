@@ -805,6 +805,23 @@ $(function () {
     });
   }).observe(document.getElementById('types'), { childList: true });
 
+  // The parts of the project that are open, to open them again when the form is
+  // drawn again.
+  const openParts = new Set();
+
+  document.addEventListener('toggle', function (event) {
+    const part = event.target;
+    if (part.matches('.systemic-fold') && part.isConnected) {
+      openParts[part.open ? 'add' : 'delete'](part.dataset.fold);
+    }
+  }, true);
+
+  new MutationObserver(function () {
+    document.querySelectorAll('.systemic-fold').forEach(function (part) {
+      part.open = openParts.has(part.dataset.fold);
+    });
+  }).observe(document.getElementById('project'), { childList: true });
+
   $(document).on('change', '.systemic-type .systemic-field', function () {
     const type = this.closest('.systemic-type');
     const shown = type.querySelector('[data-shows="' + this.dataset.field + '"]');

@@ -18,6 +18,8 @@
   from the Removed tab.
 * The editor is available in English and Dutch.
 * The Project tab has a form for the contributors and the repositories of the project.
+* The parts of the Project tab fold: the project, the contributors, the repositories
+  and the additional fields.
 * The text of entities is always readable on their fill.
 * Each type is on one line, with its colors. It opens to be edited.
 * Colors have the names of the draft of the standard: `fontcolor` for text, and
