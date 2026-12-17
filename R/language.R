@@ -44,7 +44,6 @@ static_labels <- function(language) {
     new = gettext("New"),
     open = gettext("Open..."),
     example_loneliness = gettext("Example: loneliness"),
-    example_obesity = gettext("Example: obesity"),
     save_sysmap = gettext("Save with history (.sysmap)"),
     save_systemic = gettext("Save as YAML (.systemic)"),
     arrange = gettext("Arrange"),

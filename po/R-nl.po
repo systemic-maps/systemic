@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 15:15\n"
+"POT-Creation-Date: 2026-12-17 15:17\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -256,9 +256,6 @@ msgstr "Openen..."
 msgid "Example: loneliness"
 msgstr "Voorbeeld: eenzaamheid"
 
-msgid "Example: obesity"
-msgstr "Voorbeeld: obesitas"
-
 msgid "Save with history (.sysmap)"
 msgstr "Opslaan met geschiedenis (.sysmap)"
 
@@ -430,8 +427,8 @@ msgstr "Problemen in de kaart. Dit voorbeeld gebruikt twee niveaus, personal en 
 msgid "Files"
 msgstr "Bestanden"
 
-msgid "Start a new map, open a file, or open one of the examples. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."
-msgstr "Begin een nieuwe kaart, open een bestand of open een van de voorbeelden. Sla op als .systemic voor gewone YAML, of als .sysmap om ook de geschiedenis van de kaart te bewaren."
+msgid "Start a new map, open a file, or open the example. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."
+msgstr "Begin een nieuwe kaart, open een bestand of open het voorbeeld. Sla op als .systemic voor gewone YAML, of als .sysmap om ook de geschiedenis van de kaart te bewaren."
 
 msgid "Is it saved?"
 msgstr "Is het opgeslagen?"
