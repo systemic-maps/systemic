@@ -27,7 +27,7 @@ relative_luminance <- function(color) {
 entity_colors <- function(x, aesthetics = NULL) {
   asked <- function(name, default) {
     for (source in list(aesthetics, x$global_aesthetics$aesthetics_node)) {
-      value <- if (is_mapping(source)) as_text(source[[name]]) else ""
+      value <- as_text(get_aesthetic(source, name))
       if (nzchar(value)) return(value)
     }
     default

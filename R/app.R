@@ -527,7 +527,7 @@ app_server <- function(open) {
       update_map(
         set_field(map(), path, edit$field, value, remove = remove),
         # The note about the contrast depends on the colors.
-        refresh = isTRUE(edit$remove) || edit$field %in% c("fillcolor", "fgcolor")
+        refresh = isTRUE(edit$remove) || edit$field %in% c("fillcolor", "fgcolor", "fontcolor")
       )
     }))
 

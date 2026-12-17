@@ -191,7 +191,8 @@ types_form <- function(x) {
         field_control(path, fields[[2]], type[[fields[[2]]]], gettext("Description")),
         shiny::div(class = "systemic-colors", lapply(names(aesthetics), function(name) {
           field_control(
-            c(path, nested), name, type[[nested]][[name]], aesthetics[[name]],
+            c(path, nested), aesthetic_name(type[[nested]], name),
+            get_aesthetic(type[[nested]], name), aesthetics[[name]],
             color = default_colors[[section]][[name]]
           )
         })),

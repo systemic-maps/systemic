@@ -83,6 +83,24 @@ edge_aesthetics <- c(
   penwidth = "width"
 )
 
+# The draft of the standard and the SYSTEMplate have other names for the same
+# things. The name that a map uses is kept when it is edited.
+aesthetic_aliases <- c(fgcolor = "fontcolor", color = "pencolor")
+
+# Which name `aesthetics` use for `name`: the one that has a value, or else one
+# that is there without a value.
+aesthetic_name <- function(aesthetics, name) {
+  if (!is_mapping(aesthetics)) return(name)
+  known <- c(name, aesthetic_aliases[names(aesthetic_aliases) == name])
+  present <- unname(known[known %in% names(aesthetics)])
+  set <- present[vapply(present, function(name) nzchar(as_text(aesthetics[[name]])), logical(1))]
+  c(set, present, name)[[1]]
+}
+
+get_aesthetic <- function(aesthetics, name) {
+  if (is_mapping(aesthetics)) aesthetics[[aesthetic_name(aesthetics, name)]]
+}
+
 # Values that Cytoscape.js names differently: those of Dot, and those of the
 # SYSTEMplate. Others are used as is.
 cytoscape_values <- list(
@@ -109,7 +127,7 @@ cytoscape_value <- function(value, name) {
 
 cytoscape_aesthetics <- function(aesthetics, mapping) {
   if (!is_mapping(aesthetics)) return(list())
-  values <- aesthetics[intersect(names(mapping), names(aesthetics))]
+  values <- lapply(stats::setNames(nm = names(mapping)), get_aesthetic, aesthetics = aesthetics)
   values <- values[vapply(values, function(value) nzchar(as_text(value)), logical(1))]
   values <- Map(cytoscape_value, values, names(values))
   names(values) <- mapping[names(values)]
