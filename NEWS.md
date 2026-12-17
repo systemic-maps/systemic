@@ -4,6 +4,9 @@
 * `read_systemic()` returns the content of the file as is, so that `write_systemic()`
   loses nothing but comments. Use `systemic_tables()` for tibbles.
 * `validate_systemic()` checks identifiers and references.
+* The place of an entity on the map is in `entity_layout` (provisional). It was
+  `entity_position`, too close to `entity_positions` in the standard, which is what
+  people think of an entity. The old name is not read anymore.
 * The editor records versions of a map, and saves them in a `.sysmap` file
   (provisional).
 * The editor is available in English and Dutch.

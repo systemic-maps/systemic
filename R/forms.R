@@ -129,7 +129,7 @@ item_form <- function(x, section, id) {
     )
     known <- c(
       "entity_id", "entity_label", "entity_type", "entity_level", "entity_temporality",
-      "entity_description", "entity_definition", "entity_position"
+      "entity_description", "entity_definition", "entity_layout"
     )
   } else {
     entities <- item_choices(x, "entities")

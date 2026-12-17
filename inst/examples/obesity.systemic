@@ -20,27 +20,27 @@ SYSTEMIC:
     - entity_id: physical_need
       entity_label: "Importance of Physical Need"
       entity_type: biological
-      entity_position: {x: 416, y: 556}
+      entity_layout: {x: 416, y: 556}
     - entity_id: acquire_energy
       entity_label: "Effort to Acquire Energy"
       entity_type: biological
-      entity_position: {x: 758, y: 556}
+      entity_layout: {x: 758, y: 556}
     - entity_id: preserve_energy
       entity_label: "Tendency to Preserve Energy"
       entity_type: biological
-      entity_position: {x: 985, y: 556}
+      entity_layout: {x: 985, y: 556}
     - entity_id: available_energy
       entity_label: "Level of Available Energy"
       entity_type: biological
-      entity_position: {x: 587, y: 970}
+      entity_layout: {x: 587, y: 970}
     - entity_id: lock_in
       entity_label: "Strength of Lock-in to Accumulate Energy"
       entity_type: food
-      entity_position: {x: 128, y: 728}
+      entity_layout: {x: 128, y: 728}
     - entity_id: conscious_control
       entity_label: "Conscious Control of Accumulation"
       entity_type: psychological
-      entity_position: {x: 585, y: 95}
+      entity_layout: {x: 585, y: 95}
   relationships:
     - relationship_id: rel_01
       relationship_from: physical_need

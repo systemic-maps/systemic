@@ -38,7 +38,7 @@ cytoscape_nodes <- function(x) {
         cluster = as_text(entity$entity_cluster)
       )
     )
-    position <- entity$entity_position
+    position <- entity$entity_layout
     if (is.numeric(position$x) && is.numeric(position$y)) {
       node$position <- list(x = position$x, y = position$y)
     }

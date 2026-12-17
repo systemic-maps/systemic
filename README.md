@@ -34,7 +34,7 @@ run_systemic(example_systemic("obesity"))  # or open a file
 - Select an entity or a relationship to edit its properties. Any other
   field can be added, with a YAML value.
 - File \> Save writes the map to a SYSTEMIC file, with the position of
-  each entity in `entity_position` (provisional, not part of the
+  each entity in `entity_layout` (provisional, not part of the
   SYSTEMIC standard yet). YAML comments are not kept.
 
 The editor can also save a `.sysmap` file, which holds the map and its
