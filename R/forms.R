@@ -4,12 +4,6 @@
 
 to_attribute <- function(path) as.character(jsonlite::toJSON(as.character(path)))
 
-# Shown when a type does not set them, as in cytoscape_default_styles().
-default_colors <- list(
-  entityTypes = c(fillcolor = "#ffffff", fgcolor = "#333333", color = "#333333"),
-  relationshipTypes = c(color = "#777777", fgcolor = "#333333")
-)
-
 # `color` is the color to show when there is none, for a color picker.
 # Text is edited as is. Any other value (number, sequence, mapping, ...) is
 # edited as YAML. A field with a placeholder stays on one line.
@@ -129,7 +123,7 @@ item_form <- function(x, section, id) {
     )
     known <- c(
       "entity_id", "entity_label", "entity_type", "entity_level", "entity_temporality",
-      "entity_description", "entity_definition", "entity_position"
+      "entity_description", "entity_definition", "entity_layout"
     )
   } else {
     entities <- item_choices(x, "entities")
@@ -175,7 +169,14 @@ selection_help <- function() {
   )
 }
 
-types_form <- function(x) {
+# A color that a type does not set is shown as it is drawn, from the map or its
+# template.
+types_form <- function(x, template = default_systemplate()) {
+  drawn <- with_systemplate(x, template)
+  inherited <- list(
+    entityTypes = drawn$global_aesthetics$aesthetics_node,
+    relationshipTypes = drawn$global_aesthetics$aesthetics_edge
+  )
   group <- function(section, title, aesthetics) {
     prefix <- item_prefixes[[section]]
     ids <- item_ids(x, section)
@@ -192,11 +193,11 @@ types_form <- function(x) {
         shiny::div(class = "systemic-colors", lapply(names(aesthetics), function(name) {
           field_control(
             c(path, nested), name, type[[nested]][[name]], aesthetics[[name]],
-            color = default_colors[[section]][[name]]
+            color = as_text(inherited[[section]][[name]])
           )
         })),
         if (section == "entityTypes") {
-          contrast_note(entity_colors(x, type[[nested]]))
+          contrast_note(entity_colors(drawn, type[[nested]]))
         } else {
           shiny::div(
             class = "systemic-colors",
@@ -239,8 +240,8 @@ types_form <- function(x) {
   }
   shiny::div(
     class = "systemic-form",
-    group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fgcolor = gettext("Text"), color = gettext("Border"))),
-    group("relationshipTypes", gettext("Relationship types"), c(color = gettext("Line"), fgcolor = gettext("Text")))
+    group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fontcolor = gettext("Text"), pencolor = gettext("Border"))),
+    group("relationshipTypes", gettext("Relationship types"), c(pencolor = gettext("Line"), fontcolor = gettext("Text")))
   )
 }
 

@@ -1,6 +1,13 @@
-test_that("the example only has undefined levels", {
-  problems <- validate_systemic(read_systemic(example_systemic()))
-  expect_setequal(problems$severity, "warning")
+test_that("the example has no problem", {
+  x <- read_systemic(example_systemic())
+  expect_equal(nrow(validate_systemic(x)), 0)
+})
+
+test_that("levels that are not defined are warnings", {
+  x <- read_systemic(example_systemic())
+  x$levels <- NULL
+  problems <- validate_systemic(x)
+  expect_equal(problems$severity, rep("warning", 8))
   expect_match(problems$message, "entity_level", all = TRUE)
 })
 

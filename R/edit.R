@@ -79,7 +79,7 @@ add_entity <- function(x, position, label = gettext("New entity")) {
   id <- new_id(x, "entity")
   entity <- list(entity_id = id, entity_label = label)
   entity$entity_type <- first_type(x, "entityTypes")
-  entity$entity_position <- as_position(position)
+  entity$entity_layout <- as_position(position)
   x$entities <- c(x$entities, list(entity))
   list(x = x, id = id)
 }
@@ -145,7 +145,7 @@ as_position <- function(position) {
 set_positions <- function(x, positions) {
   ids <- item_ids(x, "entities")
   for (i in which(ids %in% names(positions))) {
-    x$entities[[i]]$entity_position <- as_position(positions[[ids[[i]]]])
+    x$entities[[i]]$entity_layout <- as_position(positions[[ids[[i]]]])
   }
   x
 }

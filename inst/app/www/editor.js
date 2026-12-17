@@ -84,6 +84,12 @@ $(function () {
       });
     }
     style.update();
+    document.getElementById('systemic-map').style.background = config.background;
+    document.querySelectorAll('[data-systemplate]').forEach(function (item) {
+      const active = item.dataset.systemplate === config.systemplate;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-current', active);
+    });
 
     let missing = cy.collection();
     cy.batch(function () {
@@ -518,6 +524,10 @@ $(function () {
       pair[0].title = message.labels[pair[1]];
       pair[0].setAttribute('aria-label', message.labels[pair[1]]);
     });
+  });
+
+  $(document).on('click', '[data-systemplate]', function () {
+    send('systemplate', this.dataset.systemplate);
   });
 
   $(document).on('click', '[data-language]', function () {
