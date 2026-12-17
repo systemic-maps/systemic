@@ -84,6 +84,12 @@ $(function () {
       });
     }
     style.update();
+    document.getElementById('systemic-map').style.background = config.background;
+    document.querySelectorAll('[data-systemplate]').forEach(function (item) {
+      const active = item.dataset.systemplate === config.systemplate;
+      item.classList.toggle('active', active);
+      item.setAttribute('aria-current', active);
+    });
 
     let missing = cy.collection();
     cy.batch(function () {
@@ -682,6 +688,10 @@ $(function () {
     });
   });
 
+  $(document).on('click', '[data-systemplate]', function () {
+    send('systemplate', this.dataset.systemplate);
+  });
+
   $(document).on('click', '[data-language]', function () {
     send('language', this.dataset.language);
   });
@@ -697,7 +707,7 @@ $(function () {
     });
   });
 
-  $(document).on('click', '.systemic-remove-field', function () {
+  $(document).on('click', '.systemic-remove-field:not(.systemic-remove-person)', function () {
     send('field_edit', {
       path: JSON.parse(this.dataset.path),
       field: this.dataset.field,
@@ -722,6 +732,40 @@ $(function () {
   function addType(box) {
     send('type_add', { section: box.dataset.section, id: box.querySelector('input').value });
   }
+
+  $(document).on('change', '.systemic-person .systemic-field', function () {
+    const shown = this.closest('.systemic-person')
+      .querySelector('[data-shows="' + this.dataset.field + '"]');
+    if (shown) {
+      shown.textContent = this.value;
+    }
+  });
+
+  // The form is drawn again with the new person. The focus goes back to the
+  // box, to add the next one.
+  function addPerson(box) {
+    const name = box.querySelector('input').value;
+    if (name.trim()) {
+      $('#project').one('shiny:value', function () {
+        setTimeout(function () {
+          document.querySelector('.systemic-add-person input').focus();
+        });
+      });
+    }
+    send('contributor_add', name);
+  }
+
+  $(document).on('click', '.systemic-add-person button', function () {
+    addPerson(this.parentElement);
+  });
+  $(document).on('keydown', '.systemic-add-person input', function (event) {
+    if (event.key === 'Enter') {
+      addPerson(this.parentElement);
+    }
+  });
+  $(document).on('click', '.systemic-remove-person', function () {
+    send('contributor_remove', this.dataset.index);
+  });
 
   $(document).on('click', '.systemic-add-field button', function () {
     addField(this.parentElement);
