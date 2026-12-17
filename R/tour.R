@@ -71,7 +71,7 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("Checks"),
-      gettext("Problems in the map. This example uses two levels, personal and neighbourhood, that it does not define."),
+      gettext("Problems in the map, such as a relationship to an entity that does not exist. There are none in this example."),
       element = sidebar, tab = "checks"
     ),
     step(

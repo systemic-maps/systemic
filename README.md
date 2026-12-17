@@ -34,8 +34,8 @@ run_systemic(example_systemic())  # or open a file
 - Select an entity or a relationship to edit its properties. Any other
   field can be added, with a YAML value.
 - File \> Save writes the map to a SYSTEMIC file, with the position of
-  each entity in `entity_layout` (provisional, not part of the
-  SYSTEMIC standard yet). YAML comments are not kept.
+  each entity in `entity_layout` (provisional, not part of the SYSTEMIC
+  standard yet). YAML comments are not kept.
 
 The editor can also save a `.sysmap` file, which holds the map and its
 earlier versions, so that any of them can be restored. This format is
@@ -71,20 +71,11 @@ systemic_tables(system)$relationships
 #> 4 rel_04          local_facilities_86797d86    loneliness_867… causal           
 #> 5 rel_05          literacy_86798xl7            loneliness_867… causal           
 #> 6 rel_06          loneliness_86796mcc          mental_health_… causal           
-#> 7 rel_7           loneliness_86796mcc          physical_healt… causal
+#> 7 rel_07          loneliness_86796mcc          physical_healt… causal
 
 validate_systemic(system)
-#> # A tibble: 8 × 4
-#>   severity section  id                                    message               
-#>   <chr>    <chr>    <chr>                                 <chr>                 
-#> 1 warning  entities loneliness_86796mcc                   "entity_level \"perso…
-#> 2 warning  entities mental_health_problems_86798bhc       "entity_level \"perso…
-#> 3 warning  entities physical_health_problems_867976zl     "entity_level \"perso…
-#> 4 warning  entities literacy_86798xl7                     "entity_level \"perso…
-#> 5 warning  entities local_facilities_86797d86             "entity_level \"neigh…
-#> 6 warning  entities mild_intellectual_disability_86797ksg "entity_level \"neigh…
-#> 7 warning  entities social_network_size_86797pmp          "entity_level \"neigh…
-#> 8 warning  entities employment_opportunities_86797rz1     "entity_level \"neigh…
+#> # A tibble: 0 × 4
+#> # ℹ 4 variables: severity <chr>, section <chr>, id <chr>, message <chr>
 ```
 
 `write_systemic()` writes a map to a file.
