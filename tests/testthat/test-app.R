@@ -80,7 +80,7 @@ test_that("unsaved changes are known, and not lost without asking", {
     session$setInputs(map_remove = id, confirm_remove = 1)
     expect_true(unsaved())
     session$setInputs(example_obesity = 1)
-    expect_length(map()$entities, 7)
+    expect_length(without_removed(map())$entities, 7)
 
     output$export
     expect_false(unsaved())
@@ -93,7 +93,7 @@ test_that("unsaved changes are known, and not lost without asking", {
 
     session$setInputs(map_remove = "literacy_86798xl7", confirm_remove = 2)
     session$setInputs(new_map = 1)
-    expect_length(map()$entities, 6)
+    expect_length(without_removed(map())$entities, 6)
     session$setInputs(confirm_open = 1)
     expect_length(map()$entities, 0)
     expect_false(unsaved())
@@ -153,7 +153,7 @@ test_that("ending the tour asks first when the example was changed", {
   shiny::testServer(app_server(new_document), {
     session$setInputs(map_ready = "en", tour_start = 1)
     session$setInputs(map_remove = id, confirm_remove = 1, tour_end = 1)
-    expect_length(map()$entities, 7)
+    expect_length(without_removed(map())$entities, 7)
     session$setInputs(confirm_open = 1)
     expect_length(map()$entities, 0)
   })

@@ -186,6 +186,7 @@ app_server <- function(open) {
     pending_removal <- NULL
     # Whether to ask before an item is removed. The browser remembers it.
     ask_removal <- shiny::reactiveVal(TRUE)
+    pending_deletion <- NULL
     # What was written for the next version, until it is recorded.
     draft <- shiny::reactiveVal(new_draft())
     # The state of the document when it was opened or saved: its map, its number
@@ -206,6 +207,9 @@ app_server <- function(open) {
     update_map <- function(x, refresh = FALSE) {
       map(x)
       set_draft(reasons = current_reasons(draft()$reasons, recorded(), x))
+      # Its status can be edited too.
+      item <- selected()
+      if (!is.null(item) && !item$id %in% item_ids(without_removed(x), item$section)) selected(NULL)
       if (refresh) forms(forms() + 1L)
       send_map()
     }
@@ -470,6 +474,7 @@ app_server <- function(open) {
       history_form(
         versions(), !identical(map(), recorded()),
         list_changes(recorded(), map(), written$reasons), written,
+        list_removed(map(), versions(), written),
         ask = ask_removal()
       )
     }))
@@ -517,11 +522,12 @@ app_server <- function(open) {
 
     shiny::observeEvent(input$map_remove, attempt({
       id <- input$map_remove
-      if (id %in% item_ids(map(), "entities")) {
+      current <- without_removed(map())
+      if (id %in% item_ids(current, "entities")) {
         section <- "entities"
-        what <- as_text(get_at(map(), c(section, id))$entity_label)
-        connected <- length(map()$relationships) -
-          length(remove_item(map(), section, id)$relationships)
+        what <- as_text(get_at(current, c(section, id))$entity_label)
+        connected <- length(current$relationships) -
+          length(delete_item(current, section, id)$relationships)
         text <- sprintf(
           ngettext(
             connected,
@@ -531,7 +537,7 @@ app_server <- function(open) {
           if (nzchar(what)) what else id, connected
         )
       } else {
-        shiny::req(id %in% item_ids(map(), "relationships"))
+        shiny::req(id %in% item_ids(current, "relationships"))
         section <- "relationships"
         text <- gettext("This relationship will be removed.")
       }
@@ -548,6 +554,7 @@ app_server <- function(open) {
         # What was added since the last version leaves no trace in the history.
         if (id %in% item_ids(recorded(), section)) shiny::div(
           class = "systemic-why-removed",
+          shiny::p(class = "systemic-help", gettext("It can be restored from History.")),
           shiny::textAreaInput("remove_reason", gettext("Why? (optional)"), rows = 2, width = "100%")
         ),
         shiny::div(class = "systemic-dont-ask", shiny::checkboxInput(
@@ -568,7 +575,7 @@ app_server <- function(open) {
 
     remove_now <- function(section, id, reason = "") {
       selected(NULL)
-      update_map(remove_item(map(), section, id))
+      update_map(mark_removed(map(), section, id, recorded()))
       reasons <- set_reason(draft()$reasons, section, id, "removed", reason)
       set_draft(reasons = current_reasons(reasons, recorded(), map()))
       forms(forms() + 1L)
@@ -587,6 +594,38 @@ app_server <- function(open) {
 
     # From the checkbox in History, or what the browser remembers.
     shiny::observeEvent(input$ask_removal, ask_removal(isTRUE(input$ask_removal)))
+
+    shiny::observeEvent(input$item_restore, attempt({
+      item <- input$item_restore
+      shiny::req(item$id %in% removed_ids(map(), item$section))
+      select_item(item$section, item$id)
+      update_map(restore_item(map(), item$section, item$id, recorded()), refresh = TRUE)
+    }))
+
+    shiny::observeEvent(input$item_delete, attempt({
+      item <- input$item_delete
+      shiny::req(item$id %in% removed_ids(map(), item$section))
+      pending_deletion <<- item
+      shiny::showModal(shiny::modalDialog(
+        title = gettext("Delete permanently?"),
+        gettextf(
+          "\"%s\" will no longer be in the map. Versions that were recorded before still have it.",
+          item_label(map(), item$section, item$id)
+        ),
+        footer = shiny::tagList(
+          shiny::modalButton(gettext("Cancel")),
+          shiny::actionButton("confirm_delete", gettext("Delete permanently"), class = "btn-danger")
+        ),
+        easyClose = TRUE
+      ))
+    }))
+
+    shiny::observeEvent(input$confirm_delete, {
+      shiny::removeModal()
+      shiny::req(pending_deletion)
+      update_map(delete_item(map(), pending_deletion$section, pending_deletion$id), refresh = TRUE)
+      pending_deletion <<- NULL
+    })
 
     # Properties ------------------------------------------------------------
 
@@ -628,7 +667,7 @@ app_server <- function(open) {
       x <- shiny::isolate(map())
       if (is.null(item)) {
         selection_help()
-      } else if (item$id %in% item_ids(x, item$section)) {
+      } else if (item$id %in% item_ids(without_removed(x), item$section)) {
         item_form(x, item$section, item$id)
       }
     }))

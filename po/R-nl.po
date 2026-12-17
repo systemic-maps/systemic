@@ -55,6 +55,9 @@ msgstr "Entiteit verwijderen?"
 msgid "Remove relationship?"
 msgstr "Relatie verwijderen?"
 
+msgid "It can be restored from History."
+msgstr "Herstellen kan via Geschiedenis."
+
 msgid "Why? (optional)"
 msgstr "Waarom? (optioneel)"
 
@@ -63,6 +66,15 @@ msgstr "Niet meer vragen. Je kunt de reden nog opgeven in Geschiedenis."
 
 msgid "Remove"
 msgstr "Verwijderen"
+
+msgid "Delete permanently?"
+msgstr "Definitief verwijderen?"
+
+msgid "\"%s\" will no longer be in the map. Versions that were recorded before still have it."
+msgstr "\"%s\" staat dan niet meer in de kaart. Eerder vastgelegde versies bevatten het nog wel."
+
+msgid "Delete permanently"
+msgstr "Definitief verwijderen"
 
 msgid "Give the field a name."
 msgstr "Geef het veld een naam."
@@ -235,6 +247,12 @@ msgstr "Vastleggen"
 msgid "Ask before removing, and why"
 msgstr "Vragen vóór het verwijderen, en waarom"
 
+msgid "Removed from the map (%d)"
+msgstr "Van de kaart verwijderd (%d)"
+
+msgid "Versions"
+msgstr "Versies"
+
 msgid "Restore"
 msgstr "Herstellen"
 
@@ -345,6 +363,9 @@ msgstr "Toegevoegd"
 
 msgid "Removed"
 msgstr "Verwijderd"
+
+msgid "Restored"
+msgstr "Hersteld"
 
 msgid "Edited"
 msgstr "Bewerkt"
@@ -523,6 +544,11 @@ msgid_plural "%d entities removed"
 msgstr[0] "%d entiteit verwijderd"
 msgstr[1] "%d entiteiten verwijderd"
 
+msgid "%d entity restored"
+msgid_plural "%d entities restored"
+msgstr[0] "%d entiteit hersteld"
+msgstr[1] "%d entiteiten hersteld"
+
 msgid "%d entity edited"
 msgid_plural "%d entities edited"
 msgstr[0] "%d entiteit bewerkt"
@@ -543,7 +569,17 @@ msgid_plural "%d relationships removed"
 msgstr[0] "%d relatie verwijderd"
 msgstr[1] "%d relaties verwijderd"
 
+msgid "%d relationship restored"
+msgid_plural "%d relationships restored"
+msgstr[0] "%d relatie hersteld"
+msgstr[1] "%d relaties hersteld"
+
 msgid "%d relationship edited"
 msgid_plural "%d relationships edited"
 msgstr[0] "%d relatie bewerkt"
 msgstr[1] "%d relaties bewerkt"
+
+msgid "%d removed item deleted permanently"
+msgid_plural "%d removed items deleted permanently"
+msgstr[0] "%d verwijderd item definitief verwijderd"
+msgstr[1] "%d verwijderde items definitief verwijderd"

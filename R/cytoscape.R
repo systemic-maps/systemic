@@ -1,4 +1,5 @@
 systemic_to_cytoscape <- function(x) {
+  x <- without_removed(x)
   list(
     elements = c(cytoscape_nodes(x), cytoscape_edges(x)),
     style = c(

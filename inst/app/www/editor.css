@@ -44,6 +44,10 @@
 .systemic-change { margin-right: 0.4rem; padding: 0 0.3rem; border-radius: 3px; background: #e9ecef; font-size: 0.7rem; }
 .systemic-change-added { background: #d3f9d8; }
 .systemic-change-removed { background: #ffe3e3; }
+.systemic-change-restored { background: #d0ebff; }
+.systemic-graveyard { margin-bottom: 1rem; }
+.systemic-removed-item { margin-bottom: 0.6rem; }
+.systemic-removed-item .btn { padding: 0; margin-right: 1rem; }
 .systemic-reason { margin-top: 0.35rem; }
 .systemic-reason-text { padding-left: 0.6rem; border-left: 2px solid #dee2e6; white-space: pre-line; }
 .systemic-why-removed { margin-top: 1rem; }

@@ -268,8 +268,10 @@ project_form <- function(x) {
 
 # `draft` is what was written for the next version: its message, and reasons.
 # `changes` is what it would have, from list_changes().
-# `ask` is whether the editor asks before an item is removed.
-history_form <- function(versions, changed, changes = list(), draft = new_draft(), ask = TRUE) {
+# `removed` is from list_removed(), and `ask` is whether the editor asks before
+# an item is removed.
+history_form <- function(versions, changed, changes = list(), draft = new_draft(),
+                         removed = list(), ask = TRUE) {
   last <- length(versions)
   shiny::div(
     class = "systemic-form",
@@ -297,6 +299,12 @@ history_form <- function(versions, changed, changes = list(), draft = new_draft(
       ),
       gettext("Ask before removing, and why")
     ),
+    if (length(removed)) shiny::div(
+      class = "systemic-graveyard",
+      shiny::h6(gettextf("Removed from the map (%d)", length(removed))),
+      lapply(removed, removed_form)
+    ),
+    if (length(versions)) shiny::h6(gettext("Versions")),
     lapply(rev(seq_along(versions)), function(i) {
       version <- versions[[i]]
       shiny::div(
@@ -329,6 +337,25 @@ change_heading <- function(change) {
       change_name(change$change)
     ),
     change$label
+  )
+}
+
+removed_form <- function(item) {
+  button <- function(class, label) {
+    shiny::tags$button(
+      type = "button", class = paste("btn btn-sm btn-link", class),
+      `data-section` = item$section, `data-id` = item$id,
+      `aria-label` = paste0(label, ": ", item$label), label
+    )
+  }
+  shiny::div(
+    class = "systemic-removed-item",
+    shiny::div(item$label),
+    if (nzchar(item$reason)) shiny::div(class = "systemic-reason-text", item$reason),
+    shiny::div(
+      button("systemic-restore-item", gettext("Restore")),
+      button("systemic-delete-item text-danger", gettext("Delete permanently"))
+    )
   )
 }
 

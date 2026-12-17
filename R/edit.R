@@ -105,8 +105,9 @@ add_type <- function(x, section, id) {
   x
 }
 
-# Removing an entity also removes its relationships.
-remove_item <- function(x, section, id) {
+# Deletes an item for good, and the relationships of an entity with it. See
+# mark_removed() to keep it in the map.
+delete_item <- function(x, section, id) {
   x[[section]] <- x[[section]][!item_ids(x, section) %in% id]
   if (section == "entities") {
     connected <- vapply(x$relationships, function(rel) {

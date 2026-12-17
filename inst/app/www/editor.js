@@ -638,6 +638,12 @@ $(function () {
   $(document).on('click', '.systemic-restore', function () {
     send('version_restore', this.dataset.version);
   });
+  $(document).on('click', '.systemic-restore-item', function () {
+    send('item_restore', { section: this.dataset.section, id: this.dataset.id });
+  });
+  $(document).on('click', '.systemic-delete-item', function () {
+    send('item_delete', { section: this.dataset.section, id: this.dataset.id });
+  });
   $(document).on('keydown', '.systemic-add-field input, .systemic-add-type input', function (event) {
     if (event.key === 'Enter') {
       const box = this.parentElement;

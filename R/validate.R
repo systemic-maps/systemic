@@ -33,11 +33,13 @@ validate_systemic <- function(x) {
     }
   }
 
+  # What was removed still has identifiers, but its references do not matter.
+  current <- without_removed(x)
   check_reference <- function(section, field, target, severity) {
     known <- item_ids(x, target)
-    ids <- item_ids(x, section)
+    ids <- item_ids(current, section)
     for (i in seq_along(ids)) {
-      value <- x[[section]][[i]][[field]]
+      value <- current[[section]][[i]][[field]]
       if (is.null(value)) {
         if (severity == "error") report(severity, section, ids[[i]], gettextf("%s is missing.", field))
       } else if (!is.atomic(value) || length(value) != 1L || !value %in% known) {

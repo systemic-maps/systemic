@@ -3,7 +3,7 @@ test_that("a document survives a round trip, with its versions", {
   added <- add_entity(doc$map, list(x = 0, y = 0), label = "Café")
   doc$map <- set_field(added$x, "metadata", "project_title", "Other")
   doc <- record_version(doc, "More: \"quotes\"")
-  doc$map <- remove_item(doc$map, "entities", "loneliness_86796mcc")
+  doc$map <- delete_item(doc$map, "entities", "loneliness_86796mcc")
   doc <- record_version(doc, "Less")
 
   file <- withr::local_tempfile(fileext = ".sysmap")

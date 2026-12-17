@@ -56,6 +56,9 @@ msgstr ""
 msgid "Remove relationship?"
 msgstr ""
 
+msgid "It can be restored from History."
+msgstr ""
+
 msgid "Why? (optional)"
 msgstr ""
 
@@ -63,6 +66,15 @@ msgid "Do not ask again. You can still say why in History."
 msgstr ""
 
 msgid "Remove"
+msgstr ""
+
+msgid "Delete permanently?"
+msgstr ""
+
+msgid "\"%s\" will no longer be in the map. Versions that were recorded before still have it."
+msgstr ""
+
+msgid "Delete permanently"
 msgstr ""
 
 msgid "Give the field a name."
@@ -236,6 +248,12 @@ msgstr ""
 msgid "Ask before removing, and why"
 msgstr ""
 
+msgid "Removed from the map (%d)"
+msgstr ""
+
+msgid "Versions"
+msgstr ""
+
 msgid "Restore"
 msgstr ""
 
@@ -345,6 +363,9 @@ msgid "Added"
 msgstr ""
 
 msgid "Removed"
+msgstr ""
+
+msgid "Restored"
 msgstr ""
 
 msgid "Edited"
@@ -524,6 +545,11 @@ msgid_plural "%d entities removed"
 msgstr[0]    ""
 msgstr[1]    ""
 
+msgid        "%d entity restored"
+msgid_plural "%d entities restored"
+msgstr[0]    ""
+msgstr[1]    ""
+
 msgid        "%d entity edited"
 msgid_plural "%d entities edited"
 msgstr[0]    ""
@@ -544,7 +570,17 @@ msgid_plural "%d relationships removed"
 msgstr[0]    ""
 msgstr[1]    ""
 
+msgid        "%d relationship restored"
+msgid_plural "%d relationships restored"
+msgstr[0]    ""
+msgstr[1]    ""
+
 msgid        "%d relationship edited"
 msgid_plural "%d relationships edited"
+msgstr[0]    ""
+msgstr[1]    ""
+
+msgid        "%d removed item deleted permanently"
+msgid_plural "%d removed items deleted permanently"
 msgstr[0]    ""
 msgstr[1]    ""

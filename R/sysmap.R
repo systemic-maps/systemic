@@ -157,14 +157,17 @@ read_sysmap <- function(file) {
   list(map = map, versions = versions)
 }
 
-# The ids of what was added, removed, edited and moved. `old` can be NULL.
+# The ids of what was added, removed, restored, edited and moved. `old` can be
+# NULL.
 compare_items <- function(old, new, section) {
   items <- function(x) {
     ids <- item_ids(x, section)
     stats::setNames(as.list(x[[section]]), ids)[!is.na(ids) & !duplicated(ids)]
   }
-  before <- items(old)
-  after <- items(new)
+  before <- items(without_removed(old))
+  after <- items(without_removed(new))
+  appeared <- setdiff(names(after), names(before))
+  known <- item_ids(old, section)
   both <- intersect(names(before), names(after))
   without_position <- function(item) item[names(item) != "entity_position"]
   edited <- !vapply(both, function(id) {
@@ -177,8 +180,9 @@ compare_items <- function(old, new, section) {
   }, logical(1))
 
   list(
-    added = setdiff(names(after), names(before)),
+    added = setdiff(appeared, known),
     removed = setdiff(names(before), names(after)),
+    restored = intersect(appeared, known),
     edited = both[edited],
     moved = both[moved]
   )
@@ -196,16 +200,21 @@ count_changes <- function(old, new) {
   list(
     entities = lengths(compare_items(old, new, "entities")),
     relationships = lengths(compare_items(old, new, "relationships")),
+    # What was removed before, and is now deleted for good.
+    deleted = sum(vapply(c("entities", "relationships"), function(section) {
+      length(setdiff(removed_ids(old, section), item_ids(new, section)))
+    }, integer(1))),
     others = Filter(function(section) !identical(old[[section]], new[[section]]), others)
   )
 }
 
 count_items <- function(x) {
+  x <- without_removed(x)
   c(entities = length(x$entities), relationships = length(x$relationships))
 }
 
 has_changes <- function(changes) {
-  sum(changes$entities, changes$relationships, length(changes$others)) > 0L
+  sum(changes$entities, changes$relationships, changes$deleted, length(changes$others)) > 0L
 }
 
 # For example "1 entity added, 2 relationships removed, metadata edited".
@@ -229,11 +238,16 @@ format_changes <- function(changes) {
   text <- c(
     if (e$added) sprintf(ngettext(e$added, "%d entity added", "%d entities added"), e$added),
     if (e$removed) sprintf(ngettext(e$removed, "%d entity removed", "%d entities removed"), e$removed),
+    if (e$restored) sprintf(ngettext(e$restored, "%d entity restored", "%d entities restored"), e$restored),
     if (e$edited) sprintf(ngettext(e$edited, "%d entity edited", "%d entities edited"), e$edited),
     if (e$moved) sprintf(ngettext(e$moved, "%d entity moved", "%d entities moved"), e$moved),
     if (r$added) sprintf(ngettext(r$added, "%d relationship added", "%d relationships added"), r$added),
     if (r$removed) sprintf(ngettext(r$removed, "%d relationship removed", "%d relationships removed"), r$removed),
+    if (r$restored) sprintf(ngettext(r$restored, "%d relationship restored", "%d relationships restored"), r$restored),
     if (r$edited) sprintf(ngettext(r$edited, "%d relationship edited", "%d relationships edited"), r$edited),
+    if (changes$deleted) sprintf(ngettext(
+      changes$deleted, "%d removed item deleted permanently", "%d removed items deleted permanently"
+    ), changes$deleted),
     if (length(changes$others)) gettextf("%s edited", paste(changes$others, collapse = ", "))
   )
   if (length(text)) paste(text, collapse = ", ") else gettext("No change")
