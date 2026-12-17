@@ -1,0 +1,22 @@
+# The editor as a desktop application, built by .github/workflows/desktop.yaml.
+# R and the packages are in the application: there is nothing else to install.
+app:
+  name: "systemic"
+  slug: "systemic"
+  version: "0.0.1"
+  description: "Create and edit SYSTEMIC system maps"
+  homepage: "https://github.com/systemic-maps/systemic"
+
+build:
+  type: "r-shiny"
+  runtime_strategy: "bundled"
+
+window:
+  width: 1440
+  height: 900
+
+dependencies:
+  r:
+    # This package, which is not on CRAN.
+    local_packages:
+      - ..

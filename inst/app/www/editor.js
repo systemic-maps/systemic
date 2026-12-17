@@ -577,8 +577,12 @@ $(function () {
     unsaved = value;
   });
 
+  // The desktop application asks before it quits. There, this would silently
+  // prevent it from quitting.
+  const desktop = / Electron\//.test(navigator.userAgent);
+
   window.addEventListener('beforeunload', function (event) {
-    if (unsaved) {
+    if (unsaved && !desktop) {
       event.preventDefault();
       event.returnValue = ''; // needed by some browsers
     }

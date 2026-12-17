@@ -1,0 +1,39 @@
+# Builds the editor as a desktop application, with R in it. The installers are
+# not signed: macOS and Windows warn about them.
+#
+# It runs on demand, with the "Run workflow" button, and for pull requests that
+# change how the application is built. The installers are the artifacts of the run.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - desktop/**
+      - .github/workflows/desktop.yaml
+
+name: desktop.yaml
+
+permissions: read-all
+
+jobs:
+  desktop:
+    runs-on: ${{ matrix.os }}
+    name: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: coatless-actions/shiny-to-electron@060be44431150f4e76841e0b4e26151069203191 # v1
+        with:
+          appdir: desktop
+          app-name: systemic
+          runtime-strategy: bundled
+          destdir: desktop-build
+          shinyelectron-source: any::shinyelectron

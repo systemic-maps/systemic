@@ -6,3 +6,5 @@
 ^po/README\.md$
 ^\.github$
 ^AGENTS\.md$
+^desktop$
+^desktop-build$
