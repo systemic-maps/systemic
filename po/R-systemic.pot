@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:45\n"
+"POT-Creation-Date: 2026-12-17 17:59\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -275,6 +275,24 @@ msgstr ""
 msgid "Label of the new repository"
 msgstr ""
 
+msgid "Earlier version"
+msgstr ""
+
+msgid "Later version"
+msgstr ""
+
+msgid "Read-only"
+msgstr ""
+
+msgid "Make this the current map, to edit it"
+msgstr ""
+
+msgid "Restore"
+msgstr ""
+
+msgid "Back to the current map"
+msgstr ""
+
 msgid "There are changes since the last version."
 msgstr ""
 
@@ -293,7 +311,7 @@ msgstr ""
 msgid "Ask before removing, and why"
 msgstr ""
 
-msgid "Restore"
+msgid "View"
 msgstr ""
 
 msgid "These are not on the map anymore, but still in the file. To share the map without them, delete them permanently, and save as .systemic."

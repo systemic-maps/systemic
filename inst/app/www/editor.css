@@ -14,12 +14,23 @@
 .systemic-project-version, .systemic-title code { margin-left: 0.5rem; color: #6c757d; font-size: 0.8rem; }
 .systemic-hidden { display: none; }
 
-.systemic-canvas { position: relative; width: 100%; height: 100%; min-height: 300px; overflow: hidden; background: #f8f9fa; }
+.systemic-main { display: flex; flex-direction: column; width: 100%; height: 100%; }
+.systemic-canvas { position: relative; flex: 1; width: 100%; min-height: 300px; overflow: hidden; background: #f8f9fa; }
 #systemic-map { position: absolute; inset: 0; }
 #systemic-yaml { position: absolute; inset: 0; z-index: 6; background: #fff; }
 #systemic-yaml[hidden] { display: none; }
 #systemic-yaml bslib-code-editor { height: 100%; }
 .systemic-selected-line { background: #fff3cd; }
+.systemic-added-line { background: #d3f3da; }
+.systemic-removed-line { background: #fbdcdc; text-decoration: line-through; }
+.systemic-version-bar { display: flex; align-items: center; gap: 0.35rem; padding: 0.5rem 1rem; border-bottom: 2px solid #ffc107; background: #fff9e6; }
+.systemic-version-bar > div { flex: 1; min-width: 0; margin: 0 0.5rem; }
+.systemic-version-bar .systemic-help { margin: 0; }
+.systemic-version-bar .btn { white-space: nowrap; }
+.systemic-version-bar .badge { margin-left: 0.4rem; }
+.systemic-version.systemic-viewed { margin: 0 -1rem; padding: 0.5rem 1rem 0.5rem calc(1rem - 4px); border-left: 4px solid #ffc107; background: #fff9e6; }
+.systemic-version-actions { display: flex; gap: 0.6rem; white-space: nowrap; }
+.systemic-version-actions .btn { padding: 0; }
 #systemic-view-as { white-space: nowrap; }
 #systemic-view-as i { margin-right: 0.3rem; }
 .systemic-bar [inert] { opacity: 0.35; }
@@ -58,7 +69,6 @@
 .systemic-others { border-top: 1px solid #dee2e6; margin-top: 1rem; }
 .systemic-version { padding: 0.5rem 0; border-top: 1px solid #dee2e6; }
 .systemic-version > div:first-child { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
-.systemic-restore { padding: 0; }
 .systemic-changes { margin-bottom: 1rem; }
 .systemic-change-form { margin-bottom: 0.6rem; }
 .systemic-beside { margin-left: 1rem; }

@@ -159,19 +159,23 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         )
       ),
       shiny::div(
-        class = "systemic-canvas",
-        shiny::div(id = "systemic-map"),
-        shiny::div(id = "systemic-tools"),
-        # Over the map, which keeps its size and place.
+        class = "systemic-main",
+        shiny::uiOutput("version_bar"),
         shiny::div(
-          id = "systemic-yaml", hidden = NA,
-          bslib::input_code_editor("yaml", language = "yaml", read_only = TRUE, height = "100%")
-        ),
-        # Also over the map. The tabs, on the other side, are about the whole map.
-        shiny::div(
-          id = "systemic-selected", hidden = NA,
-          shiny::tags$button(id = "systemic-deselect", type = "button", class = "btn-close"),
-          shiny::uiOutput("selection")
+          class = "systemic-canvas",
+          shiny::div(id = "systemic-map"),
+          shiny::div(id = "systemic-tools"),
+          # Over the map, which keeps its size and place.
+          shiny::div(
+            id = "systemic-yaml", hidden = NA,
+            bslib::input_code_editor("yaml", language = "yaml", read_only = TRUE, height = "100%")
+          ),
+          # Also over the map. The tabs, on the other side, are about the whole map.
+          shiny::div(
+            id = "systemic-selected", hidden = NA,
+            shiny::tags$button(id = "systemic-deselect", type = "button", class = "btn-close"),
+            shiny::uiOutput("selection")
+          )
         )
       )
     ),
@@ -230,6 +234,19 @@ app_server <- function(open, templates = find_systemplates()) {
     # record.
     recorded <- shiny::reactiveVal(NULL)
     selected <- shiny::reactiveVal(NULL)
+    # The number of the version being looked at, or NULL for the current map. A
+    # version is read-only: it has to be restored to be edited.
+    viewed <- shiny::reactiveVal(NULL)
+    viewed_index <- shiny::reactive({
+      numbers <- vapply(versions(), function(version) as.integer(version$version), integer(1))
+      index <- match(viewed(), numbers)
+      if (length(index) == 1L && !is.na(index)) index
+    })
+    read_only <- shiny::reactive(!is.null(viewed_index()))
+    # The map on the screen: `map()`, or the one of the version.
+    shown <- shiny::reactive({
+      if (read_only()) version_map(versions()[[viewed_index()]]) else map()
+    })
     # Forms are rendered again when this changes, not at each edit, so that
     # the field being edited keeps the focus.
     forms <- shiny::reactiveVal(0L)
@@ -248,15 +265,18 @@ app_server <- function(open, templates = find_systemplates()) {
     set_aside <- shiny::reactiveVal(NULL)
 
     send_map <- function(reset = FALSE) {
-      template <- map_systemplate(map(), templates)
-      config <- systemic_to_cytoscape(map(), template)
+      template <- map_systemplate(shown(), templates)
+      config <- systemic_to_cytoscape(shown(), template)
+      config$read_only <- read_only()
       config$systemplate <- template$id
       config$reset <- reset
       config$selected <- if (is.null(selected())) "" else selected()$id
       session$sendCustomMessage("systemic:map", config)
     }
 
+    # For all edits but the places of entities.
     update_map <- function(x, refresh = FALSE) {
+      shiny::req(!read_only())
       map(x)
       set_draft(reasons = current_reasons(draft()$reasons, recorded(), x))
       # Its status can be edited too.
@@ -365,6 +385,7 @@ app_server <- function(open, templates = find_systemplates()) {
     end_tour <- function() {
       own <- set_aside()
       set_aside(NULL)
+      viewed(NULL)
       map(own$map)
       versions(own$versions)
       recorded(own$recorded)
@@ -377,6 +398,7 @@ app_server <- function(open, templates = find_systemplates()) {
 
     show_map <- function(x) {
       map(x)
+      viewed(NULL)
       selected(NULL)
       forms(forms() + 1L)
       send_map(reset = TRUE)
@@ -491,6 +513,7 @@ app_server <- function(open, templates = find_systemplates()) {
     # History ---------------------------------------------------------------
 
     shiny::observeEvent(input$version_record, attempt({
+      shiny::req(!read_only())
       message <- trimws(input$version_record)
       record(if (nzchar(message)) message else gettext("Recorded"))
     }))
@@ -499,6 +522,7 @@ app_server <- function(open, templates = find_systemplates()) {
     # the focus.
     shiny::observeEvent(input$version_message, set_draft(message = trimws(input$version_message)))
     shiny::observeEvent(input$reason_edit, {
+      shiny::req(!read_only())
       edit <- input$reason_edit
       reasons <- set_reason(draft()$reasons, edit$section, edit$id, edit$change, edit$value)
       set_draft(reasons = current_reasons(reasons, recorded(), map()))
@@ -525,28 +549,50 @@ app_server <- function(open, templates = find_systemplates()) {
       history_form(
         versions(), !identical(map(), recorded()),
         list_changes(recorded(), map(), written$reasons), written,
-        ask = ask_removal()
+        ask = ask_removal(), viewed = if (read_only()) viewed()
       )
     }))
+
+    # Looking at a version changes neither the map nor the versions.
+    shiny::observeEvent(input$version_view, attempt({
+      number <- suppressWarnings(as.integer(input$version_view))
+      version <- Find(function(version) identical(as.integer(version$version), number), versions())
+      if (!is.null(version)) parse_systemic(version$text, version$message) # or say why not
+      viewed(version$version)
+      selected(NULL)
+      forms(forms() + 1L)
+      send_map(reset = TRUE)
+    }))
+    output$version_bar <- shiny::renderUI(localized({
+      if (read_only()) {
+        last <- viewed_index() == length(versions())
+        version_bar(
+          versions(), viewed_index(), restore = !last || !identical(map(), recorded())
+        )
+      }
+    }))
+    shiny::outputOptions(output, "version_bar", suspendWhenHidden = FALSE)
 
     # Canvas ----------------------------------------------------------------
 
     shiny::observeEvent(input$map_select, {
       id <- input$map_select
       section <- Find(
-        function(section) id %in% item_ids(map(), section),
+        function(section) id %in% item_ids(shown(), section),
         c("entities", "relationships")
       )
       if (is.null(section)) selected(NULL) else select_item(section, id)
     })
 
     shiny::observeEvent(input$map_positions, {
+      shiny::req(!read_only())
       map(set_positions(map(), input$map_positions))
     })
 
     # Entities that had no position were placed automatically. That is not a
     # change made by the user.
     shiny::observeEvent(input$map_placed, {
+      shiny::req(!read_only())
       unchanged <- identical(map(), recorded())
       was_saved <- identical(map(), saved()$map)
       map(set_positions(map(), input$map_placed))
@@ -571,6 +617,7 @@ app_server <- function(open, templates = find_systemplates()) {
     }))
 
     shiny::observeEvent(input$map_remove, attempt({
+      shiny::req(!read_only())
       id <- input$map_remove
       current <- without_removed(map())
       if (id %in% item_ids(current, "entities")) {
@@ -646,6 +693,7 @@ app_server <- function(open, templates = find_systemplates()) {
     shiny::observeEvent(input$ask_removal, ask_removal(isTRUE(input$ask_removal)))
 
     shiny::observeEvent(input$item_restore, attempt({
+      shiny::req(!read_only())
       item <- input$item_restore
       shiny::req(item$id %in% removed_ids(map(), item$section))
       # The tab stays open, as there can be others to restore.
@@ -657,6 +705,7 @@ app_server <- function(open, templates = find_systemplates()) {
     }))
 
     shiny::observeEvent(input$item_delete, attempt({
+      shiny::req(!read_only())
       item <- input$item_delete
       shiny::req(item$id %in% removed_ids(map(), item$section))
       pending_deletion <<- item
@@ -733,9 +782,9 @@ app_server <- function(open, templates = find_systemplates()) {
     output$selection <- shiny::renderUI(localized({
       forms()
       item <- selected()
-      x <- shiny::isolate(map())
+      x <- shiny::isolate(shown())
       if (!is.null(item) && item$id %in% item_ids(without_removed(x), item$section)) {
-        item_form(x, item$section, item$id)
+        lock(item_form(x, item$section, item$id), shiny::isolate(read_only()))
       }
     }))
     # It has to be there when it is shown.
@@ -747,25 +796,34 @@ app_server <- function(open, templates = find_systemplates()) {
 
     output$project <- shiny::renderUI(localized({
       forms()
-      x <- shiny::isolate(map())
-      project_form(x, types_form(x, map_systemplate(x, templates)))
+      x <- shiny::isolate(shown())
+      form <- project_form(x, types_form(x, map_systemplate(x, templates)))
+      lock(form, shiny::isolate(read_only()))
     }))
 
     # Views of the whole map ------------------------------------------------
 
     problems <- shiny::reactive(localized(
-      rbind(validate_systemic(map()), validate_systemplate(map(), templates))
+      rbind(validate_systemic(shown()), validate_systemplate(shown(), templates))
     ))
 
-    output$title <- shiny::renderUI(project_heading(map()$metadata))
+    output$title <- shiny::renderUI(project_heading(shown()$metadata))
     output$size <- shiny::renderText(localized(
-      format_changes(list(total = count_items(shiny::req(map()))))
+      format_changes(list(total = count_items(shiny::req(shown()))))
     ))
     output$status <- shiny::renderUI(localized(
       status_text(shiny::req(saved()), unsaved(), unsaved_changes())
     ))
     shiny::observe({
       shiny::req(input$yaml_view, map())
+      if (read_only()) {
+        diff <- version_diff(versions(), viewed_index())
+        session$sendCustomMessage("systemic:yaml", list(
+          text = paste(diff$lines, collapse = "\n"), id = paste("version", viewed()),
+          marks = as.list(diff$marks)
+        ))
+        return()
+      }
       text <- format_systemic(map())
       item <- selected()
       session$sendCustomMessage("systemic:yaml", list(
@@ -781,7 +839,7 @@ app_server <- function(open, templates = find_systemplates()) {
         gettext("Removed"), if (n > 0L) shiny::span(class = "badge text-bg-secondary", n)
       )
     }))
-    output$removed <- shiny::renderUI(localized(removed_list(removed())))
+    output$removed <- shiny::renderUI(localized(lock(removed_list(removed()), read_only())))
     shiny::outputOptions(output, "removed_title", suspendWhenHidden = FALSE)
     output$checks_title <- shiny::renderUI(localized({
       n <- nrow(problems())
