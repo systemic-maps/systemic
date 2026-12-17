@@ -8,6 +8,7 @@ description: "An editor for system maps in the SYSTEMIC format: entities, their 
 ::: {.column-page-inset}
 ```{=html}
 <video id="demo" class="screenshot" src="demo.mp4" poster="demo.jpg" width="1280" height="720" autoplay loop muted playsinline controls aria-label="A demonstration of the editor, without sound. In a map about loneliness, an entity is selected to see its fields. A new entity, loss of a partner, is added and related to loneliness. This is recorded as a version, earlier versions are looked at, and the YAML shows what changed."></video>
+<p class="credit">Movie made by <a href="https://tada.science/shinywood/"><code>shinywood::movie()</code></a></p>
 <script>
   // Nothing moves by itself for people who prefer it that way.
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {

@@ -1,4 +1,5 @@
 .screenshot { display: block; width: 100%; height: auto; margin-bottom: 1.5rem; border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12); }
+.credit { margin: -0.9rem 0 1.5rem; font-size: 0.8rem; text-align: right; }
 .build { padding: 1rem 1.25rem; border: 1px solid #dee2e6; border-radius: 8px; }
 .build h3 { margin-top: 0; }
 .build code { font-size: 0.7rem; overflow-wrap: anywhere; white-space: normal; }
