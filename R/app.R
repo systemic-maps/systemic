@@ -147,7 +147,6 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         bslib::navset_underline(
           id = "panel",
           bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
-          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
           bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
           bslib::nav_panel(
             shiny::uiOutput("removed_title", inline = TRUE),
@@ -705,14 +704,14 @@ app_server <- function(open, templates = find_systemplates()) {
       update_map(set_field(map(), path, name, parse_input(add$value)), refresh = TRUE)
     }))
 
-    shiny::observeEvent(input$contributor_add, attempt({
-      update_map(add_contributor(map(), trimws(input$contributor_add)), refresh = TRUE)
+    shiny::observeEvent(input$list_add, attempt({
+      add <- input$list_add
+      update_map(add_listed(map(), add$field, trimws(add$name)), refresh = TRUE)
     }))
 
-    shiny::observeEvent(input$contributor_remove, attempt({
-      update_map(
-        remove_contributor(map(), as.integer(input$contributor_remove)), refresh = TRUE
-      )
+    shiny::observeEvent(input$list_remove, attempt({
+      item <- input$list_remove
+      update_map(remove_listed(map(), item$field, as.integer(item$index)), refresh = TRUE)
     }))
 
     shiny::observeEvent(input$type_add, attempt({
@@ -742,15 +741,10 @@ app_server <- function(open, templates = find_systemplates()) {
     output$help <- shiny::renderUI(localized(selection_help()))
     shiny::outputOptions(output, "help", suspendWhenHidden = FALSE)
 
-    output$types <- shiny::renderUI(localized({
-      forms()
-      x <- shiny::isolate(map())
-      types_form(x, map_systemplate(x, templates))
-    }))
-
     output$project <- shiny::renderUI(localized({
       forms()
-      project_form(shiny::isolate(map()))
+      x <- shiny::isolate(map())
+      project_form(x, types_form(x, map_systemplate(x, templates)))
     }))
 
     # Views of the whole map ------------------------------------------------

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 16:51\n"
+"POT-Creation-Date: 2026-12-17 17:32\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -102,6 +102,9 @@ msgid "{.val {id}} already exists."
 msgstr ""
 
 msgid "Give the contributor a name."
+msgstr ""
+
+msgid "Give the repository a label."
 msgstr ""
 
 msgid "Remove %s"
@@ -251,16 +254,25 @@ msgstr ""
 msgid "Contributors"
 msgstr ""
 
-msgid "Remove contributor"
+msgid "Name"
 msgstr ""
 
 msgid "No name"
 msgstr ""
 
-msgid "Name"
+msgid "Remove contributor"
 msgstr ""
 
 msgid "Name of the new contributor"
+msgstr ""
+
+msgid "Repositories"
+msgstr ""
+
+msgid "Remove repository"
+msgstr ""
+
+msgid "Label of the new repository"
 msgstr ""
 
 msgid "There are changes since the last version."
@@ -386,9 +398,6 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
-msgid "Types"
-msgstr ""
-
 msgid "History"
 msgstr ""
 
@@ -495,6 +504,9 @@ msgid "A relationship"
 msgstr ""
 
 msgid "This arrow says that a small social network contributes to loneliness. Relationships can be selected and edited too."
+msgstr ""
+
+msgid "Types"
 msgstr ""
 
 msgid "Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."

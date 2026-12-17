@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 16:51\n"
+"POT-Creation-Date: 2026-12-17 17:32\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -102,6 +102,9 @@ msgstr "{.val {id}} bestaat al."
 
 msgid "Give the contributor a name."
 msgstr "Geef de bijdrager een naam."
+
+msgid "Give the repository a label."
+msgstr "Geef de repository een label."
 
 msgid "Remove %s"
 msgstr "%s verwijderen"
@@ -250,17 +253,26 @@ msgstr "Identifier"
 msgid "Contributors"
 msgstr "Bijdragers"
 
-msgid "Remove contributor"
-msgstr "Bijdrager verwijderen"
+msgid "Name"
+msgstr "Naam"
 
 msgid "No name"
 msgstr "Geen naam"
 
-msgid "Name"
-msgstr "Naam"
+msgid "Remove contributor"
+msgstr "Bijdrager verwijderen"
 
 msgid "Name of the new contributor"
 msgstr "Naam van de nieuwe bijdrager"
+
+msgid "Repositories"
+msgstr "Repositories"
+
+msgid "Remove repository"
+msgstr "Repository verwijderen"
+
+msgid "Label of the new repository"
+msgstr "Label van de nieuwe repository"
 
 msgid "There are changes since the last version."
 msgstr "Er zijn wijzigingen sinds de laatste versie."
@@ -385,9 +397,6 @@ msgstr "Help"
 msgid "Close"
 msgstr "Sluiten"
 
-msgid "Types"
-msgstr "Typen"
-
 msgid "History"
 msgstr "Geschiedenis"
 
@@ -495,6 +504,9 @@ msgstr "Een relatie"
 
 msgid "This arrow says that a small social network contributes to loneliness. Relationships can be selected and edited too."
 msgstr "Deze pijl geeft aan dat een klein sociaal netwerk bijdraagt aan eenzaamheid. Ook relaties kun je selecteren en bewerken."
+
+msgid "Types"
+msgstr "Typen"
 
 msgid "Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."
 msgstr "Typen bepalen de kleuren, lijnen en pijlen van entiteiten en relaties. Hier zijn psychologische constructen groen en omgevingscondities paars."

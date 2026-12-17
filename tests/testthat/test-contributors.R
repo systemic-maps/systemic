@@ -1,5 +1,6 @@
 people <- function(x) x$metadata$project_contributors
 example <- read_systemic(example_systemic())
+contributors_path <- c("metadata", "project_contributors")
 
 test_that("a contributor is edited by place, as identifiers can be shared", {
   x <- set_field(example, c(contributors_path, "2"), "person_name", "Ann")
@@ -9,43 +10,43 @@ test_that("a contributor is edited by place, as identifiers can be shared", {
 })
 
 test_that("contributors are added, and removed with the field after the last", {
-  x <- add_contributor(new_systemic(), "Ann")
-  x <- add_contributor(x, "Bob")
+  x <- add_listed(new_systemic(), "project_contributors", "Ann")
+  x <- add_listed(x, "project_contributors", "Bob")
   expect_equal(people(x), list(list(person_name = "Ann"), list(person_name = "Bob")))
-  x <- remove_contributor(x, 1L)
+  x <- remove_listed(x, "project_contributors", 1L)
   expect_equal(people(x), list(list(person_name = "Bob")))
-  expect_error(remove_contributor(x, 2L))
-  x <- remove_contributor(x, 1L)
+  expect_error(remove_listed(x, "project_contributors", 2L))
+  x <- remove_listed(x, "project_contributors", 1L)
   expect_false("project_contributors" %in% names(x$metadata))
-  expect_error(add_contributor(x, ""), "name")
+  expect_error(add_listed(x, "project_contributors", ""), "name")
 })
 
 test_that("only a sequence of mappings has a form", {
-  expect_true(is_people(NULL))
-  expect_true(is_people(people(example)))
-  expect_true(is_people(list(list())))
-  expect_false(is_people("Ann"))
-  expect_false(is_people(list("Ann", "Bob")))
-  expect_false(is_people(list(person_name = "Ann")))
+  expect_true(is_listed(NULL))
+  expect_true(is_listed(people(example)))
+  expect_true(is_listed(list(list())))
+  expect_false(is_listed("Ann"))
+  expect_false(is_listed(list("Ann", "Bob")))
+  expect_false(is_listed(list(person_name = "Ann")))
 
   x <- set_field(example, "metadata", "project_contributors", list("Ann", "Bob"))
   html <- as.character(project_form(x))
-  expect_no_match(html, "systemic-add-person")
+  expect_no_match(html, "Name of the new contributor")
   expect_match(html, 'data-field="project_contributors" data-kind="yaml"')
 })
 
 test_that("the form shows every field of a contributor", {
   x <- set_field(example, c(contributors_path, "1"), "person_role", "modeller")
-  html <- as.character(project_form(x))
+  html <- as.character(contributors_form(people(x)))
   expect_match(html, "person_role")
-  expect_length(gregexpr('class="systemic-person"', html)[[1]], 2)
-  expect_no_match(html, 'data-field="project_contributors"')
+  expect_length(gregexpr('class="systemic-listed"', html)[[1]], 2)
+  expect_no_match(as.character(project_form(x)), 'data-field="project_contributors" data-kind')
 })
 
 test_that("contributors come after the project, before the additional fields", {
   html <- as.character(project_form(example))
   places <- vapply(
-    c("project_id", "systemic-contributors", "systemic-others"),
+    c("project_id", 'class="systemic-list" data-field="project_contributors"', "systemic-others"),
     function(text) regexpr(text, html, fixed = TRUE)[[1]], integer(1)
   )
   expect_true(all(places > 0))
@@ -53,21 +54,21 @@ test_that("contributors come after the project, before the additional fields", {
 })
 
 test_that("a contributor is a line that opens", {
-  x <- add_contributor(example, "Ann")
-  html <- as.character(project_form(x))
+  x <- add_listed(example, "project_contributors", "Ann")
+  html <- as.character(contributors_form(people(x)))
   expect_length(gregexpr("<details>", html, fixed = TRUE)[[1]], 3)
-  expect_match(html, '<span class="systemic-person-name"[^>]*>Ann</span>')
+  expect_match(html, '<span class="systemic-listed-name"[^>]*>Ann</span>')
 })
 
 test_that("the app edits contributors, and the file keeps them", {
   shiny::testServer(app_server(function() read_document(example_systemic())), {
     session$setInputs(map_ready = "en")
-    session$setInputs(contributor_add = "  Ann ")
+    session$setInputs(list_add = list(field = "project_contributors", name = "  Ann "))
     session$setInputs(field_edit = list(
       path = as.list(c(contributors_path, "3")), field = "person_url", kind = "text",
       value = "https://example.org/ann"
     ))
-    session$setInputs(contributor_remove = "1")
+    session$setInputs(list_remove = list(field = "project_contributors", index = "1"))
     expect_length(people(map()), 2)
     expect_true(unsaved())
     ann <- list(person_name = "Ann", person_url = "https://example.org/ann")
@@ -75,7 +76,7 @@ test_that("the app edits contributors, and the file keeps them", {
     expect_equal(people(read_systemic(output$export))[[2]], ann)
 
     before <- map()
-    session$setInputs(contributor_add = " ")
+    session$setInputs(list_add = list(field = "project_contributors", name = " "))
     expect_identical(map(), before)
   })
 })

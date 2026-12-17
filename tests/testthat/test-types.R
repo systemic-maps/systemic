@@ -1,7 +1,9 @@
 test_that("each type is on one line, with what it looks like", {
   x <- read_systemic(example_systemic())
   html <- as.character(types_form(x))
-  expect_length(gregexpr("<details", html)[[1]], length(x$entityTypes) + length(x$relationshipTypes))
+  expect_length(
+    gregexpr('class="systemic-type"', html)[[1]], length(x$entityTypes) + length(x$relationshipTypes)
+  )
   expect_no_match(html, "<details[^>]* open")
   expect_match(html, 'data-type="entityTypes psych_construct"', fixed = TRUE)
 })

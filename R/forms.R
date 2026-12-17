@@ -66,11 +66,23 @@ as_hex <- function(color, default) {
 }
 
 # Every field that has no control of its own, and a way to add more.
-other_fields <- function(item, path, except) {
+# A part of a form that folds. `count` is how many items it has. editor.js knows
+# which ones are open at first, and remembers it, by `id`.
+fold <- function(id, title, ..., count = 0L) {
+  shiny::tags$details(
+    class = "systemic-fold", `data-fold` = id,
+    shiny::tags$summary(
+      shiny::h6(title),
+      if (count > 0L) shiny::span(class = "systemic-count", count)
+    ),
+    ...
+  )
+}
+
+other_fields <- function(item, path, except, folds = FALSE) {
   fields <- setdiff(names(item), except)
-  shiny::div(
-    class = "systemic-others",
-    shiny::h6(gettext("Additional fields")),
+  title <- gettext("Additional fields")
+  content <- shiny::tagList(
     lapply(fields, function(field) {
       field_control(path, field, item[[field]], removable = TRUE)
     }),
@@ -88,6 +100,14 @@ other_fields <- function(item, path, except) {
         type = "button", class = "btn btn-sm btn-outline-primary systemic-add-button", gettext("Add")
       )
     )
+  )
+  shiny::div(
+    class = "systemic-others",
+    if (folds) {
+      fold("others", title, content, count = length(fields))
+    } else {
+      shiny::tagList(shiny::h6(title), content)
+    }
   )
 }
 
@@ -234,8 +254,8 @@ types_form <- function(x, template = default_systemplate()) {
         }
       )
     })
-    shiny::tagList(
-      shiny::h6(title),
+    fold(
+      section, title, count = length(forms),
       shiny::div(class = "systemic-types", forms),
       shiny::div(
         class = "systemic-add-type", `data-section` = section,
@@ -247,8 +267,7 @@ types_form <- function(x, template = default_systemplate()) {
       )
     )
   }
-  shiny::div(
-    class = "systemic-form",
+  shiny::tagList(
     group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fontcolor = gettext("Text"), pencolor = gettext("Border"))),
     group("relationshipTypes", gettext("Relationship types"), c(pencolor = gettext("Line"), fontcolor = gettext("Text")))
   )
@@ -289,26 +308,34 @@ contrast_note <- function(colors) {
   )
 }
 
-project_form <- function(x) {
-  people <- x$metadata$project_contributors
+# `types` is the form of the types.
+project_form <- function(x, types = NULL) {
   control <- function(field, label) {
     field_control("metadata", field, x$metadata[[field]], label)
   }
+  lists <- Filter(function(field) is_listed(x$metadata[[field]]), names(project_lists))
   shiny::div(
     class = "systemic-form",
-    shiny::h6(gettext("Project")),
-    control("project_title", gettext("Title")),
-    control("project_url", gettext("Link")),
-    shiny::div(
-      class = "systemic-pair",
-      control("project_version", gettext("Version")),
-      control("project_id", gettext("Identifier"))
+    fold(
+      "project", gettext("Project"),
+      control("project_title", gettext("Title")),
+      control("project_url", gettext("Link")),
+      shiny::div(
+        class = "systemic-pair",
+        control("project_version", gettext("Version")),
+        control("project_id", gettext("Identifier"))
+      )
     ),
-    if (is_people(people)) contributors_form(people),
+    lapply(lists, function(field) {
+      switch(field,
+        project_contributors = contributors_form(x$metadata[[field]]),
+        project_repositories = repositories_form(x$metadata[[field]])
+      )
+    }),
+    types,
     other_fields(x$metadata, "metadata", c(
-      "project_title", "project_url", "project_version", "project_id",
-      if (is_people(people)) "project_contributors"
-    ))
+      "project_title", "project_url", "project_version", "project_id", lists
+    ), folds = TRUE)
   )
 }
 
@@ -338,60 +365,98 @@ project_heading <- function(metadata) {
 }
 
 # Anything but a sequence of mappings is edited as YAML.
-is_people <- function(x) {
-  is.null(x) || (is.list(x) && is.null(names(x)) && all(vapply(x, function(person) {
-    is_mapping(person) || identical(person, list())
+is_listed <- function(x) {
+  is.null(x) || (is.list(x) && is.null(names(x)) && all(vapply(x, function(item) {
+    is_mapping(item) || identical(item, list())
   }, logical(1))))
 }
 
 contributors_form <- function(people) {
-  known <- c("person_name", "person_url", "person_id")
-  shiny::div(
-    class = "systemic-contributors",
-    shiny::h6(gettext("Contributors")),
-    lapply(seq_along(people), function(i) {
-      person <- people[[i]]
-      path <- c(contributors_path, i)
-      name <- as_text(person$person_name)
-      remove <- if (nzchar(name)) gettextf("Remove %s", name) else gettext("Remove contributor")
-      shiny::div(
-        class = "systemic-person",
-        # editor.js updates the line when the fields change.
-        shiny::tags$details(
-          shiny::tags$summary(
-            shiny::span(
-              class = "systemic-person-name", `data-shows` = "person_name",
-              `data-empty` = gettext("No name"), name
-            ),
-            shiny::span(
-              class = "systemic-person-link", `data-shows` = "person_url",
-              as_text(person$person_url)
-            )
-          ),
-          field_control(path, "person_name", person$person_name, gettext("Name")),
-          field_control(
-            path, "person_url", person$person_url, gettext("Link"),
-            placeholder = "https://orcid.org/..."
-          ),
-          field_control(path, "person_id", person$person_id, gettext("Identifier")),
-          lapply(setdiff(names(person), known), function(field) {
-            field_control(path, field, person[[field]], removable = TRUE)
-          })
+  listed_form(
+    people, "project_contributors", gettext("Contributors"),
+    fields = function(path, person) {
+      list(
+        person_name = field_control(path, "person_name", person$person_name, gettext("Name")),
+        person_url = field_control(
+          path, "person_url", person$person_url, gettext("Link"),
+          placeholder = "https://orcid.org/..."
         ),
-        shiny::tags$button(
-          type = "button", class = "systemic-remove-field systemic-remove-person",
-          title = remove, `aria-label` = remove, `data-index` = i, "\u00d7"
-        )
+        person_id = field_control(path, "person_id", person$person_id, gettext("Identifier"))
       )
-    }),
-    shiny::div(
-      class = "systemic-add-person",
-      shiny::tags$input(
-        type = "text", class = "form-control form-control-sm",
-        placeholder = gettext("Name of the new contributor"),
-        `aria-label` = gettext("Name of the new contributor")
-      ),
-      shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Add"))
+    },
+    shown = "person_url",
+    empty = gettext("No name"),
+    remove = gettext("Remove contributor"),
+    add = gettext("Name of the new contributor")
+  )
+}
+
+repositories_form <- function(repositories) {
+  listed_form(
+    repositories, "project_repositories", gettext("Repositories"),
+    fields = function(path, repository) {
+      list(
+        repo_label = field_control(path, "repo_label", repository$repo_label, gettext("Label")),
+        repo_url = field_control(
+          path, "repo_url", repository$repo_url, gettext("Link"), placeholder = "https://..."
+        ),
+        repo_description = field_control(
+          path, "repo_description", repository$repo_description, gettext("Description")
+        ),
+        repo_id = field_control(path, "repo_id", repository$repo_id, gettext("Identifier"))
+      )
+    },
+    shown = "repo_url",
+    empty = gettext("No label"),
+    remove = gettext("Remove repository"),
+    add = gettext("Label of the new repository")
+  )
+}
+
+# One line for each item, that opens to show its `fields`. The line has the name
+# of the item, and the field `shown`.
+listed_form <- function(items, field, title, fields, shown, empty, remove, add) {
+  name_field <- project_lists[[field]]
+  shiny::div(
+    class = "systemic-list", `data-field` = field,
+    fold(
+      field, title, count = length(items),
+      lapply(seq_along(items), function(i) {
+        item <- items[[i]]
+        path <- c("metadata", field, i)
+        name <- as_text(item[[name_field]])
+        remove <- if (nzchar(name)) gettextf("Remove %s", name) else remove
+        controls <- fields(path, item)
+        shiny::div(
+          class = "systemic-listed",
+          # editor.js updates the line when the fields change.
+          shiny::tags$details(
+            shiny::tags$summary(
+              shiny::span(
+                class = "systemic-listed-name", `data-shows` = name_field, `data-empty` = empty, name
+              ),
+              shiny::span(
+                class = "systemic-listed-link", `data-shows` = shown, as_text(item[[shown]])
+              )
+            ),
+            unname(controls),
+            lapply(setdiff(names(item), names(controls)), function(field) {
+              field_control(path, field, item[[field]], removable = TRUE)
+            })
+          ),
+          shiny::tags$button(
+            type = "button", class = "systemic-remove-field systemic-remove-listed",
+            title = remove, `aria-label` = remove, `data-index` = i, "\u00d7"
+          )
+        )
+      }),
+      shiny::div(
+        class = "systemic-add-listed",
+        shiny::tags$input(
+          type = "text", class = "form-control form-control-sm", placeholder = add, `aria-label` = add
+        ),
+        shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Add"))
+      )
     )
   )
 }

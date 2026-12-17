@@ -756,7 +756,7 @@ $(function () {
     });
   });
 
-  $(document).on('click', '.systemic-remove-field:not(.systemic-remove-person)', function () {
+  $(document).on('click', '.systemic-remove-field:not(.systemic-remove-listed)', function () {
     send('field_edit', {
       path: JSON.parse(this.dataset.path),
       field: this.dataset.field,
@@ -793,21 +793,51 @@ $(function () {
     });
   });
 
-  // The types that are open, to open them again when the form is drawn again.
-  const openTypes = new Set();
+  // The form of the project is drawn again when something is added or removed.
+  // What was open, and how far the lists of types were scrolled, stays the same.
+  const openParts = new Set(['entityTypes', 'relationshipTypes']);
+  const scrolled = {};
+  let newType = null;
+
+  function partName(part) {
+    return part.dataset.fold || part.dataset.type;
+  }
 
   document.addEventListener('toggle', function (event) {
-    const type = event.target;
-    if (type.matches('.systemic-type') && type.isConnected) {
-      openTypes[type.open ? 'add' : 'delete'](type.dataset.type);
+    const part = event.target;
+    if (!part.matches('.systemic-fold, .systemic-type') || !part.isConnected) {
+      return;
+    }
+    if (!part.open) {
+      openParts.delete(partName(part));
+    } else if (!openParts.has(partName(part))) {
+      openParts.add(partName(part));
+      if (part.matches('.systemic-type')) {
+        part.scrollIntoView({ block: 'nearest' }); // it can open below the end of the list
+      }
     }
   }, true); // toggle does not bubble
 
+  document.addEventListener('scroll', function (event) {
+    if (event.target.matches && event.target.matches('.systemic-types')) {
+      scrolled[partName(event.target.closest('.systemic-fold'))] = event.target.scrollTop;
+    }
+  }, true); // neither does scroll
+
   new MutationObserver(function () {
-    document.querySelectorAll('.systemic-type').forEach(function (type) {
-      type.open = openTypes.has(type.dataset.type);
+    document.querySelectorAll('#project .systemic-fold, #project .systemic-type').forEach(function (part) {
+      part.open = openParts.has(partName(part));
     });
-  }).observe(document.getElementById('types'), { childList: true });
+    document.querySelectorAll('.systemic-types').forEach(function (types) {
+      types.scrollTop = scrolled[partName(types.closest('.systemic-fold'))] || 0;
+      types.querySelectorAll('.systemic-type').forEach(function (type) {
+        if (partName(type) === newType) {
+          newType = null;
+          type.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    });
+  }).observe(document.getElementById('project'), { childList: true });
 
   $(document).on('change', '.systemic-type .systemic-field', function () {
     const type = this.closest('.systemic-type');
@@ -825,42 +855,47 @@ $(function () {
   // A new type opens, to be edited.
   function addType(box) {
     const id = box.querySelector('input').value.trim();
-    openTypes.add(box.dataset.section + ' ' + id);
+    newType = box.dataset.section + ' ' + id;
+    openParts.add(newType);
     send('type_add', { section: box.dataset.section, id: id });
   }
 
-  $(document).on('change', '.systemic-person .systemic-field', function () {
-    const shown = this.closest('.systemic-person')
+  $(document).on('change', '.systemic-listed .systemic-field', function () {
+    const shown = this.closest('.systemic-listed')
       .querySelector('[data-shows="' + this.dataset.field + '"]');
     if (shown) {
       shown.textContent = this.value;
     }
   });
 
-  // The form is drawn again with the new person. The focus goes back to the
-  // box, to add the next one.
-  function addPerson(box) {
+  // The form is drawn again with the new item. The focus goes back to the box, to
+  // add the next one.
+  function addListed(box) {
     const name = box.querySelector('input').value;
+    const field = box.closest('.systemic-list').dataset.field;
     if (name.trim()) {
       $('#project').one('shiny:value', function () {
         setTimeout(function () {
-          document.querySelector('.systemic-add-person input').focus();
+          document.querySelector('.systemic-list[data-field="' + field + '"] .systemic-add-listed input').focus();
         });
       });
     }
-    send('contributor_add', name);
+    send('list_add', { field: field, name: name });
   }
 
-  $(document).on('click', '.systemic-add-person button', function () {
-    addPerson(this.parentElement);
+  $(document).on('click', '.systemic-add-listed button', function () {
+    addListed(this.parentElement);
   });
-  $(document).on('keydown', '.systemic-add-person input', function (event) {
+  $(document).on('keydown', '.systemic-add-listed input', function (event) {
     if (event.key === 'Enter') {
-      addPerson(this.parentElement);
+      addListed(this.parentElement);
     }
   });
-  $(document).on('click', '.systemic-remove-person', function () {
-    send('contributor_remove', this.dataset.index);
+  $(document).on('click', '.systemic-remove-listed', function () {
+    send('list_remove', {
+      field: this.closest('.systemic-list').dataset.field,
+      index: this.dataset.index
+    });
   });
 
   $(document).on('click', '.systemic-add-field button', function () {
