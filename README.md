@@ -13,6 +13,9 @@ and the discussions around them.
 
 This is a work in progress.
 
+The [website](https://systemic-maps.github.io/systemic/) has a demo, and
+the desktop application for Mac and Windows.
+
 ## Installation
 
 ``` r
