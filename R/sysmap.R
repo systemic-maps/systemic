@@ -252,3 +252,90 @@ format_changes <- function(changes) {
   )
   if (length(text)) paste(text, collapse = ", ") else gettext("No change")
 }
+
+# The text of a version, with the lines that it removed from the version before.
+# `marks` has "+" for the lines that are new, "-" for the removed ones, and "" for
+# the others. Both texts are written the same way, as the first version is the file
+# as it was opened. Entities that only moved are not marked: there can be many.
+version_diff <- function(versions, index) {
+  new <- version_map(versions[[index]])
+  old <- if (index > 1L) version_map(versions[[index - 1L]])
+  text <- if (is.null(new)) versions[[index]]$text else format_systemic(new)
+  lines <- text_lines(text)
+  if (is.null(old) || is.null(new)) {
+    return(list(lines = lines, marks = rep("", length(lines))))
+  }
+  diff_lines(text_lines(format_systemic(with_layout_of(old, new))), lines)
+}
+
+text_lines <- function(text) strsplit(text, "\n", fixed = TRUE)[[1]]
+
+# `x`, with its entities where they are in `other`.
+with_layout_of <- function(x, other) {
+  places <- match(item_ids(x, "entities"), item_ids(other, "entities"), incomparables = NA)
+  for (i in which(!is.na(places))) {
+    x$entities[[i]]$entity_layout <- other$entities[[places[[i]]]]$entity_layout
+  }
+  x
+}
+
+# The longest common subsequence of lines, one line of `old` at a time.
+diff_lines <- function(old, new) {
+  n <- min(length(old), length(new))
+  start <- sum(cumprod(old[seq_len(n)] == new[seq_len(n)]))
+  n <- n - start
+  end <- sum(cumprod(rev(old)[seq_len(n)] == rev(new)[seq_len(n)]))
+  before <- old[seq_len(length(old) - start - end) + start]
+  after <- new[seq_len(length(new) - start - end) + start]
+
+  i <- length(before)
+  j <- length(after)
+  # Too different to compare in a reasonable time: one replaces the other.
+  kept <- if (as.double(i) * j <= 2e7) common_lines(before, after) else list(integer(), integer())
+  # What is between two lines that were kept: first what was removed.
+  from <- c(0L, kept[[1]])
+  to <- c(kept[[1]], i + 1L)
+  from_new <- c(0L, kept[[2]])
+  to_new <- c(kept[[2]], j + 1L)
+  parts <- lapply(seq_along(from), function(k) {
+    removed <- before[seq_len(to[[k]] - from[[k]] - 1L) + from[[k]]]
+    added <- after[seq_len(to_new[[k]] - from_new[[k]] - 1L) + from_new[[k]]]
+    same <- if (k < length(from)) before[[to[[k]]]]
+    list(
+      lines = c(removed, added, same),
+      marks = rep(c("-", "+", ""), c(length(removed), length(added), length(same)))
+    )
+  })
+  list(
+    lines = c(
+      old[seq_len(start)], unlist(lapply(parts, `[[`, "lines")), new[seq_len(end) + length(new) - end]
+    ),
+    marks = c(rep("", start), unlist(lapply(parts, `[[`, "marks")), rep("", end))
+  )
+}
+
+# The places in `x` and in `y` of the lines that they have in common, in order.
+common_lines <- function(x, y) {
+  lengths <- matrix(0L, length(x) + 1L, length(y) + 1L)
+  for (i in seq_along(x)) {
+    row <- lengths[i, ]
+    matched <- row[-length(row)] + (y == x[[i]])
+    lengths[i + 1L, ] <- cummax(pmax(row, c(0L, matched)))
+  }
+  i <- length(x)
+  j <- length(y)
+  in_x <- in_y <- integer()
+  while (i > 0L && j > 0L) {
+    if (x[[i]] == y[[j]]) {
+      in_x <- c(i, in_x)
+      in_y <- c(j, in_y)
+      i <- i - 1L
+      j <- j - 1L
+    } else if (lengths[i + 1L, j] >= lengths[i, j + 1L]) {
+      j <- j - 1L
+    } else {
+      i <- i - 1L
+    }
+  }
+  list(in_x, in_y)
+}

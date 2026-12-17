@@ -464,7 +464,49 @@ listed_form <- function(items, field, title, fields, shown, empty, remove, add) 
 # `draft` is what was written for the next version: its message, and reasons.
 # `changes` is what it would have, from list_changes().
 # `ask` is whether the editor asks before an item is removed.
-history_form <- function(versions, changed, changes = list(), draft = new_draft(), ask = TRUE) {
+# A form that can be read, but not changed.
+lock <- function(form, locked = TRUE) {
+  if (locked) shiny::tags$fieldset(disabled = NA, form) else form
+}
+
+# Above a version, to go from one to the next. `restore` is whether it differs from
+# the current map.
+version_bar <- function(versions, index, restore = TRUE) {
+  version <- versions[[index]]
+  go <- function(to, text, title) {
+    exists <- to %in% seq_along(versions)
+    shiny::tags$button(
+      type = "button", class = "btn btn-sm btn-outline-secondary systemic-view-version",
+      title = title, `aria-label` = title, disabled = if (!exists) NA,
+      `data-version` = if (exists) versions[[to]]$version, text
+    )
+  }
+  shiny::div(
+    class = "systemic-version-bar",
+    go(index - 1L, "\u2039", gettext("Earlier version")),
+    go(index + 1L, "\u203a", gettext("Later version")),
+    shiny::div(
+      shiny::strong(paste0(version$version, ". ", version$message)),
+      shiny::span(class = "badge text-bg-warning", gettext("Read-only")),
+      shiny::div(
+        class = "systemic-help",
+        paste(c(format_date(version$date), format_changes(version$changes)), collapse = " \u00b7 ")
+      )
+    ),
+    if (restore) shiny::tags$button(
+      type = "button", class = "btn btn-sm btn-outline-primary systemic-restore",
+      `data-version` = version$version, title = gettext("Make this the current map, to edit it"),
+      gettext("Restore")
+    ),
+    shiny::tags$button(
+      type = "button", class = "btn btn-sm btn-primary systemic-view-version", `data-version` = "",
+      gettext("Back to the current map")
+    )
+  )
+}
+
+history_form <- function(versions, changed, changes = list(), draft = new_draft(), ask = TRUE,
+                         viewed = NULL) {
   last <- length(versions)
   shiny::div(
     class = "systemic-form",
@@ -472,19 +514,19 @@ history_form <- function(versions, changed, changes = list(), draft = new_draft(
       class = "systemic-help",
       if (changed) gettext("There are changes since the last version.") else gettext("No change since the last version.")
     ),
-    if (changed) shiny::div(
+    if (changed) lock(locked = !is.null(viewed), shiny::div(
       class = "systemic-add-version",
       shiny::tags$input(
         type = "text", class = "form-control form-control-sm", value = draft$message,
         placeholder = gettext("What changed?"), `aria-label` = gettext("Description of the version")
       ),
       shiny::tags$button(type = "button", class = "btn btn-sm btn-outline-primary", gettext("Record"))
-    ),
-    if (length(changes)) shiny::div(
+    )),
+    if (length(changes)) lock(locked = !is.null(viewed), shiny::div(
       class = "systemic-changes",
       shiny::h6(gettext("Why? (optional)")),
       lapply(changes, change_form, draft$reasons)
-    ),
+    )),
     shiny::tags$label(
       class = "systemic-ask form-check",
       shiny::tags$input(
@@ -494,13 +536,22 @@ history_form <- function(versions, changed, changes = list(), draft = new_draft(
     ),
     lapply(rev(seq_along(versions)), function(i) {
       version <- versions[[i]]
+      on_screen <- identical(version$version, viewed)
       shiny::div(
-        class = "systemic-version",
+        class = paste(c("systemic-version", if (on_screen) "systemic-viewed"), collapse = " "),
+        `aria-current` = if (on_screen) "true",
         shiny::div(
           shiny::strong(paste0(version$version, ". ", version$message)),
-          if (i < last || changed) shiny::tags$button(
-            type = "button", class = "btn btn-sm btn-link systemic-restore",
-            `data-version` = version$version, gettext("Restore")
+          shiny::div(
+            class = "systemic-version-actions",
+            shiny::tags$button(
+              type = "button", class = "btn btn-sm btn-link systemic-view-version",
+              `data-version` = version$version, gettext("View")
+            ),
+            if (i < last || changed) shiny::tags$button(
+              type = "button", class = "btn btn-sm btn-link systemic-restore",
+              `data-version` = version$version, gettext("Restore")
+            )
           )
         ),
         shiny::div(class = "systemic-help", format_changes(version$changes)),
