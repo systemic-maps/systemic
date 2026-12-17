@@ -21,7 +21,8 @@ write_systemic(x, file)
 \description{
 \code{read_systemic()} reads the \code{SYSTEMIC} node of a YAML file as a nested
 list that mirrors the file, so that fields unknown to this package are
-kept. \code{write_systemic()} writes it back. YAML comments are not preserved.
+kept. \code{write_systemic()} writes it back, with any other node that was next to
+\code{SYSTEMIC} in the file. YAML comments are not preserved.
 }
 \details{
 Use \code{\link[=systemic_tables]{systemic_tables()}} to get entities, relationships, etc. as tibbles.
