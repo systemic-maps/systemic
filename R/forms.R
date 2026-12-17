@@ -337,7 +337,7 @@ removed_list <- function(removed) {
   shiny::div(
     class = "systemic-form",
     shiny::p(class = "systemic-help", if (length(removed)) {
-      gettext("These are not on the map anymore, but still in the file.")
+      gettext("These are not on the map anymore, but still in the file. To share the map without them, delete them permanently, and save as .systemic.")
     } else {
       gettext("Nothing is removed. What you remove from the map can be restored from here.")
     }),

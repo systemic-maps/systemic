@@ -74,6 +74,7 @@ test_that("items are removed, restored and deleted in the editor", {
     session$setInputs(version_record = "Less")
     expect_match(output$removed_title$html, "1")
     expect_match(output$removed$html, "Too broad")
+    expect_match(output$removed$html, "To share the map without them")
     expect_equal(list_removed(map(), versions(), draft())[[1]]$reason, "Too broad")
 
     session$setInputs(item_restore = list(section = "entities", id = id))
