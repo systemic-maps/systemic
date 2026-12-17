@@ -74,7 +74,7 @@
 .systemic-mac .systemic-shortcut::after { content: "\2318 Enter"; }
 .systemic-ask { display: block; margin: 0.75rem 0; color: #6c757d; }
 .systemic-ask .form-check-input { margin-right: 0.4rem; }
-.sidebar .nav-underline { gap: 0.55rem; font-size: 0.8rem; flex-wrap: wrap; }
+.sidebar .nav-underline { gap: 0.65rem; font-size: 0.85rem; flex-wrap: nowrap; }
 .sidebar .nav-underline .nav-link { white-space: nowrap; }
 /* The tabs stay next to the button that closes them, also when scrolling. */
 .bslib-sidebar-layout > .systemic-sidebar > .sidebar-content { padding-top: 0; }
