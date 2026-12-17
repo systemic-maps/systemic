@@ -173,6 +173,38 @@ $(function () {
     sendPositions(event.target);
   });
 
+  // What is selected is shown in the place of the tabs, and these come back as
+  // they were.
+  const selectedPanel = document.getElementById('systemic-selected');
+  const tabs = document.getElementById('systemic-tabs');
+  const deselectButton = document.getElementById('systemic-deselect');
+  let tabsScroll = 0;
+
+  function deselect() {
+    cy.elements(':selected').unselect();
+    send('map_select', '');
+  }
+
+  Shiny.addCustomMessageHandler('systemic:selected', function (value) {
+    const scroller = tabs.parentElement;
+    if (value && selectedPanel.hidden) {
+      tabsScroll = scroller.scrollTop;
+    }
+    const closed = !value && !selectedPanel.hidden;
+    selectedPanel.hidden = !value;
+    tabs.hidden = value;
+    if (value) {
+      scroller.scrollTop = 0;
+    } else if (closed) {
+      $(tabs).trigger('shown'); // Shiny draws what changed while it was hidden
+      scroller.scrollTop = tabsScroll;
+    }
+  });
+
+  deselectButton.addEventListener('click', function () {
+    deselect();
+  });
+
   // Adding ----------------------------------------------------------------
 
   // The label of a new entity can be typed right away.
@@ -345,6 +377,9 @@ $(function () {
       event.preventDefault();
       send('map_remove', selected.id());
     }
+    if (event.key === 'Escape' && !typing && !touring && !event.defaultPrevented && selected.nonempty()) {
+      deselect();
+    }
   });
 
   // Toolbar ---------------------------------------------------------------
@@ -461,7 +496,7 @@ $(function () {
 
   function activeTab() {
     const link = document.querySelector('.systemic-sidebar .nav-link.active');
-    return link ? link.dataset.value : 'selection';
+    return link ? link.dataset.value : 'help';
   }
 
   function showTab(name) {
@@ -533,7 +568,8 @@ $(function () {
               }
               pointAt(item);
             }
-            if (step.tab) {
+            if (step.tab && step.tab !== 'selection') {
+              deselect();
               showTab(step.tab);
             }
           }
@@ -561,6 +597,7 @@ $(function () {
     [
       [connectButton, 'connect'],
       [removeButton, 'remove'],
+      [deselectButton, 'deselect'],
       [document.getElementById('systemic-zoom-in'), 'zoom_in'],
       [document.getElementById('systemic-zoom-out'), 'zoom_out'],
       [document.getElementById('systemic-fit'), 'fit']

@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 16:13\n"
+"POT-Creation-Date: 2026-12-17 16:17\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -298,8 +298,11 @@ msgstr "Als YAML bekijken"
 msgid "View as map"
 msgstr "Als kaart bekijken"
 
-msgid "Selection"
-msgstr "Selectie"
+msgid "Help"
+msgstr "Help"
+
+msgid "Close"
+msgstr "Sluiten"
 
 msgid "Types"
 msgstr "Typen"

@@ -119,15 +119,27 @@ app_ui <- function(language = "en") {
       padding = 0,
       sidebar = bslib::sidebar(
         position = "right", width = 440, open = "always", class = "systemic-sidebar",
-        bslib::navset_underline(
-          id = "panel",
-          bslib::nav_panel(label("selection"), value = "selection", shiny::uiOutput("selection")),
-          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
-          bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
-          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
-          bslib::nav_panel(
-            shiny::uiOutput("checks_title", inline = TRUE),
-            value = "checks", shiny::uiOutput("checks")
+        # What is selected takes the place of the tabs, which are about the whole
+        # map. editor.js shows one or the other.
+        shiny::div(
+          id = "systemic-selected", hidden = NA,
+          shiny::tags$button(
+            id = "systemic-deselect", type = "button", class = "btn-close btn-sm"
+          ),
+          shiny::uiOutput("selection")
+        ),
+        shiny::div(
+          id = "systemic-tabs",
+          bslib::navset_underline(
+            id = "panel",
+            bslib::nav_panel(label("help"), value = "help", shiny::uiOutput("help")),
+            bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
+            bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
+            bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
+            bslib::nav_panel(
+              shiny::uiOutput("checks_title", inline = TRUE),
+              value = "checks", shiny::uiOutput("checks")
+            )
           )
         )
       ),
@@ -212,7 +224,6 @@ app_server <- function(open) {
 
     select_item <- function(section, id) {
       selected(list(section = section, id = id))
-      bslib::nav_select("panel", "selection")
     }
 
     document <- function() list(map = map(), versions = versions())
@@ -560,12 +571,15 @@ app_server <- function(open) {
       forms()
       item <- selected()
       x <- shiny::isolate(map())
-      if (is.null(item)) {
-        selection_help()
-      } else if (item$id %in% item_ids(x, item$section)) {
+      if (!is.null(item) && item$id %in% item_ids(x, item$section)) {
         item_form(x, item$section, item$id)
       }
     }))
+    # It has to be there when it is shown.
+    shiny::outputOptions(output, "selection", suspendWhenHidden = FALSE)
+    shiny::observe(session$sendCustomMessage("systemic:selected", !is.null(selected())))
+
+    output$help <- shiny::renderUI(localized(selection_help()))
 
     output$types <- shiny::renderUI(localized({
       forms()

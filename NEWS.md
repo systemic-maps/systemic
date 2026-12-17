@@ -12,6 +12,8 @@
 * Relationship types can have a line style and an arrow. Relationships are curved
   when the `aesthetics_graph` of the map has `splines: curved`.
 * The editor asks before unsaved changes are lost.
+* What is selected on the map is shown in the place of the tabs, which are about the
+  whole map. Closing it, or the Escape key, brings them back.
 * A status bar shows the file, what is not saved, and the size of the map.
 * "View as YAML" shows the file in the place of the map, with its syntax highlighted,
   at what is selected.

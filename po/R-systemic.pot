@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 16:13\n"
+"POT-Creation-Date: 2026-12-17 16:17\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -299,7 +299,10 @@ msgstr ""
 msgid "View as map"
 msgstr ""
 
-msgid "Selection"
+msgid "Help"
+msgstr ""
+
+msgid "Close"
 msgstr ""
 
 msgid "Types"

@@ -33,6 +33,10 @@
 .systemic-form h6 { margin: 1rem 0 0.5rem; }
 .systemic-form code { color: #6c757d; overflow-wrap: anywhere; }
 .systemic-help { color: #6c757d; }
+#systemic-selected { position: relative; }
+#systemic-selected[hidden], #systemic-tabs[hidden] { display: none; }
+#systemic-deselect { position: absolute; top: 0.85rem; right: 0; z-index: 1; font-size: 0.7rem; }
+#systemic-selected .systemic-heading { margin-right: 1.75rem; }
 .systemic-heading { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .systemic-row { margin-bottom: 0.6rem; }
 .systemic-label { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.15rem; color: #495057; font-size: 0.8rem; }
