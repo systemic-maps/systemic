@@ -10,7 +10,7 @@ decide. It describes where the work is going, which is ahead of `main`:
 | --- | --- | --- |
 | Versions | `R/sysmap.R` | On `main` |
 | Reasons | `R/reasons.R` | In review, [#2](https://github.com/systemic-maps/systemic/pull/2) |
-| Removed items | `R/removed.R` | Prototype, on top of the reasons |
+| Removed items | `R/removed.R` | Draft, [#5](https://github.com/systemic-maps/systemic/pull/5) |
 
 ## Why another file
 
