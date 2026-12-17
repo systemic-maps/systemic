@@ -21,7 +21,7 @@ they are what has to change. Each statement here comes from one of these:
 | **A** | Added by this package. Provisional, and not part of the standard |
 | **?** | Our guess |
 
-It describes the editor with #2 and #5 to #10, which are ahead of `main`.
+It describes the editor with #2, #5 and #13 to #17, which are ahead of `main`.
 
 ## Where the editor differs from the standard
 

@@ -1,6 +1,6 @@
 # SYSTEMplates
 
-Design document. Status: **provisional**. The first steps are in #10, and the rest is a
+Design document. Status: **provisional**. The first steps are in #16, and the rest is a
 proposal.
 Last updated 2026-12-17.
 
@@ -87,7 +87,7 @@ Values (T), and what the editor makes of them:
 
 ## How it works
 
-What is in #10, on top of #7, #8 and #9:
+What is in #16, on top of #13, #14 and #15:
 
 1. **A map can have no template.** It is then drawn with the defaults of the editor, and
    its file says nothing about templates. The defaults are a file like any template,
