@@ -280,6 +280,12 @@ msgstr "Concentrisch"
 msgid "Grid"
 msgstr "Raster"
 
+msgid "Template"
+msgstr "Sjabloon"
+
+msgid "None"
+msgstr "Geen"
+
 msgid "Fit to window"
 msgstr "Passend in venster"
 
@@ -345,6 +351,18 @@ msgstr "Naamloze kaart"
 
 msgid "Causal relationship"
 msgstr "Causale relatie"
+
+msgid "{.file {file}} is not a SYSTEMplate: it has no {.field SYSTEMplate} node."
+msgstr "{.file {file}} is geen SYSTEMplate: er is geen {.field SYSTEMplate}-node."
+
+msgid "The SYSTEMplate {.file {file}} has no {.field identifier}."
+msgstr "De SYSTEMplate {.file {file}} heeft geen {.field identifier}."
+
+msgid "The SYSTEMplate \"%s\" was not found, the default one is used."
+msgstr "De SYSTEMplate \"%s\" is niet gevonden, de standaard wordt gebruikt."
+
+msgid "The map asks for version %s of the SYSTEMplate \"%s\", this is version %s."
+msgstr "De kaart vraagt om versie %s van de SYSTEMplate \"%s\", dit is versie %s."
 
 msgid "File {.file {file}} does not exist"
 msgstr "Bestand {.file {file}} bestaat niet"

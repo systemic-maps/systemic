@@ -69,7 +69,7 @@ test_that("aesthetics have the precedence of the standard", {
   expect_equal(a[["font-size"]], "20")          # level
   b <- drawn(layered(), "b")
   expect_equal(b[["border-color"]], "#000003")
-  expect_equal(b[["border-width"]], 1)
+  expect_equal(b[["border-width"]], "1")
 
   expect_equal(drawn(layered(), "r")[c("line-color", "target-arrow-color")],
     list("line-color" = "red", "target-arrow-color" = "red"))

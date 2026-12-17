@@ -4,12 +4,6 @@
 
 to_attribute <- function(path) as.character(jsonlite::toJSON(as.character(path)))
 
-# Shown when a type does not set them, as in cytoscape_default_styles().
-default_colors <- list(
-  entityTypes = c(fillcolor = "#ffffff", fontcolor = "#333333", pencolor = "#333333"),
-  relationshipTypes = c(pencolor = "#777777", fontcolor = "#333333")
-)
-
 # `color` is the color to show when there is none, for a color picker.
 # Text is edited as is. Any other value (number, sequence, mapping, ...) is
 # edited as YAML.
@@ -175,7 +169,14 @@ selection_help <- function() {
   )
 }
 
-types_form <- function(x) {
+# A color that a type does not set is shown as it is drawn, from the map or its
+# template.
+types_form <- function(x, template = default_systemplate()) {
+  drawn <- with_systemplate(x, template)
+  inherited <- list(
+    entityTypes = drawn$global_aesthetics$aesthetics_node,
+    relationshipTypes = drawn$global_aesthetics$aesthetics_edge
+  )
   group <- function(section, title, aesthetics) {
     prefix <- item_prefixes[[section]]
     ids <- item_ids(x, section)
@@ -192,11 +193,11 @@ types_form <- function(x) {
         shiny::div(class = "systemic-colors", lapply(names(aesthetics), function(name) {
           field_control(
             c(path, nested), name, type[[nested]][[name]], aesthetics[[name]],
-            color = default_colors[[section]][[name]]
+            color = as_text(inherited[[section]][[name]])
           )
         })),
         if (section == "entityTypes") {
-          contrast_note(entity_colors(x, type[[nested]]))
+          contrast_note(entity_colors(drawn, type[[nested]]))
         } else {
           shiny::div(
             class = "systemic-colors",

@@ -281,6 +281,12 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
+msgid "Template"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
 msgid "Fit to window"
 msgstr ""
 
@@ -345,6 +351,18 @@ msgid "Untitled map"
 msgstr ""
 
 msgid "Causal relationship"
+msgstr ""
+
+msgid "{.file {file}} is not a SYSTEMplate: it has no {.field SYSTEMplate} node."
+msgstr ""
+
+msgid "The SYSTEMplate {.file {file}} has no {.field identifier}."
+msgstr ""
+
+msgid "The SYSTEMplate \"%s\" was not found, the default one is used."
+msgstr ""
+
+msgid "The map asks for version %s of the SYSTEMplate \"%s\", this is version %s."
 msgstr ""
 
 msgid "File {.file {file}} does not exist"
