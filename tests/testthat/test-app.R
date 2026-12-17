@@ -2,6 +2,14 @@ id <- "loneliness_86796mcc"
 initial <- read_systemic(example_systemic())
 example_document <- function() read_document(example_systemic())
 
+# A map of the user, to tell from the example.
+own_document <- function() {
+  x <- new_systemic()
+  for (i in 1:3) x <- add_entity(x, list(x = i, y = 0))$x
+  x <- add_relationship(x, "entity_01", "entity_02")$x
+  record_version(list(map = x, versions = list(), name = "own.systemic"), "Own")
+}
+
 test_that("the map is edited from the inputs sent by the canvas and the forms", {
   server <- app_server(example_document)
   shiny::testServer(server, {
@@ -79,7 +87,7 @@ test_that("unsaved changes are known, and not lost without asking", {
 
     session$setInputs(map_remove = id, confirm_remove = 1)
     expect_true(unsaved())
-    session$setInputs(example_obesity = 1)
+    session$setInputs(example_loneliness = 1)
     expect_length(map()$entities, 7)
 
     output$export
@@ -98,8 +106,8 @@ test_that("unsaved changes are known, and not lost without asking", {
     expect_length(map()$entities, 0)
     expect_false(unsaved())
 
-    session$setInputs(example_obesity = 2)
-    expect_length(map()$relationships, 12)
+    session$setInputs(example_loneliness = 2)
+    expect_length(map()$relationships, 7)
   })
 })
 
@@ -134,11 +142,9 @@ test_that("the status bar says what is not saved", {
 })
 
 test_that("ending the tour brings back what was open, own map or empty", {
-  for (open in list(
-    function() read_document(example_systemic("obesity")), new_document
-  )) {
+  for (open in list(own_document, new_document)) {
     shiny::testServer(app_server(open), {
-      session$setInputs(map_ready = "en", map_remove = "lock_in", confirm_remove = 1)
+      session$setInputs(map_ready = "en", map_remove = "entity_01", confirm_remove = 1)
       own <- list(map(), versions(), saved(), unsaved())
       session$setInputs(tour_start = 1)
       expect_length(map()$entities, 8)
@@ -160,8 +166,8 @@ test_that("ending the tour asks first when the example was changed", {
 })
 
 test_that("opening a map during the tour does not lose the user's own", {
-  shiny::testServer(app_server(function() read_document(example_systemic("obesity"))), {
-    session$setInputs(map_ready = "en", map_remove = "lock_in", confirm_remove = 1)
+  shiny::testServer(app_server(own_document), {
+    session$setInputs(map_ready = "en", map_remove = "entity_01", confirm_remove = 1)
     own <- map()
     session$setInputs(tour_start = 1, new_map = 1)
     # Nothing happens until the question is answered.
