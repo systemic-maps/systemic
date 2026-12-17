@@ -39,3 +39,19 @@ yaml_format <- function(x) {
 }
 
 is_mapping <- function(x) is.list(x) && !is.null(names(x))
+
+# The first and last line of an item in the text of a map, or NULL. The text is
+# from format_systemic(), so items are indented, and start with a dash.
+item_lines <- function(text, section, id) {
+  lines <- strsplit(text, "\n", fixed = TRUE)[[1]]
+  found <- grep(sprintf("^ *(- )?%s: [\"']?%s[\"']?$", id_field(section), id), lines)
+  if (length(found) == 0L) return(NULL)
+  indent <- function(x) nchar(sub("^( *).*", "\\1", x))
+  dashes <- grep("^ *- ", lines)
+  field <- sub("^( *)- ", "\\1  ", lines[found[[1]]])
+  starts <- dashes[dashes <= found[[1]] & indent(lines[dashes]) == indent(field) - 2L]
+  if (length(starts) == 0L) return(NULL)
+  first <- max(starts)
+  after <- which(seq_along(lines) > first & nzchar(lines) & indent(lines) <= indent(lines[first]))
+  c(first, if (length(after)) min(after) - 1L else length(lines))
+}

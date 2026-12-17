@@ -14,6 +14,13 @@
 
 .systemic-canvas { position: relative; width: 100%; height: 100%; min-height: 300px; overflow: hidden; background: #f8f9fa; }
 #systemic-map { position: absolute; inset: 0; }
+#systemic-yaml { position: absolute; inset: 0; z-index: 6; background: #fff; }
+#systemic-yaml[hidden] { display: none; }
+#systemic-yaml bslib-code-editor { height: 100%; }
+.systemic-selected-line { background: #fff3cd; }
+#systemic-view-as { white-space: nowrap; }
+#systemic-view-as i { margin-right: 0.3rem; }
+.systemic-bar [inert] { opacity: 0.35; }
 #systemic-tools { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 
 .systemic-connect, .systemic-remove { position: absolute; padding: 0; border-radius: 50%; pointer-events: auto; }
@@ -30,7 +37,7 @@
 .systemic-row { margin-bottom: 0.6rem; }
 .systemic-label { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.15rem; color: #495057; font-size: 0.8rem; }
 .systemic-kind { padding: 0 0.3rem; border-radius: 3px; background: #e9ecef; font-size: 0.65rem; }
-.systemic-yaml, #yaml { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75rem; }
+.systemic-yaml { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75rem; }
 .systemic-remove-field { margin-left: auto; border: 0; background: none; color: #adb5bd; font-size: 1rem; line-height: 1; }
 .systemic-remove-field:hover { color: #b91c1c; }
 .systemic-others { border-top: 1px solid #dee2e6; margin-top: 1rem; }
@@ -47,7 +54,6 @@
 .systemic-check { margin-bottom: 0.5rem; padding: 0.5rem; border-left: 3px solid #ffc107; background: #fff9e6; }
 .systemic-check.error { border-color: #dc3545; background: #fdecee; }
 .systemic-check code { margin-left: 0.5rem; }
-#yaml { margin-top: 0.75rem; white-space: pre; }
 .systemic-colors .systemic-row { min-width: 3rem; }
 .systemic-icon { color: #495057; }
 .systemic-icon:hover { background: #e9ecef; }
