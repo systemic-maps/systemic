@@ -12,6 +12,19 @@ test_that("the main fields of the project come before the additional ones", {
   expect_match(parts[[2]], "project_funder")
 })
 
+test_that("the parts of the project fold, and say how many items they have", {
+  x <- set_field(read_systemic(example_systemic()), "metadata", "project_funder", "NWO")
+  html <- as.character(project_form(x))
+  parts <- regmatches(html, gregexpr('(?<=data-fold=")[^"]+', html, perl = TRUE))[[1]]
+  expect_equal(parts, c("project", "project_contributors", "project_repositories", "others"))
+  expect_length(gregexpr("<details class=\"systemic-fold\"[^>]* open", html)[[1]], 4)
+  counts <- regmatches(html, gregexpr('(?<=systemic-count">)[0-9]+', html, perl = TRUE))[[1]]
+  expect_equal(counts, c("2", "1", "1"))
+
+  entity <- as.character(other_fields(list(a = 1), "entities", character()))
+  expect_no_match(entity, "systemic-fold")
+})
+
 test_that("the heading shows what the project has", {
   html <- heading(project_title = "T", project_version = "2", project_id = "t_1")
   expect_match(html, ">T<")
