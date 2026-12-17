@@ -57,7 +57,17 @@
 .systemic-add-field, .systemic-add-type, .systemic-add-version { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
 .systemic-ends { padding: 0.5rem; border-radius: 4px; background: #f1f3f5; }
 .systemic-ends span { color: #e8590c; font-weight: 700; padding: 0 0.3rem; }
-.systemic-type { margin-bottom: 0.75rem; padding: 0.6rem; border: 1px solid #dee2e6; border-radius: 6px; }
+.systemic-types { border: 1px solid #dee2e6; border-radius: 6px; overflow: hidden; }
+.systemic-types:empty { display: none; }
+.systemic-type { padding: 0 0.6rem; }
+.systemic-type + .systemic-type { border-top: 1px solid #dee2e6; }
+.systemic-type[open] { padding-bottom: 0.6rem; }
+.systemic-type summary { margin: 0 -0.6rem; padding: 0.35rem 0.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-type summary:hover { background: #e9ecef; }
+.systemic-type summary code { margin-left: 0.5rem; font-size: 0.75rem; }
+.systemic-type-label:empty::before { content: attr(data-empty); color: #6c757d; font-style: italic; }
+.systemic-swatch { display: inline-block; width: 1.1rem; height: 0.8rem; margin: 0 0.4rem 0 0.2rem; border: 1px solid; border-radius: 3px; vertical-align: -0.05rem; }
+.systemic-swatch-line { height: 0; border-width: 2px 0 0; border-radius: 0; vertical-align: 0.25rem; }
 .systemic-colors { display: flex; gap: 1rem; }
 .systemic-check { margin-bottom: 0.5rem; padding: 0.5rem; border-left: 3px solid #ffc107; background: #fff9e6; }
 .systemic-check.error { border-color: #dc3545; background: #fdecee; }

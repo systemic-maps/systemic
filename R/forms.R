@@ -184,9 +184,18 @@ types_form <- function(x) {
       type <- get_at(x, path)
       nested <- paste0(prefix, "_aesthetics")
       fields <- paste0(prefix, c("_label", "_description"))
-      shiny::div(
-        class = "systemic-type",
-        shiny::code(id),
+      # editor.js updates the line when the fields change, and keeps the types
+      # open when the form is drawn again.
+      shiny::tags$details(
+        class = "systemic-type", `data-type` = paste(section, id),
+        shiny::tags$summary(
+          type_swatch(x, section, type[[nested]]),
+          shiny::span(
+            class = "systemic-type-label", `data-shows` = fields[[1]], `data-empty` = gettext("No label"),
+            as_text(type[[fields[[1]]]])
+          ),
+          shiny::code(id)
+        ),
         field_control(path, fields[[1]], type[[fields[[1]]]], gettext("Label")),
         field_control(path, fields[[2]], type[[fields[[2]]]], gettext("Description")),
         shiny::div(class = "systemic-colors", lapply(names(aesthetics), function(name) {
@@ -226,7 +235,7 @@ types_form <- function(x) {
     })
     shiny::tagList(
       shiny::h6(title),
-      forms,
+      shiny::div(class = "systemic-types", forms),
       shiny::div(
         class = "systemic-add-type", `data-section` = section,
         shiny::tags$input(
@@ -241,6 +250,26 @@ types_form <- function(x) {
     class = "systemic-form",
     group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fgcolor = gettext("Text"), color = gettext("Border"))),
     group("relationshipTypes", gettext("Relationship types"), c(color = gettext("Line"), fgcolor = gettext("Text")))
+  )
+}
+
+# What the type looks like on the map: a fill and its border, or a line.
+type_swatch <- function(x, section, aesthetics) {
+  color <- as_hex(as_text(aesthetics$color), default_colors[[section]][["color"]])
+  if (section == "entityTypes") {
+    fill <- as_hex(entity_colors(x, aesthetics)$fill, default_colors$entityTypes[["fillcolor"]])
+    return(shiny::span(
+      class = "systemic-swatch",
+      style = sprintf("background-color: %s; border-color: %s", fill, color)
+    ))
+  }
+  style <- as_text(aesthetics$style)
+  shiny::span(
+    class = "systemic-swatch systemic-swatch-line",
+    style = sprintf(
+      "border-color: %s; border-style: %s",
+      color, if (style %in% c("dashed", "dotted")) style else "solid"
+    )
   )
 }
 

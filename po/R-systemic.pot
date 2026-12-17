@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 16:33\n"
+"POT-Creation-Date: 2026-12-17 16:38\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -135,6 +135,9 @@ msgid "Drag entities to move them, the background to pan, and scroll to zoom."
 msgstr ""
 
 msgid "Press Delete to remove what is selected."
+msgstr ""
+
+msgid "No label"
 msgstr ""
 
 msgid "Line style"

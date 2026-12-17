@@ -9,6 +9,7 @@
   (provisional).
 * The editor is available in English and Dutch.
 * The text of entities is always readable on their fill.
+* Each type is on one line, with its colors. It opens to be edited.
 * Relationship types can have a line style and an arrow. Relationships are curved
   when the `aesthetics_graph` of the map has `splines: curved`.
 * The editor asks before unsaved changes are lost.
