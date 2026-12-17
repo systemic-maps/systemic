@@ -32,9 +32,12 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::av, any::callr, any::chromote, any::pkgload
-      - name: Record the video
-        run: Rscript website/demo.R
+          extra-packages: any::pkgload
+      # Installs shinywood, and records the video. When a step of the scenario fails,
+      # an artifact shows what the editor looked like.
+      - uses: tadascience/shinywood@5d15c722b3e889845ac21aa30028a53ee0875ea5
+        with:
+          script: website/demo.R
         timeout-minutes: 10
       - run: bash website/builds.sh
       - run: quarto render website

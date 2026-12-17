@@ -3,6 +3,7 @@
 /_builds.md
 /demo.mp4
 /demo.jpg
+/demo-failed.jpg
 /builds.log
 
 **/*.quarto_ipynb
