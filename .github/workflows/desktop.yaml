@@ -2,7 +2,8 @@
 # not signed with a certificate: macOS and Windows warn about them.
 #
 # It only runs on demand, with the "Run workflow" button of the Actions tab. The
-# installers are the artifacts of the run.
+# installers are the artifacts of the run. From main, they also replace the ones of
+# the "desktop" release, that the website has links to.
 on: workflow_dispatch
 
 name: desktop.yaml
@@ -40,3 +41,30 @@ jobs:
           app=$(find desktop-build -name systemic.app -maxdepth 5 | head -1)
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app"
+
+  release:
+    if: github.ref == 'refs/heads/main'
+    needs: desktop
+    runs-on: ubuntu-latest
+    concurrency: desktop-release
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: installers
+          merge-multiple: true
+
+      - name: Replace the release
+        run: |
+          files=$(find installers -name '*.dmg' -o -name '*.exe')
+          test "$(echo "$files" | wc -l)" -eq 2
+          gh release delete desktop --yes --cleanup-tag || true
+          gh release create desktop $files --target "$GITHUB_SHA" --prerelease \
+            --title "Desktop application, latest build" \
+            --notes "The latest build of the desktop application, for trying it. It is replaced by the next one. The applications are not signed with a certificate.
+
+          [Log of the build]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"

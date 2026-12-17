@@ -1,0 +1,57 @@
+# Publishes the website, also after each build of the desktop application, as the
+# page has links to the latest one. In pull requests, it is only rendered.
+on:
+  push:
+    branches: main
+    paths: [website/**, .github/workflows/website.yaml]
+  pull_request:
+    paths: [website/**, .github/workflows/website.yaml]
+  workflow_run:
+    workflows: [desktop.yaml]
+    types: completed
+    branches: main
+  workflow_dispatch:
+
+name: website.yaml
+
+permissions: read-all
+
+concurrency:
+  group: website-${{ github.event_name == 'pull_request' && github.ref || 'publish' }}
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::av, any::callr, any::chromote, any::pkgload
+      - name: Record the video
+        run: Rscript website/demo.R
+        timeout-minutes: 10
+      - run: bash website/builds.sh
+      - run: quarto render website
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: website/_site
+
+  publish:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: render
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
