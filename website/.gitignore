@@ -1,6 +1,8 @@
 /.quarto/
 /_site/
 /_builds.md
+/demo.mp4
+/demo.jpg
 /builds.log
 
 **/*.quarto_ipynb

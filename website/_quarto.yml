@@ -1,6 +1,7 @@
 project:
   type: website
   output-dir: _site
+  resources: [demo.mp4, demo.jpg]
 
 website:
   title: "systemic"

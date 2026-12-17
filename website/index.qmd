@@ -1,10 +1,23 @@
 ---
 title: "systemic"
 subtitle: "Create and edit SYSTEMIC system maps"
+page-layout: article
 description: "An editor for system maps in the SYSTEMIC format: entities, their relationships, and the discussions around them."
 ---
 
-![The editor, with the example map about loneliness](screenshot.jpg){.screenshot fig-alt="The editor. On the left, the contributors, repositories and types of the project. On the right, a map where entities such as low literacy and a small social network contribute to loneliness, which leads to mental and physical health problems."}
+::: {.column-page-inset}
+```{=html}
+<video id="demo" class="screenshot" src="demo.mp4" poster="demo.jpg" width="1280" height="720" autoplay loop muted playsinline controls aria-label="A demonstration of the editor, without sound. In a map about loneliness, an entity is selected to see its fields. A new entity, loss of a partner, is added and related to loneliness. This is recorded as a version, earlier versions are looked at, and the YAML shows what changed."></video>
+<script>
+  // Nothing moves by itself for people who prefer it that way.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const demo = document.getElementById('demo');
+    demo.autoplay = false;
+    demo.pause();
+  }
+</script>
+```
+:::
 
 systemic draws system maps, and keeps them in files that follow SYSTEMIC, a standard based on YAML. It is a work in progress.
 
