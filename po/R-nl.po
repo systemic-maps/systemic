@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:51\n"
+"POT-Creation-Date: 2026-12-17 17:59\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -280,6 +280,15 @@ msgstr "Eerdere versie"
 msgid "Later version"
 msgstr "Latere versie"
 
+msgid "Read-only"
+msgstr "Alleen-lezen"
+
+msgid "Make this the current map, to edit it"
+msgstr "Maak dit de huidige kaart, om die te bewerken"
+
+msgid "Restore"
+msgstr "Herstellen"
+
 msgid "Back to the current map"
 msgstr "Terug naar de huidige kaart"
 
@@ -303,9 +312,6 @@ msgstr "Vragen vóór het verwijderen, en waarom"
 
 msgid "View"
 msgstr "Bekijken"
-
-msgid "Restore"
-msgstr "Herstellen"
 
 msgid "These are not on the map anymore, but still in the file. To share the map without them, delete them permanently, and save as .systemic."
 msgstr "Deze staan niet meer op de kaart, maar nog wel in het bestand. Verwijder ze definitief en sla op als .systemic om de kaart zonder deze items te delen."

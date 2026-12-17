@@ -90,8 +90,48 @@ test_that("the app shows a version without changing the map", {
     expect_null(viewed_index())
     session$setInputs(version_view = "7")
     expect_null(viewed_index())
-    session$setInputs(version_view = "1")
-    session$setInputs(yaml_view = FALSE)
-    expect_null(viewed())
+  })
+})
+
+test_that("a version is read-only until it is restored", {
+  id <- item_ids(example, "entities")[[1]]
+  shiny::testServer(app_server(function() read_document(example_systemic())), {
+    edit <- function(value) {
+      session$setInputs(field_edit = list(
+        path = list("entities", id), field = "entity_label", kind = "text", value = value
+      ))
+    }
+    session$setInputs(map_ready = "en")
+    edit("Now")
+    session$setInputs(version_view = "1", map_select = id)
+    expect_identical(get_at(shown(), c("entities", id)), get_at(example, c("entities", id)))
+    expect_match(output$selection$html, "<fieldset disabled>", fixed = TRUE)
+    expect_match(output$project$html, "<fieldset disabled>", fixed = TRUE)
+    expect_match(output$history$html, "systemic-viewed")
+
+    before <- map()
+    edit("Not allowed")
+    session$setInputs(map_add_entity = list(x = 1, y = 1))
+    session$setInputs(map_connect = list(from = id, to = item_ids(example, "entities")[[2]]))
+    session$setInputs(map_positions = stats::setNames(list(list(x = 1, y = 1)), id))
+    session$setInputs(map_placed = stats::setNames(list(list(x = 1, y = 1)), id))
+    session$setInputs(map_remove = id, confirm_remove = 1)
+    session$setInputs(list_add = list(field = "project_contributors", name = "Ann"))
+    session$setInputs(type_add = list(section = "entityTypes", id = "a_type"))
+    session$setInputs(field_add = list(path = list("metadata"), name = "new", value = "1"))
+    session$setInputs(systemplate = names(find_systemplates(NULL))[[2]])
+    session$setInputs(version_record = "Not allowed")
+    expect_identical(map(), before)
+    expect_length(versions(), 1)
+
+    session$setInputs(version_view = "")
+    expect_identical(shown(), before)
+    edit("Again")
+    expect_identical(get_at(map(), c("entities", id))$entity_label, "Again")
+
+    session$setInputs(version_view = "1", version_restore = "1")
+    expect_false(read_only())
+    edit("After restoring")
+    expect_identical(get_at(map(), c("entities", id))$entity_label, "After restoring")
   })
 })

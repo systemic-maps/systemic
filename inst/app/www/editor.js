@@ -13,7 +13,14 @@ $(function () {
   });
   window.systemicMap = cy; // for debugging and tests
 
+  // An earlier version can be looked at, but not changed. R ignores changes too.
+  let readOnly = false;
+  const mapEdits = ['map_positions', 'map_placed', 'map_add_entity', 'map_connect', 'map_remove'];
+
   function send(name, value) {
+    if (readOnly && mapEdits.includes(name)) {
+      return;
+    }
     Shiny.setInputValue(name, value, { priority: 'event' });
   }
 
@@ -105,6 +112,9 @@ $(function () {
 
   Shiny.addCustomMessageHandler('systemic:map', function (config) {
     applying = true;
+    readOnly = config.read_only;
+    cy.autoungrabify(readOnly);
+    updateBar();
     curved = config.curved;
     mapStyle = config.style;
     applyStyle();
@@ -412,7 +422,7 @@ $(function () {
 
   function placeTools() {
     const element = activeElement();
-    const none = !element || element.empty() || connecting;
+    const none = !element || element.empty() || connecting || readOnly;
     removeButton.hidden = none;
     connectButton.hidden = none || !element.isNode();
     if (none) {
@@ -602,13 +612,28 @@ $(function () {
   let yamlView = false;
   let yamlShown = null; // the item that the text was scrolled to
 
+  // What cannot be used in this view, or on an earlier version.
+  function updateBar() {
+    container.inert = yamlView;
+    tools.inert = yamlView;
+    document.getElementById('systemic-view').inert = yamlView;
+    ['systemic-arrange', 'add_entity'].forEach(function (id) {
+      document.getElementById(id).inert = yamlView || readOnly;
+    });
+    document.getElementById('systemic-template').inert = readOnly;
+  }
+
+  // The bar of a version takes some of the height of the map.
+  new MutationObserver(function () {
+    cy.resize();
+    fit();
+  }).observe(document.getElementById('version_bar'), { childList: true });
+
   function viewAsYaml(value) {
     yamlView = value;
     yamlShown = null;
     yamlBox.hidden = !value;
-    [container, tools, 'systemic-arrange', 'add_entity', 'systemic-view'].forEach(function (element) {
-      (element.nodeType ? element : document.getElementById(element)).inert = value;
-    });
+    updateBar();
     const label = viewButton.querySelector('[data-label]');
     label.dataset.label = value ? 'view_map' : 'view_yaml';
     label.textContent = labels[label.dataset.label] || label.textContent;
@@ -988,9 +1013,6 @@ $(function () {
     }
   });
   $(document).on('click', '.systemic-view-version', function () {
-    if (!yamlView) {
-      viewAsYaml(true);
-    }
     send('version_view', this.dataset.version);
   });
   $(document).on('click', '.systemic-restore', function () {
