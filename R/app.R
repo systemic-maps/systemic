@@ -132,11 +132,7 @@ app_ui <- function(language = "en") {
           id = "panel",
           bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
           bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
-          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
-          bslib::nav_panel(
-            shiny::uiOutput("checks_title", inline = TRUE),
-            value = "checks", shiny::uiOutput("checks")
-          )
+          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history"))
         )
       ),
       shiny::div(
@@ -158,6 +154,15 @@ app_ui <- function(language = "en") {
     ),
     shiny::div(
       class = "systemic-status",
+      shiny::div(
+        class = "dropup",
+        shiny::tags$button(
+          id = "systemic-checks", type = "button", class = "dropdown-toggle",
+          `data-bs-toggle` = "dropdown", `data-bs-auto-close` = "outside", `aria-expanded` = "false",
+          shiny::uiOutput("checks_title", inline = TRUE)
+        ),
+        shiny::div(class = "dropdown-menu", shiny::uiOutput("checks"))
+      ),
       shiny::div(role = "status", shiny::uiOutput("status", inline = TRUE)),
       shiny::textOutput("size", inline = TRUE)
     )
@@ -620,9 +625,9 @@ app_server <- function(open) {
       error <- any(problems()$severity == "error")
       shiny::tagList(gettext("Checks"), if (n > 0L) shiny::span(
         class = paste("badge", if (error) "text-bg-danger" else "text-bg-warning"), n
-      ))
+      ) else "\u2713")
     }))
     output$checks <- shiny::renderUI(localized(checks_list(problems())))
-    shiny::outputOptions(output, "checks_title", suspendWhenHidden = FALSE)
+    shiny::outputOptions(output, "checks", suspendWhenHidden = FALSE)
   }
 }

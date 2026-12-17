@@ -14,7 +14,8 @@
 * The editor asks before unsaved changes are lost.
 * What is selected is shown in a panel at the right of the map. The tabs, which are
   about the whole map, are at the left, and can be closed. Help is in the "?" menu.
-* A status bar shows the file, what is not saved, and the size of the map.
+* A status bar shows the problems in the map, the file, what is not saved, and the
+  size of the map.
 * "View as YAML" shows the file in the place of the map, with its syntax highlighted,
   at what is selected.
 * The Tour button starts a tour of the editor, with the loneliness example.

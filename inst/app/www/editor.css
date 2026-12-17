@@ -66,8 +66,11 @@
 .systemic-icon { color: #495057; }
 .systemic-icon:hover { background: #e9ecef; }
 
-.systemic-status { display: flex; justify-content: space-between; gap: 1rem; flex: 0 0 auto; padding: 0.25rem 1rem; border-top: 1px solid #dee2e6; background: #fff; color: #6c757d; font-size: 0.8rem; min-height: 1.75rem; }
-.systemic-status > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-status { display: flex; align-items: center; gap: 1rem; flex: 0 0 auto; padding: 0.25rem 1rem; border-top: 1px solid #dee2e6; background: #fff; color: #6c757d; font-size: 0.8rem; min-height: 1.75rem; }
+.systemic-status > [role="status"] { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#systemic-checks { padding: 0; border: 0; background: none; color: inherit; white-space: nowrap; }
+#systemic-checks:hover { color: #212529; }
+.systemic-status .dropdown-menu { width: 400px; max-width: calc(100vw - 2rem); max-height: 60vh; padding: 0.5rem 0.75rem; overflow-y: auto; font-size: 0.85rem; }
 .systemic-file { margin-right: 1rem; color: #212529; }
 .systemic-unsaved { color: #b35309; }
 #size { flex: none; }

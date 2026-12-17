@@ -71,8 +71,8 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("Checks"),
-      gettext("Problems in the map. This example uses two levels, personal and neighbourhood, that it does not define."),
-      element = sidebar, tab = "checks"
+      gettext("How many problems the map has. Click to see them. This example uses two levels, personal and neighbourhood, that it does not define."),
+      element = "#systemic-checks"
     ),
     step(
       gettext("Files"),
@@ -82,7 +82,7 @@ tour_steps <- function(own_map) {
     step(
       gettext("Is it saved?"),
       gettext("The file, and the changes that are not saved yet."),
-      element = ".systemic-status"
+      element = ".systemic-status [role=status]"
     ),
     step(
       gettext("Your turn"),
