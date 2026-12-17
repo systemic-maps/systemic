@@ -72,10 +72,13 @@ $(function () {
     sendPositions(missing, 'map_placed');
   }
 
-  Shiny.addCustomMessageHandler('systemic:map', function (config) {
-    applying = true;
-    curved = config.curved;
-    const style = cy.style().fromJson(config.style);
+  const edgeLabelsButton = document.getElementById('systemic-edge-labels');
+  let edgeLabels = recall('systemic-edge-labels') !== 'false';
+  let mapStyle = null; // as R sent it
+  edgeLabelsButton.setAttribute('aria-pressed', edgeLabels);
+
+  function applyStyle() {
+    const style = cy.style().fromJson(mapStyle);
     if (curved) {
       style.selector('edge[curve]').style({
         'curve-style': 'unbundled-bezier',
@@ -83,7 +86,27 @@ $(function () {
         'control-point-distances': 'data(curve)'
       });
     }
+    if (!edgeLabels) {
+      style.selector('edge').style({ label: '' });
+    }
     style.update();
+  }
+
+  // How one looks at the map, which is not part of the map.
+  edgeLabelsButton.addEventListener('click', function () {
+    edgeLabels = !edgeLabels;
+    edgeLabelsButton.setAttribute('aria-pressed', edgeLabels);
+    remember('systemic-edge-labels', edgeLabels);
+    if (mapStyle) {
+      applyStyle();
+    }
+  });
+
+  Shiny.addCustomMessageHandler('systemic:map', function (config) {
+    applying = true;
+    curved = config.curved;
+    mapStyle = config.style;
+    applyStyle();
     document.getElementById('systemic-map').style.background = config.background;
     document.querySelectorAll('[data-systemplate]').forEach(function (item) {
       const active = item.dataset.systemplate === config.systemplate;
@@ -469,18 +492,26 @@ $(function () {
   });
 
   // Storage can be blocked: the choice then lasts as long as the page.
-  function rememberAsk(value) {
+  function remember(name, value) {
     try {
-      localStorage.setItem('systemic-ask-removal', value);
+      localStorage.setItem(name, value);
     } catch (e) { }
   }
 
-  function askRemoval() {
+  function recall(name) {
     try {
-      return localStorage.getItem('systemic-ask-removal') !== 'false';
+      return localStorage.getItem(name);
     } catch (e) {
-      return true;
+      return null;
     }
+  }
+
+  function rememberAsk(value) {
+    remember('systemic-ask-removal', value);
+  }
+
+  function askRemoval() {
+    return recall('systemic-ask-removal') !== 'false';
   }
 
   Shiny.addCustomMessageHandler('systemic:ask-removal', rememberAsk);
@@ -726,7 +757,8 @@ $(function () {
       [document.getElementById('systemic-help'), 'help'],
       [document.getElementById('systemic-zoom-in'), 'zoom_in'],
       [document.getElementById('systemic-zoom-out'), 'zoom_out'],
-      [document.getElementById('systemic-fit'), 'fit']
+      [document.getElementById('systemic-fit'), 'fit'],
+      [edgeLabelsButton, 'edge_labels']
     ].forEach(function (pair) {
       pair[0].title = message.labels[pair[1]];
       pair[0].setAttribute('aria-label', message.labels[pair[1]]);

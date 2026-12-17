@@ -61,7 +61,7 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("Find your way"),
-      gettext("Zoom in, zoom out, or show the whole map."),
+      gettext("Zoom in, zoom out, show the whole map, or hide the labels of relationships."),
       element = "#systemic-view"
     ),
     step(

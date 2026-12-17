@@ -58,6 +58,7 @@ static_labels <- function(language) {
     add_entity = gettext("+ Entity"),
     zoom_in = gettext("Zoom in"),
     zoom_out = gettext("Zoom out"),
+    edge_labels = gettext("Show the labels of relationships"),
     view_yaml = gettext("View as YAML"),
     view_map = gettext("View as map"),
     help = gettext("Help"),

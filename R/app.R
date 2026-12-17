@@ -106,7 +106,11 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         id = "systemic-view",
         icon_button("systemic-zoom-in", "magnifying-glass-plus", labels$zoom_in),
         icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
-        icon_button("systemic-fit", "expand", labels$fit)
+        icon_button("systemic-fit", "expand", labels$fit),
+        shiny::tagAppendAttributes(
+          icon_button("systemic-edge-labels", "tag", labels$edge_labels),
+          `aria-pressed` = "true"
+        )
       ),
       shiny::tags$button(
         id = "systemic-view-as", type = "button", class = "btn btn-sm btn-outline-secondary",

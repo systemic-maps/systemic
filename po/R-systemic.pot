@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:32\n"
+"POT-Creation-Date: 2026-12-17 17:43\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -386,6 +386,9 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
+msgid "Show the labels of relationships"
+msgstr ""
+
 msgid "View as YAML"
 msgstr ""
 
@@ -524,7 +527,7 @@ msgstr ""
 msgid "Find your way"
 msgstr ""
 
-msgid "Zoom in, zoom out, or show the whole map."
+msgid "Zoom in, zoom out, show the whole map, or hide the labels of relationships."
 msgstr ""
 
 msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to, and say why things changed. Restoring one never loses the others."

@@ -124,6 +124,8 @@
 .systemic-unsaved { color: #b35309; }
 #size { flex: none; }
 #systemic-view { display: flex; gap: 0.25rem; }
+#systemic-edge-labels[aria-pressed="true"] { background: #e9ecef; }
+#systemic-edge-labels[aria-pressed="false"] { opacity: 0.5; }
 .driver-popover { max-width: 340px; }
 #systemic-tour-target { position: absolute; }
 .driver-popover.systemic-tour-end { max-width: 420px; width: 420px; }
