@@ -66,8 +66,8 @@ as_hex <- function(color, default) {
 }
 
 # Every field that has no control of its own, and a way to add more.
-# A part of a form that folds, folded at first. `count` is how many items it has.
-# editor.js remembers the ones that are open, by `id`.
+# A part of a form that folds. `count` is how many items it has. editor.js knows
+# which ones are open at first, and remembers it, by `id`.
 fold <- function(id, title, ..., count = 0L) {
   shiny::tags$details(
     class = "systemic-fold", `data-fold` = id,
@@ -254,8 +254,8 @@ types_form <- function(x, template = default_systemplate()) {
         }
       )
     })
-    shiny::tagList(
-      shiny::h6(title),
+    fold(
+      section, title, count = length(forms),
       shiny::div(class = "systemic-types", forms),
       shiny::div(
         class = "systemic-add-type", `data-section` = section,
@@ -267,8 +267,7 @@ types_form <- function(x, template = default_systemplate()) {
       )
     )
   }
-  shiny::div(
-    class = "systemic-form",
+  shiny::tagList(
     group("entityTypes", gettext("Entity types"), c(fillcolor = gettext("Fill"), fontcolor = gettext("Text"), pencolor = gettext("Border"))),
     group("relationshipTypes", gettext("Relationship types"), c(pencolor = gettext("Line"), fontcolor = gettext("Text")))
   )
@@ -309,7 +308,8 @@ contrast_note <- function(colors) {
   )
 }
 
-project_form <- function(x) {
+# `types` is the form of the types.
+project_form <- function(x, types = NULL) {
   control <- function(field, label) {
     field_control("metadata", field, x$metadata[[field]], label)
   }
@@ -332,6 +332,7 @@ project_form <- function(x) {
         project_repositories = repositories_form(x$metadata[[field]])
       )
     }),
+    types,
     other_fields(x$metadata, "metadata", c(
       "project_title", "project_url", "project_version", "project_id", lists
     ), folds = TRUE)

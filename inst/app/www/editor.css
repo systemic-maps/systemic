@@ -87,7 +87,7 @@
 .systemic-add-field, .systemic-add-type, .systemic-add-version, .systemic-add-listed { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
 .systemic-ends { padding: 0.5rem; border-radius: 4px; background: #f1f3f5; }
 .systemic-ends span { color: #e8590c; font-weight: 700; padding: 0 0.3rem; }
-.systemic-types { border: 1px solid #dee2e6; border-radius: 6px; overflow: hidden; }
+.systemic-types { border: 1px solid #dee2e6; border-radius: 6px; overflow: hidden auto; max-height: max(18rem, 35vh); }
 .systemic-types:empty { display: none; }
 .systemic-type { padding: 0 0.6rem; }
 .systemic-type + .systemic-type { border-top: 1px solid #dee2e6; }
