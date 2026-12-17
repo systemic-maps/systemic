@@ -102,8 +102,6 @@
 .systemic-listed-name:empty::before { content: attr(data-empty); color: #6c757d; font-style: italic; }
 .systemic-listed-link { margin-left: 0.5rem; color: #6c757d; font-size: 0.75rem; }
 .systemic-listed .systemic-row { margin: 0.3rem 0.6rem 0.6rem; }
-.systemic-listed summary i { margin: 0 0.35rem 0 0.1rem; color: #6c757d; }
-.systemic-list[data-field="project_repositories"] { padding-left: 0.75rem; }
 .systemic-remove-listed { position: absolute; top: 0.45rem; right: 0.6rem; }
 .systemic-check { margin-bottom: 0.5rem; padding: 0.5rem; border-left: 3px solid #ffc107; background: #fff9e6; }
 .systemic-check.error { border-color: #dc3545; background: #fdecee; }

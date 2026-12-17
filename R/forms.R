@@ -386,14 +386,13 @@ repositories_form <- function(repositories) {
     shown = "repo_url",
     empty = gettext("No label"),
     remove = gettext("Remove repository"),
-    add = gettext("Label of the new repository"),
-    icon = shiny::icon("box-archive")
+    add = gettext("Label of the new repository")
   )
 }
 
 # One line for each item, that opens to show its `fields`. The line has the name
 # of the item, and the field `shown`.
-listed_form <- function(items, field, title, fields, shown, empty, remove, add, icon = NULL) {
+listed_form <- function(items, field, title, fields, shown, empty, remove, add) {
   name_field <- project_lists[[field]]
   shiny::div(
     class = "systemic-list", `data-field` = field,
@@ -409,7 +408,6 @@ listed_form <- function(items, field, title, fields, shown, empty, remove, add, 
         # editor.js updates the line when the fields change.
         shiny::tags$details(
           shiny::tags$summary(
-            icon,
             shiny::span(
               class = "systemic-listed-name", `data-shows` = name_field, `data-empty` = empty, name
             ),
