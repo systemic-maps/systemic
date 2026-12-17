@@ -561,6 +561,14 @@ $(function () {
     send('type_add', { section: box.dataset.section, id: box.querySelector('input').value });
   }
 
+  $(document).on('change', '.systemic-person .systemic-field', function () {
+    const shown = this.closest('.systemic-person')
+      .querySelector('[data-shows="' + this.dataset.field + '"]');
+    if (shown) {
+      shown.textContent = this.value;
+    }
+  });
+
   // The form is drawn again with the new person. The focus goes back to the
   // box, to add the next one.
   function addPerson(box) {

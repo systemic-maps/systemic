@@ -287,20 +287,33 @@ contributors_form <- function(people) {
       name <- as_text(person$person_name)
       remove <- if (nzchar(name)) gettextf("Remove %s", name) else gettext("Remove contributor")
       shiny::div(
-        class = "systemic-person", role = "group", `aria-label` = name,
+        class = "systemic-person",
+        # editor.js updates the line when the fields change.
+        shiny::tags$details(
+          shiny::tags$summary(
+            shiny::span(
+              class = "systemic-person-name", `data-shows` = "person_name",
+              `data-empty` = gettext("No name"), name
+            ),
+            shiny::span(
+              class = "systemic-person-link", `data-shows` = "person_url",
+              as_text(person$person_url)
+            )
+          ),
+          field_control(path, "person_name", person$person_name, gettext("Name")),
+          field_control(
+            path, "person_url", person$person_url, gettext("Link"),
+            placeholder = "https://orcid.org/..."
+          ),
+          field_control(path, "person_id", person$person_id, gettext("Identifier")),
+          lapply(setdiff(names(person), known), function(field) {
+            field_control(path, field, person[[field]], removable = TRUE)
+          })
+        ),
         shiny::tags$button(
           type = "button", class = "systemic-remove-field systemic-remove-person",
           title = remove, `aria-label` = remove, `data-index` = i, "\u00d7"
-        ),
-        field_control(path, "person_name", person$person_name, gettext("Name")),
-        field_control(
-          path, "person_url", person$person_url, gettext("Link"),
-          placeholder = "https://orcid.org/..."
-        ),
-        field_control(path, "person_id", person$person_id, gettext("Identifier")),
-        lapply(setdiff(names(person), known), function(field) {
-          field_control(path, field, person[[field]], removable = TRUE)
-        })
+        )
       )
     }),
     shiny::div(

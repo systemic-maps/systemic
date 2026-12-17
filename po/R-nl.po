@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 15:40\n"
+"POT-Creation-Date: 2026-12-17 15:48\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -216,6 +216,9 @@ msgstr "Bijdragers"
 
 msgid "Remove contributor"
 msgstr "Bijdrager verwijderen"
+
+msgid "No name"
+msgstr "Geen naam"
 
 msgid "Name"
 msgstr "Naam"

@@ -42,6 +42,13 @@ test_that("the form shows every field of a contributor", {
   expect_no_match(html, 'data-field="project_contributors"')
 })
 
+test_that("a contributor is a line that opens", {
+  x <- add_contributor(example, "Ann")
+  html <- as.character(project_form(x))
+  expect_length(gregexpr("<details>", html, fixed = TRUE)[[1]], 3)
+  expect_match(html, '<span class="systemic-person-name"[^>]*>Ann</span>')
+})
+
 test_that("the app edits contributors, and the file keeps them", {
   shiny::testServer(app_server(function() read_document(example_systemic())), {
     session$setInputs(map_ready = "en")

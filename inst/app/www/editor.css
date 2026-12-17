@@ -44,9 +44,15 @@
 .systemic-ends span { color: #e8590c; font-weight: 700; padding: 0 0.3rem; }
 .systemic-type { margin-bottom: 0.75rem; padding: 0.6rem; border: 1px solid #dee2e6; border-radius: 6px; }
 .systemic-colors { display: flex; gap: 1rem; }
-.systemic-person { position: relative; margin-bottom: 0.75rem; padding: 0.6rem; border: 1px solid #dee2e6; border-radius: 6px; }
-.systemic-remove-person { position: absolute; top: 0.4rem; right: 0.6rem; }
-.systemic-person .systemic-row:last-child { margin-bottom: 0; }
+.systemic-person { position: relative; border: 1px solid #dee2e6; border-bottom: 0; }
+.systemic-person:first-of-type { border-radius: 6px 6px 0 0; }
+.systemic-person:nth-last-of-type(2) { border-bottom: 1px solid #dee2e6; }
+.systemic-person summary { padding: 0.35rem 2rem 0.35rem 0.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-person summary:hover { background: #e9ecef; }
+.systemic-person-name:empty::before { content: attr(data-empty); color: #6c757d; font-style: italic; }
+.systemic-person-link { margin-left: 0.5rem; color: #6c757d; font-size: 0.75rem; }
+.systemic-person .systemic-row { margin: 0.3rem 0.6rem 0.6rem; }
+.systemic-remove-person { position: absolute; top: 0.45rem; right: 0.6rem; }
 .systemic-check { margin-bottom: 0.5rem; padding: 0.5rem; border-left: 3px solid #ffc107; background: #fff9e6; }
 .systemic-check.error { border-color: #dc3545; background: #fdecee; }
 .systemic-check code { margin-left: 0.5rem; }
