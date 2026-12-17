@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:45\n"
+"POT-Creation-Date: 2026-12-17 17:51\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -274,6 +274,15 @@ msgstr "Repository verwijderen"
 msgid "Label of the new repository"
 msgstr "Label van de nieuwe repository"
 
+msgid "Earlier version"
+msgstr "Eerdere versie"
+
+msgid "Later version"
+msgstr "Latere versie"
+
+msgid "Back to the current map"
+msgstr "Terug naar de huidige kaart"
+
 msgid "There are changes since the last version."
 msgstr "Er zijn wijzigingen sinds de laatste versie."
 
@@ -291,6 +300,9 @@ msgstr "Vastleggen"
 
 msgid "Ask before removing, and why"
 msgstr "Vragen vóór het verwijderen, en waarom"
+
+msgid "View"
+msgstr "Bekijken"
 
 msgid "Restore"
 msgstr "Herstellen"

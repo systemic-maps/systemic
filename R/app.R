@@ -165,6 +165,7 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         # Over the map, which keeps its size and place.
         shiny::div(
           id = "systemic-yaml", hidden = NA,
+          shiny::uiOutput("version_bar"),
           bslib::input_code_editor("yaml", language = "yaml", read_only = TRUE, height = "100%")
         ),
         # Also over the map. The tabs, on the other side, are about the whole map.
@@ -230,6 +231,8 @@ app_server <- function(open, templates = find_systemplates()) {
     # record.
     recorded <- shiny::reactiveVal(NULL)
     selected <- shiny::reactiveVal(NULL)
+    # The number of the version in the YAML view, or NULL for the current map.
+    viewed <- shiny::reactiveVal(NULL)
     # Forms are rendered again when this changes, not at each edit, so that
     # the field being edited keeps the focus.
     forms <- shiny::reactiveVal(0L)
@@ -377,6 +380,7 @@ app_server <- function(open, templates = find_systemplates()) {
 
     show_map <- function(x) {
       map(x)
+      viewed(NULL)
       selected(NULL)
       forms(forms() + 1L)
       send_map(reset = TRUE)
@@ -764,8 +768,30 @@ app_server <- function(open, templates = find_systemplates()) {
     output$status <- shiny::renderUI(localized(
       status_text(shiny::req(saved()), unsaved(), unsaved_changes())
     ))
+    viewed_index <- shiny::reactive({
+      numbers <- vapply(versions(), function(version) as.integer(version$version), integer(1))
+      index <- match(viewed(), numbers)
+      if (length(index) == 1L && !is.na(index)) index
+    })
+    shiny::observeEvent(input$version_view, {
+      number <- suppressWarnings(as.integer(input$version_view))
+      viewed(if (!is.na(number)) number)
+    })
+    shiny::observeEvent(input$yaml_view, if (!input$yaml_view) viewed(NULL))
+    output$version_bar <- shiny::renderUI(localized({
+      if (!is.null(viewed_index())) version_bar(versions(), viewed_index())
+    }))
+    shiny::outputOptions(output, "version_bar", suspendWhenHidden = FALSE)
     shiny::observe({
       shiny::req(input$yaml_view, map())
+      if (!is.null(viewed_index())) {
+        diff <- version_diff(versions(), viewed_index())
+        session$sendCustomMessage("systemic:yaml", list(
+          text = paste(diff$lines, collapse = "\n"), id = paste("version", viewed()),
+          marks = as.list(diff$marks)
+        ))
+        return()
+      }
       text <- format_systemic(map())
       item <- selected()
       session$sendCustomMessage("systemic:yaml", list(

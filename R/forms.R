@@ -464,6 +464,35 @@ listed_form <- function(items, field, title, fields, shown, empty, remove, add) 
 # `draft` is what was written for the next version: its message, and reasons.
 # `changes` is what it would have, from list_changes().
 # `ask` is whether the editor asks before an item is removed.
+# Above the YAML of a version, to go from one to the next.
+version_bar <- function(versions, index) {
+  version <- versions[[index]]
+  go <- function(to, text, title) {
+    exists <- to %in% seq_along(versions)
+    shiny::tags$button(
+      type = "button", class = "btn btn-sm btn-outline-secondary systemic-view-version",
+      title = title, `aria-label` = title, disabled = if (!exists) NA,
+      `data-version` = if (exists) versions[[to]]$version, text
+    )
+  }
+  shiny::div(
+    class = "systemic-version-bar",
+    go(index - 1L, "\u2039", gettext("Earlier version")),
+    go(index + 1L, "\u203a", gettext("Later version")),
+    shiny::div(
+      shiny::strong(paste0(version$version, ". ", version$message)),
+      shiny::div(
+        class = "systemic-help",
+        paste(c(format_date(version$date), format_changes(version$changes)), collapse = " \u00b7 ")
+      )
+    ),
+    shiny::tags$button(
+      type = "button", class = "btn btn-sm btn-primary systemic-view-version", `data-version` = "",
+      gettext("Back to the current map")
+    )
+  )
+}
+
 history_form <- function(versions, changed, changes = list(), draft = new_draft(), ask = TRUE) {
   last <- length(versions)
   shiny::div(
@@ -498,9 +527,16 @@ history_form <- function(versions, changed, changes = list(), draft = new_draft(
         class = "systemic-version",
         shiny::div(
           shiny::strong(paste0(version$version, ". ", version$message)),
-          if (i < last || changed) shiny::tags$button(
-            type = "button", class = "btn btn-sm btn-link systemic-restore",
-            `data-version` = version$version, gettext("Restore")
+          shiny::div(
+            class = "systemic-version-actions",
+            shiny::tags$button(
+              type = "button", class = "btn btn-sm btn-link systemic-view-version",
+              `data-version` = version$version, gettext("View")
+            ),
+            if (i < last || changed) shiny::tags$button(
+              type = "button", class = "btn btn-sm btn-link systemic-restore",
+              `data-version` = version$version, gettext("Restore")
+            )
           )
         ),
         shiny::div(class = "systemic-help", format_changes(version$changes)),

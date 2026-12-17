@@ -18,6 +18,8 @@
   from the Removed tab.
 * A button shows or hides the text of the map. Text that is hidden, or too small to
   read, shows when pointing at an entity or a relationship.
+* Earlier versions can be seen without restoring them: the YAML view shows a version
+  from the History tab, with what changed since the one before.
 * The editor is available in English and Dutch.
 * The Project tab has a form for the contributors and the repositories of the project.
 * The types are in the Project tab, after the contributors and the repositories. The

@@ -630,10 +630,17 @@ $(function () {
     lines.forEach(function (line, i) {
       line.classList.toggle('systemic-selected-line',
         Boolean(message.lines) && i + 1 >= message.lines[0] && i + 1 <= message.lines[1]);
+      line.classList.toggle('systemic-added-line', Boolean(message.marks) && message.marks[i] === '+');
+      line.classList.toggle('systemic-removed-line', Boolean(message.marks) && message.marks[i] === '-');
     });
+    const first = message.lines ? message.lines[0] - 1 :
+      (message.marks || []).findIndex(function (mark) { return mark; });
     // Not at each edit, only for another item.
-    if (message.lines && message.id !== yamlShown) {
-      const line = lines[message.lines[0] - 1];
+    if (message.marks && message.id !== yamlShown) {
+      scroller.scrollTop = 0;
+    }
+    if (lines[first] && message.id !== yamlShown) {
+      const line = lines[first];
       scroller.scrollTop += line.getBoundingClientRect().top -
         scroller.getBoundingClientRect().top - scroller.clientHeight / 4;
     }
@@ -979,6 +986,12 @@ $(function () {
     if (event.key === 'Enter') {
       recordVersion(this.parentElement);
     }
+  });
+  $(document).on('click', '.systemic-view-version', function () {
+    if (!yamlView) {
+      viewAsYaml(true);
+    }
+    send('version_view', this.dataset.version);
   });
   $(document).on('click', '.systemic-restore', function () {
     send('version_restore', this.dataset.version);

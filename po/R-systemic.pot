@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:45\n"
+"POT-Creation-Date: 2026-12-17 17:51\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -275,6 +275,15 @@ msgstr ""
 msgid "Label of the new repository"
 msgstr ""
 
+msgid "Earlier version"
+msgstr ""
+
+msgid "Later version"
+msgstr ""
+
+msgid "Back to the current map"
+msgstr ""
+
 msgid "There are changes since the last version."
 msgstr ""
 
@@ -291,6 +300,9 @@ msgid "Record"
 msgstr ""
 
 msgid "Ask before removing, and why"
+msgstr ""
+
+msgid "View"
 msgstr ""
 
 msgid "Restore"
