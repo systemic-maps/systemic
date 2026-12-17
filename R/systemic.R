@@ -2,7 +2,8 @@
 #'
 #' `read_systemic()` reads the `SYSTEMIC` node of a YAML file as a nested
 #' list that mirrors the file, so that fields unknown to this package are
-#' kept. `write_systemic()` writes it back. YAML comments are not preserved.
+#' kept. `write_systemic()` writes it back, with any other node that was next to
+#' `SYSTEMIC` in the file. YAML comments are not preserved.
 #'
 #' Use [systemic_tables()] to get entities, relationships, etc. as tibbles.
 #'
@@ -32,6 +33,7 @@ parse_systemic <- function(text, file) {
       gettext("{.file {file}} is not a SYSTEMIC file: it has no {.field SYSTEMIC} node.")
     )
   }
+  nodes <- data
   data <- data[["SYSTEMIC"]]
 
   for (section in intersect(names(item_prefixes), names(data))) {
@@ -43,7 +45,14 @@ parse_systemic <- function(text, file) {
     }
   }
 
-  structure(data, class = "systemic")
+  x <- structure(data, class = "systemic")
+  # What is next to the map is not ours, but is written back. The map itself is
+  # left empty here: it only marks the place.
+  if (length(nodes) > 1L) {
+    nodes[["SYSTEMIC"]] <- list()
+    attr(x, "nodes") <- nodes
+  }
+  x
 }
 
 #' @rdname read_systemic
@@ -56,7 +65,10 @@ write_systemic <- function(x, file) {
 }
 
 format_systemic <- function(x) {
-  yaml_format(list(SYSTEMIC = unclass(x)))
+  nodes <- attr(x, "nodes")
+  attr(x, "nodes") <- NULL
+  nodes[["SYSTEMIC"]] <- unclass(x)
+  yaml_format(nodes)
 }
 
 #' A SYSTEMIC map as tibbles

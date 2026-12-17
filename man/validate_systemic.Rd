@@ -15,8 +15,9 @@ A tibble with one row per problem, and columns \code{severity}
 }
 \description{
 Missing, malformed or duplicated identifiers, and relationships to
-entities that do not exist are errors. References to types or levels that
-are not defined are warnings.
+entities that do not exist are errors. So are relationships that have the
+identifier of an entity. References to types or levels that are not defined
+are warnings.
 }
 \examples{
 validate_systemic(read_systemic(example_systemic()))

@@ -2,8 +2,9 @@
 
 * `run_systemic()` launches an editor for SYSTEMIC maps.
 * `read_systemic()` returns the content of the file as is, so that `write_systemic()`
-  loses nothing but comments. Use `systemic_tables()` for tibbles.
-* `validate_systemic()` checks identifiers and references.
+  loses nothing but comments, not even what is next to the `SYSTEMIC` node. Use `systemic_tables()` for tibbles.
+* `validate_systemic()` checks identifiers and references, and reports relationships
+  that have the identifier of an entity, as they cannot be drawn.
 * The place of an entity on the map is in `entity_layout` (provisional). It was
   `entity_position`, too close to `entity_positions` in the standard, which is what
   people think of an entity. The old name is not read anymore.
