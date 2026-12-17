@@ -17,7 +17,7 @@
   and can be restored, with or without their relationships, or deleted permanently
   from the Removed tab.
 * The editor is available in English and Dutch.
-* The Project tab has a form for the contributors of the project.
+* The Project tab has a form for the contributors and the repositories of the project.
 * The text of entities is always readable on their fill.
 * Each type is on one line, with its colors. It opens to be edited.
 * Colors have the names of the draft of the standard: `fontcolor` for text, and

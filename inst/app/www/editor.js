@@ -752,7 +752,7 @@ $(function () {
     });
   });
 
-  $(document).on('click', '.systemic-remove-field:not(.systemic-remove-person)', function () {
+  $(document).on('click', '.systemic-remove-field:not(.systemic-remove-listed)', function () {
     send('field_edit', {
       path: JSON.parse(this.dataset.path),
       field: this.dataset.field,
@@ -825,38 +825,42 @@ $(function () {
     send('type_add', { section: box.dataset.section, id: id });
   }
 
-  $(document).on('change', '.systemic-person .systemic-field', function () {
-    const shown = this.closest('.systemic-person')
+  $(document).on('change', '.systemic-listed .systemic-field', function () {
+    const shown = this.closest('.systemic-listed')
       .querySelector('[data-shows="' + this.dataset.field + '"]');
     if (shown) {
       shown.textContent = this.value;
     }
   });
 
-  // The form is drawn again with the new person. The focus goes back to the
-  // box, to add the next one.
-  function addPerson(box) {
+  // The form is drawn again with the new item. The focus goes back to the box, to
+  // add the next one.
+  function addListed(box) {
     const name = box.querySelector('input').value;
+    const field = box.closest('.systemic-list').dataset.field;
     if (name.trim()) {
       $('#project').one('shiny:value', function () {
         setTimeout(function () {
-          document.querySelector('.systemic-add-person input').focus();
+          document.querySelector('.systemic-list[data-field="' + field + '"] .systemic-add-listed input').focus();
         });
       });
     }
-    send('contributor_add', name);
+    send('list_add', { field: field, name: name });
   }
 
-  $(document).on('click', '.systemic-add-person button', function () {
-    addPerson(this.parentElement);
+  $(document).on('click', '.systemic-add-listed button', function () {
+    addListed(this.parentElement);
   });
-  $(document).on('keydown', '.systemic-add-person input', function (event) {
+  $(document).on('keydown', '.systemic-add-listed input', function (event) {
     if (event.key === 'Enter') {
-      addPerson(this.parentElement);
+      addListed(this.parentElement);
     }
   });
-  $(document).on('click', '.systemic-remove-person', function () {
-    send('contributor_remove', this.dataset.index);
+  $(document).on('click', '.systemic-remove-listed', function () {
+    send('list_remove', {
+      field: this.closest('.systemic-list').dataset.field,
+      index: this.dataset.index
+    });
   });
 
   $(document).on('click', '.systemic-add-field button', function () {
