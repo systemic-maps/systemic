@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 15:21\n"
+"POT-Creation-Date: 2026-12-17 15:40\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -75,6 +75,9 @@ msgid "An identifier must be letters, digits and _, starting with a letter."
 msgstr ""
 
 msgid "{.val {id}} already exists."
+msgstr ""
+
+msgid "Give the contributor a name."
 msgstr ""
 
 msgid "Remove %s"
@@ -207,6 +210,24 @@ msgid "Project"
 msgstr ""
 
 msgid "Title"
+msgstr ""
+
+msgid "Contributors"
+msgstr ""
+
+msgid "Remove contributor"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Identifier"
+msgstr ""
+
+msgid "Name of the new contributor"
 msgstr ""
 
 msgid "There are changes since the last version."

@@ -39,11 +39,14 @@
 .systemic-restore { padding: 0; }
 .sidebar .nav-underline { gap: 0.65rem; font-size: 0.85rem; flex-wrap: nowrap; }
 .sidebar .nav-underline .nav-link { white-space: nowrap; }
-.systemic-add-field, .systemic-add-type, .systemic-add-version { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
+.systemic-add-field, .systemic-add-type, .systemic-add-version, .systemic-add-person { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
 .systemic-ends { padding: 0.5rem; border-radius: 4px; background: #f1f3f5; }
 .systemic-ends span { color: #e8590c; font-weight: 700; padding: 0 0.3rem; }
 .systemic-type { margin-bottom: 0.75rem; padding: 0.6rem; border: 1px solid #dee2e6; border-radius: 6px; }
 .systemic-colors { display: flex; gap: 1rem; }
+.systemic-person { position: relative; margin-bottom: 0.75rem; padding: 0.6rem; border: 1px solid #dee2e6; border-radius: 6px; }
+.systemic-remove-person { position: absolute; top: 0.4rem; right: 0.6rem; }
+.systemic-person .systemic-row:last-child { margin-bottom: 0; }
 .systemic-check { margin-bottom: 0.5rem; padding: 0.5rem; border-left: 3px solid #ffc107; background: #fff9e6; }
 .systemic-check.error { border-color: #dc3545; background: #fdecee; }
 .systemic-check code { margin-left: 0.5rem; }

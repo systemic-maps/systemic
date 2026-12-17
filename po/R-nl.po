@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 15:21\n"
+"POT-Creation-Date: 2026-12-17 15:40\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -75,6 +75,9 @@ msgstr "Een identifier mag alleen letters, cijfers en _ bevatten, en moet met ee
 
 msgid "{.val {id}} already exists."
 msgstr "{.val {id}} bestaat al."
+
+msgid "Give the contributor a name."
+msgstr "Geef de bijdrager een naam."
 
 msgid "Remove %s"
 msgstr "%s verwijderen"
@@ -207,6 +210,24 @@ msgstr "Project"
 
 msgid "Title"
 msgstr "Titel"
+
+msgid "Contributors"
+msgstr "Bijdragers"
+
+msgid "Remove contributor"
+msgstr "Bijdrager verwijderen"
+
+msgid "Name"
+msgstr "Naam"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "Identifier"
+msgstr "Identifier"
+
+msgid "Name of the new contributor"
+msgstr "Naam van de nieuwe bijdrager"
 
 msgid "There are changes since the last version."
 msgstr "Er zijn wijzigingen sinds de laatste versie."
