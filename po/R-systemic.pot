@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 15:21\n"
+"POT-Creation-Date: 2026-12-17 16:03\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -207,6 +207,15 @@ msgid "Project"
 msgstr ""
 
 msgid "Title"
+msgstr ""
+
+msgid "Link"
+msgstr ""
+
+msgid "Version"
+msgstr ""
+
+msgid "Identifier"
 msgstr ""
 
 msgid "There are changes since the last version."

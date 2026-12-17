@@ -258,11 +258,48 @@ contrast_note <- function(colors) {
 }
 
 project_form <- function(x) {
+  control <- function(field, label) {
+    field_control("metadata", field, x$metadata[[field]], label)
+  }
   shiny::div(
     class = "systemic-form",
     shiny::h6(gettext("Project")),
-    field_control("metadata", "project_title", x$metadata$project_title, gettext("Title")),
-    other_fields(x$metadata, "metadata", "project_title")
+    control("project_title", gettext("Title")),
+    control("project_url", gettext("Link")),
+    shiny::div(
+      class = "systemic-pair",
+      control("project_version", gettext("Version")),
+      control("project_id", gettext("Identifier"))
+    ),
+    other_fields(
+      x$metadata, "metadata",
+      c("project_title", "project_url", "project_version", "project_id")
+    )
+  )
+}
+
+# The project in the bar at the top. Only web addresses are links: a file can
+# come from anyone, and could have `javascript:`.
+project_heading <- function(metadata) {
+  # A version that is a number, 1.0, is not shown as 1.
+  text <- function(field) {
+    value <- metadata[[field]]
+    if (is.numeric(value) && length(value) == 1L) yaml_format(value) else as_text(value)
+  }
+  title <- text("project_title")
+  url <- trimws(text("project_url"))
+  version <- text("project_version")
+  id <- text("project_id")
+  if (grepl("^https?://[^[:space:]]+$", url, ignore.case = TRUE)) {
+    title <- shiny::tags$a(
+      href = url, target = "_blank", rel = "noopener noreferrer", title = url,
+      if (nzchar(title)) title else url
+    )
+  }
+  shiny::tagList(
+    shiny::span(class = "systemic-project-title", title),
+    if (nzchar(version)) shiny::span(class = "systemic-project-version", version),
+    if (nzchar(id)) shiny::code(id)
   )
 }
 

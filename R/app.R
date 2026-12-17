@@ -92,7 +92,7 @@ app_ui <- function(language = "en") {
         icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
         icon_button("systemic-fit", "expand", labels$fit)
       ),
-      shiny::div(class = "systemic-title", shiny::textOutput("title", inline = TRUE)),
+      shiny::div(class = "systemic-title", shiny::uiOutput("title", inline = TRUE)),
       do.call(menu, c(
         list(label("language")),
         unname(Map(
@@ -573,7 +573,7 @@ app_server <- function(open) {
 
     problems <- shiny::reactive(localized(validate_systemic(map())))
 
-    output$title <- shiny::renderText(as_text(map()$metadata$project_title))
+    output$title <- shiny::renderUI(project_heading(map()$metadata))
     output$size <- shiny::renderText(localized(
       format_changes(list(total = count_items(shiny::req(map()))))
     ))
