@@ -147,7 +147,6 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         bslib::navset_underline(
           id = "panel",
           bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
-          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
           bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
           bslib::nav_panel(
             shiny::uiOutput("removed_title", inline = TRUE),
@@ -742,15 +741,10 @@ app_server <- function(open, templates = find_systemplates()) {
     output$help <- shiny::renderUI(localized(selection_help()))
     shiny::outputOptions(output, "help", suspendWhenHidden = FALSE)
 
-    output$types <- shiny::renderUI(localized({
-      forms()
-      x <- shiny::isolate(map())
-      types_form(x, map_systemplate(x, templates))
-    }))
-
     output$project <- shiny::renderUI(localized({
       forms()
-      project_form(shiny::isolate(map()))
+      x <- shiny::isolate(map())
+      project_form(x, types_form(x, map_systemplate(x, templates)))
     }))
 
     # Views of the whole map ------------------------------------------------

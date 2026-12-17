@@ -789,36 +789,49 @@ $(function () {
     });
   });
 
-  // The types that are open, to open them again when the form is drawn again.
-  const openTypes = new Set();
+  // The form of the project is drawn again when something is added or removed.
+  // What was open, and how far the lists of types were scrolled, stays the same.
+  const openParts = new Set(['entityTypes', 'relationshipTypes']);
+  const scrolled = {};
+  let newType = null;
 
-  document.addEventListener('toggle', function (event) {
-    const type = event.target;
-    if (type.matches('.systemic-type') && type.isConnected) {
-      openTypes[type.open ? 'add' : 'delete'](type.dataset.type);
-    }
-  }, true); // toggle does not bubble
-
-  new MutationObserver(function () {
-    document.querySelectorAll('.systemic-type').forEach(function (type) {
-      type.open = openTypes.has(type.dataset.type);
-    });
-  }).observe(document.getElementById('types'), { childList: true });
-
-  // The parts of the project that are open, to open them again when the form is
-  // drawn again.
-  const openParts = new Set();
+  function partName(part) {
+    return part.dataset.fold || part.dataset.type;
+  }
 
   document.addEventListener('toggle', function (event) {
     const part = event.target;
-    if (part.matches('.systemic-fold') && part.isConnected) {
-      openParts[part.open ? 'add' : 'delete'](part.dataset.fold);
+    if (!part.matches('.systemic-fold, .systemic-type') || !part.isConnected) {
+      return;
     }
-  }, true);
+    if (!part.open) {
+      openParts.delete(partName(part));
+    } else if (!openParts.has(partName(part))) {
+      openParts.add(partName(part));
+      if (part.matches('.systemic-type')) {
+        part.scrollIntoView({ block: 'nearest' }); // it can open below the end of the list
+      }
+    }
+  }, true); // toggle does not bubble
+
+  document.addEventListener('scroll', function (event) {
+    if (event.target.matches && event.target.matches('.systemic-types')) {
+      scrolled[partName(event.target.closest('.systemic-fold'))] = event.target.scrollTop;
+    }
+  }, true); // neither does scroll
 
   new MutationObserver(function () {
-    document.querySelectorAll('.systemic-fold').forEach(function (part) {
-      part.open = openParts.has(part.dataset.fold);
+    document.querySelectorAll('#project .systemic-fold, #project .systemic-type').forEach(function (part) {
+      part.open = openParts.has(partName(part));
+    });
+    document.querySelectorAll('.systemic-types').forEach(function (types) {
+      types.scrollTop = scrolled[partName(types.closest('.systemic-fold'))] || 0;
+      types.querySelectorAll('.systemic-type').forEach(function (type) {
+        if (partName(type) === newType) {
+          newType = null;
+          type.scrollIntoView({ block: 'nearest' });
+        }
+      });
     });
   }).observe(document.getElementById('project'), { childList: true });
 
@@ -838,7 +851,8 @@ $(function () {
   // A new type opens, to be edited.
   function addType(box) {
     const id = box.querySelector('input').value.trim();
-    openTypes.add(box.dataset.section + ' ' + id);
+    newType = box.dataset.section + ' ' + id;
+    openParts.add(newType);
     send('type_add', { section: box.dataset.section, id: id });
   }
 

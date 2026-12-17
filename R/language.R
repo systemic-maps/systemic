@@ -62,7 +62,6 @@ static_labels <- function(language) {
     view_map = gettext("View as map"),
     help = gettext("Help"),
     deselect = gettext("Close"),
-    types = gettext("Types"),
     project = gettext("Project"),
     history = gettext("History"),
     tour = gettext("Tour"),

@@ -123,7 +123,7 @@ Not done yet:
 - **A copy of the template in `.sysmap` files**, as `systemplate.yml`. The file would then
   look the same for anyone, also years later. A `.systemic` file only names it.
 - **Fonts**, see below.
-- **A form to edit templates.** It could share the controls of the Types tab.
+- **A form to edit templates.** It could share the controls of the types.
 
 ## Fonts
 

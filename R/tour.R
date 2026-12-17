@@ -47,7 +47,7 @@ tour_steps <- function(own_map) {
     step(
       gettext("Types"),
       gettext("Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."),
-      element = sidebar, tab = "types"
+      element = sidebar, tab = "project"
     ),
     step(
       gettext("Add entities"),

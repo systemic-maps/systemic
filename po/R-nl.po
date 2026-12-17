@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:15\n"
+"POT-Creation-Date: 2026-12-17 17:32\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -397,9 +397,6 @@ msgstr "Help"
 msgid "Close"
 msgstr "Sluiten"
 
-msgid "Types"
-msgstr "Typen"
-
 msgid "History"
 msgstr "Geschiedenis"
 
@@ -507,6 +504,9 @@ msgstr "Een relatie"
 
 msgid "This arrow says that a small social network contributes to loneliness. Relationships can be selected and edited too."
 msgstr "Deze pijl geeft aan dat een klein sociaal netwerk bijdraagt aan eenzaamheid. Ook relaties kun je selecteren en bewerken."
+
+msgid "Types"
+msgstr "Typen"
 
 msgid "Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."
 msgstr "Typen bepalen de kleuren, lijnen en pijlen van entiteiten en relaties. Hier zijn psychologische constructen groen en omgevingscondities paars."
