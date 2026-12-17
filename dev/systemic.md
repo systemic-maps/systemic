@@ -6,7 +6,8 @@ SYSTEMIC is a Systematic YAML-based Standard for Targeted Explication, Monitorin
 Impact, and Co-creation. This package did not define it, and this is **not its
 specification**. It says what we understand of the standard, what the editor does
 with it, and where the two differ. For the file that holds the history of a map, see
-[sysmap.md](sysmap.md).
+[sysmap.md](sysmap.md), and for how maps look by default, see
+[systemplate.md](systemplate.md).
 
 The closest there is to a specification is an annotated draft by the authors of the
 standard. **We take it as the truth**: where the editor or the examples differ from it,
@@ -20,7 +21,7 @@ they are what has to change. Each statement here comes from one of these:
 | **A** | Added by this package. Provisional, and not part of the standard |
 | **?** | Our guess |
 
-It describes the editor with #2 and #5 to #8, which are ahead of `main`.
+It describes the editor with #2 and #5 to #9, which are ahead of `main`.
 
 ## Where the editor differs from the standard
 
@@ -30,7 +31,7 @@ not know, it keeps.
 | The standard | The editor |
 | --- | --- |
 | A justification for each entity and relationship | Reasons, in the `.sysmap` file only. See [To decide](#to-decide) |
-| `entity_positions` is what people think | `entity_position` is where the entity is drawn |
+| No place for where an entity is drawn | `entity_layout` |
 | Entities refer to clusters and sources | These references are not checked |
 
 ## Overview
@@ -114,7 +115,7 @@ entity refer to them.
 | `entity_status` | `new`, `updated` or `removed` | S |
 | `entity_discussion` | `entity_discussion_date`, and `entity_positions`: who thinks what | S |
 | `entity_decision` | `entity_justification`: why | S |
-| `entity_position` | `x` and `y` of its centre on the map. `y` goes down | A |
+| `entity_layout` | `x` and `y` of its centre on the map. `y` goes down | A |
 
 The status, the discussion and the decision document the co-creation.
 
@@ -152,7 +153,7 @@ Aesthetics are attributes of [Dot](https://graphviz.org/docs/nodes/), the langua
 of Graphviz (S). They come from several places. The last one that sets an attribute
 wins, and an attribute that is missing or null is inherited (S):
 
-1. the SYSTEMplate, outside of the file,
+1. the [SYSTEMplate](systemplate.md), outside of the file,
 2. `global_aesthetics`: `aesthetics_graph`, `aesthetics_node`, `aesthetics_edge`,
 3. the level,
 4. the cluster,
@@ -237,9 +238,8 @@ For the authors of the standard:
 3. **Status and iterations.** Is a status relative to the previous iteration? When
    does `new` end? Does `removed` mean that the item stays in the file, as the editor
    does?
-4. **`entity_position` and `entity_positions`.** Ours is a place, the other is what
-   people think. Suggestion: rename ours while few maps have it, for example to
-   `entity_layout`. Can it be in the standard?
+4. **`entity_layout`**, where an entity is drawn. Can it be in the standard? It was
+   `entity_position` at first, too close to `entity_positions`, what people think.
 5. **What is required**, and what is optional?
 6. **Levels.** Must the levels that entities use be defined?
 7. **Sources** of an entity or a relationship itself, rather than of its monitoring or
