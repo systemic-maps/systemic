@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:32\n"
+"POT-Creation-Date: 2026-12-17 17:45\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -385,6 +385,9 @@ msgstr "Inzoomen"
 msgid "Zoom out"
 msgstr "Uitzoomen"
 
+msgid "Show the text of the map"
+msgstr "De tekst van de kaart tonen"
+
 msgid "View as YAML"
 msgstr "Als YAML bekijken"
 
@@ -523,8 +526,8 @@ msgstr "Plaatst de entiteiten voor je, in een van de beschikbare indelingen. Hie
 msgid "Find your way"
 msgstr "Navigeren"
 
-msgid "Zoom in, zoom out, or show the whole map."
-msgstr "Zoom in, zoom uit, of toon de hele kaart."
+msgid "Zoom in, zoom out, show the whole map, or hide its text. Point at an entity or a relationship to read text that is hidden or small."
+msgstr "Zoom in, zoom uit, toon de hele kaart, of verberg de tekst. Wijs een entiteit of relatie aan om tekst te lezen die verborgen of klein is."
 
 msgid "The first version is the file as it was opened. Record others when you reach a point that you may want to come back to, and say why things changed. Restoring one never loses the others."
 msgstr "De eerste versie is het bestand zoals het werd geopend. Leg andere versies vast op een punt waarnaar je misschien wilt terugkeren, en geef aan waarom er dingen zijn veranderd. Bij het herstellen van een versie gaan de andere nooit verloren."
