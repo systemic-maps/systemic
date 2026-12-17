@@ -454,6 +454,9 @@ msgstr "Identifier wordt meer dan één keer gebruikt."
 msgid "Identifier must be letters, digits and _, starting with a letter."
 msgstr "Identifier mag alleen letters, cijfers en _ bevatten, en moet met een letter beginnen."
 
+msgid "An entity has the same identifier."
+msgstr "Een entiteit heeft dezelfde identifier."
+
 msgid "%s is missing."
 msgstr "%s ontbreekt."
 
