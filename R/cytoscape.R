@@ -1,10 +1,12 @@
-systemic_to_cytoscape <- function(x) {
+systemic_to_cytoscape <- function(x, template = default_systemplate()) {
+  x <- with_systemplate(x, template)
+  background <- cytoscape_value(x$global_aesthetics$aesthetics_graph$bgcolor, "bgcolor")
   list(
     elements = c(cytoscape_nodes(x), cytoscape_edges(x)),
     # The last style that sets a property wins. This is the order of the standard.
     style = c(
-      cytoscape_default_styles(),
-      cytoscape_global_styles(x),
+      cytoscape_default_styles(background),
+      cytoscape_global_styles(x, background),
       cytoscape_group_styles(x, "levels", "level", "level_aesthetics"),
       cytoscape_group_styles(x, "clusters", "cluster", "entity_cluster_aesthetics"),
       cytoscape_type_styles(x, "entityTypes", "node", node_aesthetics),
@@ -13,6 +15,7 @@ systemic_to_cytoscape <- function(x) {
       cytoscape_relationship_styles(x),
       cytoscape_selection_styles()
     ),
+    background = background,
     curved = identical(x$global_aesthetics$aesthetics_graph$splines, "curved")
   )
 }
@@ -124,6 +127,8 @@ cytoscape_value <- function(value, name) {
   )
   value <- as_text(value)
   if (value %in% names(known)) return(known[[value]])
+  # The font may not be on this computer.
+  if (name == "fontname") return(paste0(value, ", Helvetica Neue, Helvetica, sans-serif"))
   # Cytoscape.js ignores colors that have an alpha channel: leave it out.
   sub("^(#[0-9a-fA-F]{6})[0-9a-fA-F]{2}$", "\\1", value)
 }
@@ -148,7 +153,11 @@ cytoscape_node_style <- function(x, aesthetics, style) {
   style
 }
 
-cytoscape_global_styles <- function(x) {
+# The template is in the global aesthetics here, see with_systemplate(). The text
+# of relationships is on the background of the map.
+cytoscape_global_styles <- function(x, background) {
+  edge <- cytoscape_aesthetics(x$global_aesthetics$aesthetics_edge, edge_aesthetics)
+  edge[["color"]] <- readable_color(edge[["color"]], background)
   styles <- list(
     list(
       selector = "node",
@@ -158,7 +167,7 @@ cytoscape_global_styles <- function(x) {
     ),
     list(
       selector = "edge",
-      style = cytoscape_aesthetics(x$global_aesthetics$aesthetics_edge, edge_aesthetics)
+      style = edge
     )
   )
   Filter(function(style) length(style$style) > 0L, styles)
@@ -232,18 +241,13 @@ cytoscape_type_styles <- function(x, section, element, mapping) {
   Filter(function(style) length(style$style) > 0L, styles)
 }
 
-cytoscape_default_styles <- function() {
+# What a template cannot say.
+cytoscape_default_styles <- function(background) {
   list(
     list(
       selector = "node",
       style = list(
         "label" = "data(label)",
-        "shape" = "hexagon",
-        "background-color" = "#ffffff",
-        "border-color" = "#333333",
-        "border-width" = 1,
-        "color" = "#333333",
-        "font-size" = 13,
         "text-valign" = "center",
         "text-halign" = "center",
         "text-wrap" = "wrap",
@@ -256,8 +260,7 @@ cytoscape_default_styles <- function() {
       selector = "edge[label]",
       style = list(
         "label" = "data(label)",
-        "font-size" = 11,
-        "text-background-color" = "#f8f9fa",
+        "text-background-color" = background,
         "text-background-opacity" = 1,
         "text-background-padding" = 2
       )
@@ -265,10 +268,6 @@ cytoscape_default_styles <- function() {
     list(
       selector = "edge",
       style = list(
-        "width" = 2,
-        "line-color" = "#777777",
-        "target-arrow-color" = "#777777",
-        "target-arrow-shape" = "triangle",
         "curve-style" = "bezier",
         "arrow-scale" = 1.2
       )

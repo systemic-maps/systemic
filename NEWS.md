@@ -13,6 +13,11 @@
 * The text of entities is always readable on their fill.
 * Colors have the names of the draft of the standard: `fontcolor` for text, and
   `pencolor` for borders and lines. `fgcolor` and `color` are not drawn anymore.
+* A SYSTEMplate says how maps look when they do not say it themselves. The Template
+  menu chooses the one of the map, if any. The map keeps its identifier (provisional).
+  `run_systemic(systemplates = )` adds those of a folder. The fonts of templates are
+  not loaded yet.
+* The background of the map is the `bgcolor` of its `aesthetics_graph`.
 * The aesthetics of levels, clusters, entities and relationships are drawn, with the
   precedence of the standard.
 * A relationship without a label shows the label of its type, unless its

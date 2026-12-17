@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-14 09:58\n"
+"POT-Creation-Date: 2026-12-17 15:15\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -284,6 +284,12 @@ msgstr ""
 msgid "Grid"
 msgstr ""
 
+msgid "Template"
+msgstr ""
+
+msgid "None"
+msgstr ""
+
 msgid "Fit to window"
 msgstr ""
 
@@ -348,6 +354,18 @@ msgid "Untitled map"
 msgstr ""
 
 msgid "Causal relationship"
+msgstr ""
+
+msgid "{.file {file}} is not a SYSTEMplate: it has no {.field SYSTEMplate} node."
+msgstr ""
+
+msgid "The SYSTEMplate {.file {file}} has no {.field identifier}."
+msgstr ""
+
+msgid "The SYSTEMplate \"%s\" was not found, the default one is used."
+msgstr ""
+
+msgid "The map asks for version %s of the SYSTEMplate \"%s\", this is version %s."
 msgstr ""
 
 msgid "File {.file {file}} does not exist"
