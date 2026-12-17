@@ -76,7 +76,7 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("Files"),
-      gettext("Start a new map, open a file, or open one of the examples. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."),
+      gettext("Start a new map, open a file, or open the example. Save as .systemic for plain YAML, or as .sysmap to keep the history of the map too."),
       element = "#systemic-file"
     ),
     step(
