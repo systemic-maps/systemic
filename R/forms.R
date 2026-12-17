@@ -335,7 +335,7 @@ change_heading <- function(change) {
 change_form <- function(change, reasons) {
   connected <- length(change$connected)
   shiny::div(
-    class = "systemic-change-form",
+    class = paste("systemic-change-form", if (isFALSE(is.na(change$beside))) "systemic-beside"),
     change_heading(change),
     if (connected) shiny::div(
       class = "systemic-help", title = paste(change$connected, collapse = "\n"),

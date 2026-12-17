@@ -39,6 +39,7 @@
 .systemic-restore { padding: 0; }
 .systemic-changes { margin-bottom: 1rem; }
 .systemic-change-form { margin-bottom: 0.6rem; }
+.systemic-beside { margin-left: 1rem; }
 .systemic-why { field-sizing: content; min-height: 0; margin-top: 0.15rem; }
 .systemic-change { margin-right: 0.4rem; padding: 0 0.3rem; border-radius: 3px; background: #e9ecef; font-size: 0.7rem; }
 .systemic-change-added { background: #d3f9d8; }

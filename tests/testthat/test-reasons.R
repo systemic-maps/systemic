@@ -161,3 +161,22 @@ test_that("the question before a removal can be turned off, and on again", {
     expect_length(map()$relationships, 5)
   })
 })
+
+test_that("relationships are next to the entity that changed with them", {
+  x <- remove_item(initial, "entities", "literacy_86798xl7")
+  x <- add_entity(x, list(x = 0, y = 0), label = "Trust")$x
+  x <- add_relationship(x, "entity_01", id)$x
+  x <- add_relationship(x, "local_facilities_86797d86", id)$x
+  changes <- list_changes(initial, x)
+  expect_equal(
+    vapply(changes, `[[`, "", "id"), c("entity_01", "rel_08", "literacy_86798xl7", "rel_09")
+  )
+  expect_equal(
+    vapply(changes[c(2, 4)], `[[`, "", "beside"), c("entity_01", NA)
+  )
+
+  # So are the reasons of a version.
+  reasons <- set_reason(list(), "entities", "literacy_86798xl7", "removed", "b")
+  reasons <- set_reason(reasons, "relationships", "rel_08", "added", "a")
+  expect_equal(vapply(sort_reasons(reasons, initial, x), `[[`, "", "reason"), c("a", "b"))
+})

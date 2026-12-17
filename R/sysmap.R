@@ -56,7 +56,7 @@ record_version <- function(doc, message, text = format_systemic(doc$map), reason
     version = max(0L, numbers) + 1L,
     date = format(Sys.time(), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     message = message,
-    reasons = label_reasons(current_reasons(reasons, previous, doc$map), previous, doc$map),
+    reasons = label_reasons(sort_reasons(reasons, previous, doc$map), previous, doc$map),
     changes = count_changes(previous, doc$map),
     text = text
   )))

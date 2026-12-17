@@ -73,7 +73,8 @@ item_label <- function(x, section, id) {
 
 # The changes that can be given a reason, with their label. Relationships that
 # were removed with an entity are `connected` to it, and have no reason of
-# their own, unless one was given before.
+# their own, unless one was given before. The others come after the entity that
+# they are `beside`, if one of their ends changed too.
 list_changes <- function(old, new, reasons = list()) {
   in_section <- function(section) {
     ids <- compare_items(old, new, section)[explained_changes]
@@ -105,7 +106,33 @@ list_changes <- function(old, new, reasons = list()) {
     }
     change
   })
-  c(entities, relationships[is.na(with_entity)])
+  group_changes(entities, relationships[is.na(with_entity)], old, new)
+}
+
+group_changes <- function(entities, relationships, old, new) {
+  ids <- vapply(entities, `[[`, "", "id")
+  kinds <- vapply(entities, `[[`, "", "change")
+  relationships <- lapply(relationships, function(change) {
+    item <- get_at(if (change$change == "removed") old else new, c("relationships", change$id))
+    ends <- c(as_text(item$relationship_from), as_text(item$relationship_to))
+    # Rather an entity that changed in the same way.
+    change$beside <- c(
+      intersect(ends, ids[kinds == change$change]), intersect(ends, ids), NA_character_
+    )[1]
+    change
+  })
+  beside <- vapply(relationships, `[[`, "", "beside")
+  groups <- lapply(entities, function(entity) c(list(entity), relationships[beside %in% entity$id]))
+  c(unlist(groups, recursive = FALSE), relationships[is.na(beside)])
+}
+
+# In the order of list_changes(), without those that are not current.
+sort_reasons <- function(reasons, old, new) {
+  if (length(reasons) == 0L) return(list())
+  sorted <- lapply(list_changes(old, new, reasons), function(change) {
+    Find(function(reason) same_change(reason, change), reasons)
+  })
+  Filter(Negate(is.null), sorted)
 }
 
 change_name <- function(change) {
