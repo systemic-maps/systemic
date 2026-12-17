@@ -1,0 +1,19 @@
+project:
+  type: website
+  output-dir: _site
+  pre-render: bash builds.sh
+
+website:
+  title: "systemic"
+  navbar:
+    search: false
+    right:
+      - icon: github
+        href: https://github.com/systemic-maps/systemic
+        aria-label: The source of systemic on GitHub
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: false

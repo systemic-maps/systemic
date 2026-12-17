@@ -1,0 +1,4 @@
+.screenshot { border: 1px solid #dee2e6; border-radius: 8px; box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12); }
+.build { padding: 1rem 1.25rem; border: 1px solid #dee2e6; border-radius: 8px; }
+.build h3 { margin-top: 0; }
+.build code { font-size: 0.7rem; overflow-wrap: anywhere; white-space: normal; }

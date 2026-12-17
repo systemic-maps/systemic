@@ -1,0 +1,30 @@
+---
+title: "systemic"
+subtitle: "Create and edit SYSTEMIC system maps"
+description: "An editor for system maps in the SYSTEMIC format: entities, their relationships, and the discussions around them."
+---
+
+![The editor, with the example map about loneliness](screenshot.jpg){.screenshot fig-alt="The editor. On the left, the contributors, repositories and types of the project. On the right, a map where entities such as low literacy and a small social network contribute to loneliness, which leads to mental and physical health problems."}
+
+systemic draws system maps, and keeps them in files that follow SYSTEMIC, a standard based on YAML. It is a work in progress.
+
+## Download
+
+The desktop application has all it needs: there is nothing else to install.
+
+{{< include _builds.md >}}
+
+::: {.callout-warning title="Your computer will warn you about these files"}
+The applications are not signed with a certificate yet, so browsers and operating systems cannot tell who made them. Chrome may say that the file is dangerous, macOS blocks the application until it is allowed in System Settings > Privacy & Security, and Windows shows a warning. If you would rather not go past these warnings, use systemic from R.
+:::
+
+## Use it from R
+
+```r
+# install.packages("pak")
+pak::pak("systemic-maps/systemic")
+
+systemic::run_systemic()
+```
+
+The [README](https://github.com/systemic-maps/systemic#readme) says more about the editor, and about how to use maps in R. Questions and problems are welcome as [issues](https://github.com/systemic-maps/systemic/issues).

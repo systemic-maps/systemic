@@ -1,0 +1,6 @@
+/.quarto/
+/_site/
+/_builds.md
+/builds.log
+
+**/*.quarto_ipynb
