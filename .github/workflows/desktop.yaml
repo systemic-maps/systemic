@@ -1,5 +1,5 @@
 # Builds the editor as a desktop application, with R in it. The installers are
-# not signed: macOS and Windows warn about them.
+# not signed with a certificate: macOS and Windows warn about them.
 #
 # It runs on demand, with the "Run workflow" button, and for pull requests that
 # change how the application is built. The installers are the artifacts of the run.
@@ -26,6 +26,9 @@ jobs:
 
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      # The macOS application gets a signature without a certificate. By default
+      # it has none in pull requests, and macOS then says that it is damaged.
+      CSC_FOR_PULL_REQUEST: true
 
     steps:
       - uses: actions/checkout@v6
@@ -37,3 +40,10 @@ jobs:
           runtime-strategy: bundled
           destdir: desktop-build
           shinyelectron-source: any::shinyelectron
+
+      - name: Check the signature of the macOS application
+        if: runner.os == 'macOS'
+        run: |
+          app=$(find desktop-build -name systemic.app -maxdepth 5 | head -1)
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app"
