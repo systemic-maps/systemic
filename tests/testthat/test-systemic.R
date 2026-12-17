@@ -32,6 +32,35 @@ test_that("unusual values and unknown fields survive a round trip", {
   expect_match(format_systemic(x), "lat: 43.71023456789\n", fixed = TRUE)
 })
 
+test_that("what is next to the SYSTEMIC node is kept, in place", {
+  file <- withr::local_tempfile(fileext = ".systemic", lines = c(
+    "before: {a: no, b: ~}", "SYSTEMIC:", "  entities:", "    - entity_id: a",
+    "after:", "  - 1", "nothing: ~"
+  ))
+  x <- read_systemic(file)
+  expect_named(x, "entities")
+  expect_identical(roundtrip(x), x)
+
+  # Also after edits of all kinds, and in a .sysmap file.
+  x <- add_entity(x, list(x = 1, y = 2))$x
+  x <- set_field(x, c("entities", "a"), "entity_label", "A")
+  x <- set_field(x, c("entities", "a"), "entity_label", NULL, remove = TRUE)
+  x <- set_field(x, list(), "metadata", list(project_title = "T"))
+  x <- set_field(x, list(), "metadata", NULL, remove = TRUE)
+  x$entities <- x$entities[-1]
+  sysmap <- withr::local_tempfile(fileext = ".sysmap")
+  write_sysmap(record_version(list(map = x, versions = list()), "Edited"), sysmap)
+  doc <- read_document(sysmap)
+  for (text in list(format_systemic(doc$map), doc$versions[[1]]$text)) {
+    nodes <- yaml_parse(text)
+    expect_named(nodes, c("before", "SYSTEMIC", "after", "nothing"))
+    expect_identical(nodes$before, list(a = "no", b = NULL))
+    expect_identical(nodes$after, list(1L))
+    expect_length(nodes$SYSTEMIC$entities, 1)
+  }
+  expect_named(systemic_tables(x), "entities")
+})
+
 test_that("files that are not SYSTEMIC are rejected", {
   file <- withr::local_tempfile(lines = "a: 1")
   expect_error(read_systemic(file), "not a SYSTEMIC file")
