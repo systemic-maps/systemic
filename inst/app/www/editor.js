@@ -157,6 +157,18 @@ $(function () {
     }
   });
 
+  // Going from one item to another unselects the first, then selects the second.
+  // R only hears of the result.
+  let reporting = null;
+
+  function reportSelected() {
+    clearTimeout(reporting);
+    reporting = setTimeout(function () {
+      const selected = cy.elements(':selected').first();
+      send('map_select', selected.nonempty() ? selected.id() : '');
+    }, 0);
+  }
+
   cy.on('select unselect', function () {
     if (hovered && !hovered.selected()) {
       hovered = null;
@@ -165,41 +177,86 @@ $(function () {
     if (applying) {
       return;
     }
-    const selected = cy.elements(':selected').first();
-    send('map_select', selected.nonempty() ? selected.id() : '');
+    reportSelected();
   });
 
   cy.on('dragfree', 'node', function (event) {
     sendPositions(event.target);
   });
 
-  // What is selected is shown in the place of the tabs, and these come back as
-  // they were.
+  // What is selected is shown over the right of the map.
   const selectedPanel = document.getElementById('systemic-selected');
-  const tabs = document.getElementById('systemic-tabs');
   const deselectButton = document.getElementById('systemic-deselect');
-  let tabsScroll = 0;
 
   function deselect() {
     cy.elements(':selected').unselect();
-    send('map_select', '');
+    reportSelected();
   }
 
   Shiny.addCustomMessageHandler('systemic:selected', function (value) {
-    const scroller = tabs.parentElement;
-    if (value && selectedPanel.hidden) {
-      tabsScroll = scroller.scrollTop;
-    }
-    const closed = !value && !selectedPanel.hidden;
     selectedPanel.hidden = !value;
-    tabs.hidden = value;
     if (value) {
-      scroller.scrollTop = 0;
-    } else if (closed) {
-      $(tabs).trigger('shown'); // Shiny draws what changed while it was hidden
-      scroller.scrollTop = tabsScroll;
+      uncover(cy.elements(':selected').first());
+    } else {
+      moveBack();
     }
   });
+
+  // The map moves only if the panel would hide what is selected. It moves back
+  // when the panel is closed, unless the user moved it in the meantime.
+  let moved = null;
+  let movingTo = null;
+
+  function movePan(pan, duration) {
+    if (duration) {
+      movingTo = pan;
+      cy.animate({ pan: pan, duration: duration, complete: function () { movingTo = null; } });
+    } else {
+      cy.pan(pan);
+    }
+  }
+
+  // Goes to the end of a move right away. `cy.stop(true, true)` would do it later.
+  function endMove() {
+    if (movingTo) {
+      cy.stop(true);
+      cy.pan(movingTo);
+      movingTo = null;
+    }
+  }
+
+  function isWhereMoved() {
+    const pan = cy.pan();
+    return moved && cy.zoom() === moved.zoom &&
+      Math.abs(pan.x - moved.to.x) < 1 && Math.abs(pan.y - moved.to.y) < 1;
+  }
+
+  // For a relationship, both ends, as long as they fit at the left of the panel.
+  function uncover(element, duration = 200) {
+    endMove();
+    if (element.empty()) {
+      return;
+    }
+    const box = element.union(element.connectedNodes()).renderedBoundingBox();
+    const hidden = Math.min(
+      box.x2 + 40 - (cy.width() - selectedPanel.offsetWidth),
+      element.isNode() ? Infinity : box.x1 - 20
+    );
+    if (hidden > 0) {
+      const from = Object.assign({}, isWhereMoved() ? moved.from : cy.pan());
+      const to = { x: cy.pan().x - hidden, y: cy.pan().y };
+      moved = { from: from, to: to, zoom: cy.zoom() };
+      movePan(to, duration);
+    }
+  }
+
+  function moveBack() {
+    endMove();
+    if (isWhereMoved()) {
+      movePan(moved.from, 200);
+    }
+    moved = null;
+  }
 
   deselectButton.addEventListener('click', function () {
     deselect();
@@ -496,10 +553,19 @@ $(function () {
 
   function activeTab() {
     const link = document.querySelector('.systemic-sidebar .nav-link.active');
-    return link ? link.dataset.value : 'help';
+    return link ? link.dataset.value : 'project';
+  }
+
+  const tabsToggle = document.querySelector('.bslib-sidebar-layout > .collapse-toggle');
+
+  function tabsAreOpen() {
+    return tabsToggle.getAttribute('aria-expanded') === 'true';
   }
 
   function showTab(name) {
+    if (!tabsAreOpen()) {
+      tabsToggle.click();
+    }
     if (name !== activeTab()) {
       document.querySelector('.systemic-sidebar [data-value="' + name + '"]').click();
     }
@@ -510,6 +576,7 @@ $(function () {
   const tourButton = document.getElementById('systemic-tour');
   let touring = false;
   let tabBefore = null;
+  let tabsWereOpen = true;
 
   function labelTourButton() {
     tourButton.dataset.label = touring ? 'end_tour' : 'tour';
@@ -526,6 +593,9 @@ $(function () {
   Shiny.addCustomMessageHandler('systemic:touring', function (value) {
     if (touring && !value && tabBefore) {
       showTab(tabBefore);
+      if (!tabsWereOpen) {
+        tabsToggle.click();
+      }
     }
     touring = value;
     labelTourButton();
@@ -536,6 +606,7 @@ $(function () {
       viewAsYaml(false);
     }
     tabBefore = activeTab();
+    tabsWereOpen = tabsAreOpen();
 
     const guide = window.driver.js.driver({
       steps: steps.map(function (step, i) {
@@ -566,6 +637,9 @@ $(function () {
                 cy.elements(':selected').unselect();
                 item.select();
               }
+              // Now, so that the step points at where the item ends up.
+              selectedPanel.hidden = false;
+              uncover(item, 0);
               pointAt(item);
             }
             if (step.tab && step.tab !== 'selection') {
@@ -598,6 +672,7 @@ $(function () {
       [connectButton, 'connect'],
       [removeButton, 'remove'],
       [deselectButton, 'deselect'],
+      [document.getElementById('systemic-help'), 'help'],
       [document.getElementById('systemic-zoom-in'), 'zoom_in'],
       [document.getElementById('systemic-zoom-out'), 'zoom_out'],
       [document.getElementById('systemic-fit'), 'fit']

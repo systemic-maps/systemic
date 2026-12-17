@@ -108,6 +108,15 @@ app_ui <- function(language = "en") {
         id = "systemic-tour", type = "button",
         class = "btn btn-sm btn-outline-secondary", label("tour")
       ),
+      shiny::div(
+        class = "dropdown",
+        shiny::tags$button(
+          id = "systemic-help", type = "button", class = "btn btn-sm btn-outline-secondary",
+          `data-bs-toggle` = "dropdown", `aria-expanded` = "false",
+          title = labels$help, `aria-label` = labels$help, "?"
+        ),
+        shiny::div(class = "dropdown-menu dropdown-menu-end", shiny::uiOutput("help"))
+      ),
       shiny::div(class = "systemic-hidden", shiny::fileInput(
         "open_file", NULL,
         accept = c(".systemic", ".sysmap", ".yml", ".yaml")
@@ -118,28 +127,15 @@ app_ui <- function(language = "en") {
       border = FALSE,
       padding = 0,
       sidebar = bslib::sidebar(
-        position = "right", width = 440, open = "always", class = "systemic-sidebar",
-        # What is selected takes the place of the tabs, which are about the whole
-        # map. editor.js shows one or the other.
-        shiny::div(
-          id = "systemic-selected", hidden = NA,
-          shiny::tags$button(
-            id = "systemic-deselect", type = "button", class = "btn-close btn-sm"
-          ),
-          shiny::uiOutput("selection")
-        ),
-        shiny::div(
-          id = "systemic-tabs",
-          bslib::navset_underline(
-            id = "panel",
-            bslib::nav_panel(label("help"), value = "help", shiny::uiOutput("help")),
-            bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
-            bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
-            bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
-            bslib::nav_panel(
-              shiny::uiOutput("checks_title", inline = TRUE),
-              value = "checks", shiny::uiOutput("checks")
-            )
+        position = "left", width = 400, class = "systemic-sidebar",
+        bslib::navset_underline(
+          id = "panel",
+          bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
+          bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
+          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
+          bslib::nav_panel(
+            shiny::uiOutput("checks_title", inline = TRUE),
+            value = "checks", shiny::uiOutput("checks")
           )
         )
       ),
@@ -151,6 +147,12 @@ app_ui <- function(language = "en") {
         shiny::div(
           id = "systemic-yaml", hidden = NA,
           bslib::input_code_editor("yaml", language = "yaml", read_only = TRUE, height = "100%")
+        ),
+        # Also over the map. The tabs, on the other side, are about the whole map.
+        shiny::div(
+          id = "systemic-selected", hidden = NA,
+          shiny::tags$button(id = "systemic-deselect", type = "button", class = "btn-close"),
+          shiny::uiOutput("selection")
         )
       )
     ),
@@ -580,6 +582,7 @@ app_server <- function(open) {
     shiny::observe(session$sendCustomMessage("systemic:selected", !is.null(selected())))
 
     output$help <- shiny::renderUI(localized(selection_help()))
+    shiny::outputOptions(output, "help", suspendWhenHidden = FALSE)
 
     output$types <- shiny::renderUI(localized({
       forms()
