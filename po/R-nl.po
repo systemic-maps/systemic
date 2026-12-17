@@ -55,6 +55,9 @@ msgstr "Entiteit verwijderen?"
 msgid "Remove relationship?"
 msgstr "Relatie verwijderen?"
 
+msgid "It can be restored from the Removed tab."
+msgstr "Herstellen kan via het tabblad Verwijderd."
+
 msgid "Why? (optional)"
 msgstr "Waarom? (optioneel)"
 
@@ -64,11 +67,23 @@ msgstr "Niet meer vragen. Je kunt de reden nog opgeven in Geschiedenis."
 msgid "Remove"
 msgstr "Verwijderen"
 
+msgid "Delete permanently?"
+msgstr "Definitief verwijderen?"
+
+msgid "\"%s\" will no longer be in the map. Versions that were recorded before still have it."
+msgstr "\"%s\" staat dan niet meer in de kaart. Eerder vastgelegde versies bevatten het nog wel."
+
+msgid "Delete permanently"
+msgstr "Definitief verwijderen"
+
 msgid "Give the field a name."
 msgstr "Geef het veld een naam."
 
 msgid "There is already a field {.field {name}}."
 msgstr "Er is al een veld {.field {name}}."
+
+msgid "Removed"
+msgstr "Verwijderd"
 
 msgid "Checks"
 msgstr "Controles"
@@ -268,6 +283,18 @@ msgstr "Vragen vóór het verwijderen, en waarom"
 msgid "Restore"
 msgstr "Herstellen"
 
+msgid "These are not on the map anymore, but still in the file. To share the map without them, delete them permanently, and save as .systemic."
+msgstr "Deze staan niet meer op de kaart, maar nog wel in het bestand. Verwijder ze definitief en sla op als .systemic om de kaart zonder deze items te delen."
+
+msgid "Nothing is removed. What you remove from the map can be restored from here."
+msgstr "Er is niets verwijderd. Wat je van de kaart verwijdert, kun je hier herstellen."
+
+msgid "Restore with relationships"
+msgstr "Herstellen met relaties"
+
+msgid "Restore alone"
+msgstr "Zonder relaties herstellen"
+
 msgid "Why?"
 msgstr "Waarom?"
 
@@ -385,8 +412,8 @@ msgstr "Sleep naar een andere entiteit om ze te verbinden"
 msgid "Added"
 msgstr "Toegevoegd"
 
-msgid "Removed"
-msgstr "Verwijderd"
+msgid "Restored"
+msgstr "Hersteld"
 
 msgid "Edited"
 msgstr "Bewerkt"
@@ -580,6 +607,11 @@ msgid_plural "%d entities removed"
 msgstr[0] "%d entiteit verwijderd"
 msgstr[1] "%d entiteiten verwijderd"
 
+msgid "%d entity restored"
+msgid_plural "%d entities restored"
+msgstr[0] "%d entiteit hersteld"
+msgstr[1] "%d entiteiten hersteld"
+
 msgid "%d entity edited"
 msgid_plural "%d entities edited"
 msgstr[0] "%d entiteit bewerkt"
@@ -600,7 +632,17 @@ msgid_plural "%d relationships removed"
 msgstr[0] "%d relatie verwijderd"
 msgstr[1] "%d relaties verwijderd"
 
+msgid "%d relationship restored"
+msgid_plural "%d relationships restored"
+msgstr[0] "%d relatie hersteld"
+msgstr[1] "%d relaties hersteld"
+
 msgid "%d relationship edited"
 msgid_plural "%d relationships edited"
 msgstr[0] "%d relatie bewerkt"
 msgstr[1] "%d relaties bewerkt"
+
+msgid "%d removed item deleted permanently"
+msgid_plural "%d removed items deleted permanently"
+msgstr[0] "%d verwijderd item definitief verwijderd"
+msgstr[1] "%d verwijderde items definitief verwijderd"

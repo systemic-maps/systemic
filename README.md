@@ -36,6 +36,10 @@ run_systemic(example_systemic())  # or open a file
 - File \> Save writes the map to a SYSTEMIC file, with the position of
   each entity in `entity_layout` (provisional, not part of the SYSTEMIC
   standard yet). YAML comments are not kept.
+- Removed entities stay in the file, with `entity_status: removed`, and
+  can be restored from the Removed tab. Relationships have a similar
+  `relationship_status` (provisional). What was added since the last
+  version is deleted right away.
 
 The editor can also save a `.sysmap` file, which holds the map and its
 earlier versions, so that any of them can be restored. Each version has

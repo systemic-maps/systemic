@@ -1,5 +1,5 @@
 systemic_to_cytoscape <- function(x, template = default_systemplate()) {
-  x <- with_systemplate(x, template)
+  x <- with_systemplate(without_removed(x), template)
   background <- cytoscape_value(x$global_aesthetics$aesthetics_graph$bgcolor, "bgcolor")
   list(
     elements = c(cytoscape_nodes(x), cytoscape_edges(x)),

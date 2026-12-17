@@ -56,6 +56,9 @@ msgstr ""
 msgid "Remove relationship?"
 msgstr ""
 
+msgid "It can be restored from the Removed tab."
+msgstr ""
+
 msgid "Why? (optional)"
 msgstr ""
 
@@ -65,10 +68,22 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
+msgid "Delete permanently?"
+msgstr ""
+
+msgid "\"%s\" will no longer be in the map. Versions that were recorded before still have it."
+msgstr ""
+
+msgid "Delete permanently"
+msgstr ""
+
 msgid "Give the field a name."
 msgstr ""
 
 msgid "There is already a field {.field {name}}."
+msgstr ""
+
+msgid "Removed"
 msgstr ""
 
 msgid "Checks"
@@ -269,6 +284,18 @@ msgstr ""
 msgid "Restore"
 msgstr ""
 
+msgid "These are not on the map anymore, but still in the file. To share the map without them, delete them permanently, and save as .systemic."
+msgstr ""
+
+msgid "Nothing is removed. What you remove from the map can be restored from here."
+msgstr ""
+
+msgid "Restore with relationships"
+msgstr ""
+
+msgid "Restore alone"
+msgstr ""
+
 msgid "Why?"
 msgstr ""
 
@@ -386,7 +413,7 @@ msgstr ""
 msgid "Added"
 msgstr ""
 
-msgid "Removed"
+msgid "Restored"
 msgstr ""
 
 msgid "Edited"
@@ -581,6 +608,11 @@ msgid_plural "%d entities removed"
 msgstr[0]    ""
 msgstr[1]    ""
 
+msgid        "%d entity restored"
+msgid_plural "%d entities restored"
+msgstr[0]    ""
+msgstr[1]    ""
+
 msgid        "%d entity edited"
 msgid_plural "%d entities edited"
 msgstr[0]    ""
@@ -601,7 +633,17 @@ msgid_plural "%d relationships removed"
 msgstr[0]    ""
 msgstr[1]    ""
 
+msgid        "%d relationship restored"
+msgid_plural "%d relationships restored"
+msgstr[0]    ""
+msgstr[1]    ""
+
 msgid        "%d relationship edited"
 msgid_plural "%d relationships edited"
+msgstr[0]    ""
+msgstr[1]    ""
+
+msgid        "%d removed item deleted permanently"
+msgid_plural "%d removed items deleted permanently"
 msgstr[0]    ""
 msgstr[1]    ""

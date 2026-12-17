@@ -2,7 +2,7 @@
 # list of `section`, `id`, `change` and `reason`. See R/sysmap.R for how they
 # are saved.
 
-explained_changes <- c("added", "removed", "edited")
+explained_changes <- c("added", "removed", "restored", "edited")
 
 same_change <- function(a, b) {
   identical(a[c("section", "id", "change")], b[c("section", "id", "change")])
@@ -72,7 +72,7 @@ item_label <- function(x, section, id) {
 }
 
 # The changes that can be given a reason, with their label. Relationships that
-# were removed with an entity are `connected` to it, and have no reason of
+# were removed or restored with an entity are `connected` to it, and have no reason of
 # their own, unless one was given before. The others come after the entity that
 # they are `beside`, if one of their ends changed too.
 list_changes <- function(old, new, reasons = list()) {
@@ -91,19 +91,17 @@ list_changes <- function(old, new, reasons = list()) {
   entities <- in_section("entities")
   relationships <- in_section("relationships")
 
-  removed <- vapply(
-    Filter(function(change) change$change == "removed", entities), `[[`, "", "id"
-  )
   with_entity <- vapply(relationships, function(change) {
-    if (change$change != "removed" || nzchar(find_reason(reasons, change))) return(NA_character_)
-    item <- get_at(old, c("relationships", change$id))
-    intersect(c(as_text(item$relationship_from), as_text(item$relationship_to)), removed)[1]
+    moves <- change$change %in% c("removed", "restored")
+    if (!moves || nzchar(find_reason(reasons, change))) return(NA_character_)
+    item <- get_at(if (change$change == "removed") old else new, c("relationships", change$id))
+    ends <- c(as_text(item$relationship_from), as_text(item$relationship_to))
+    same <- Filter(function(entity) entity$change == change$change, entities)
+    intersect(ends, vapply(same, `[[`, "", "id"))[1]
   }, character(1))
 
   entities <- lapply(entities, function(change) {
-    if (change$change == "removed") {
-      change$connected <- vapply(relationships[with_entity %in% change$id], `[[`, "", "label")
-    }
+    change$connected <- vapply(relationships[with_entity %in% change$id], `[[`, "", "label")
     change
   })
   group_changes(entities, relationships[is.na(with_entity)], old, new)
@@ -139,6 +137,7 @@ change_name <- function(change) {
   switch(change,
     added = gettext("Added"),
     removed = gettext("Removed"),
+    restored = gettext("Restored"),
     edited = gettext("Edited"),
     change
   )

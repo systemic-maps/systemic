@@ -462,15 +462,63 @@ change_heading <- function(change) {
   )
 }
 
+# `removed` is from list_removed().
+removed_list <- function(removed) {
+  shiny::div(
+    class = "systemic-form",
+    shiny::p(class = "systemic-help", if (length(removed)) {
+      gettext("These are not on the map anymore, but still in the file. To share the map without them, delete them permanently, and save as .systemic.")
+    } else {
+      gettext("Nothing is removed. What you remove from the map can be restored from here.")
+    }),
+    lapply(removed, removed_form)
+  )
+}
+
+removed_form <- function(item) {
+  connected <- length(item$connected)
+  button <- function(class, label, ...) {
+    shiny::tags$button(
+      type = "button", class = paste("btn btn-sm btn-link", class),
+      `data-section` = item$section, `data-id` = item$id,
+      `aria-label` = paste0(label, ": ", item$label), ..., label
+    )
+  }
+  shiny::div(
+    class = "systemic-removed-item",
+    shiny::div(item$label),
+    if (nzchar(item$reason)) shiny::div(class = "systemic-reason-text", item$reason),
+    if (connected) connected_note(item$connected),
+    shiny::div(
+      class = "systemic-removed-buttons",
+      if (connected) {
+        shiny::tagList(
+          button("systemic-restore-item", gettext("Restore with relationships")),
+          button("systemic-restore-item", gettext("Restore alone"), `data-alone` = "true")
+        )
+      } else {
+        button("systemic-restore-item", gettext("Restore"))
+      },
+      button("systemic-delete-item text-danger", gettext("Delete permanently"))
+    )
+  )
+}
+
+connected_note <- function(labels) {
+  shiny::div(
+    class = "systemic-help", title = paste(labels, collapse = "\n"),
+    sprintf(
+      ngettext(length(labels), "With its %d relationship", "With its %d relationships"),
+      length(labels)
+    )
+  )
+}
+
 change_form <- function(change, reasons) {
-  connected <- length(change$connected)
   shiny::div(
     class = paste("systemic-change-form", if (isFALSE(is.na(change$beside))) "systemic-beside"),
     change_heading(change),
-    if (connected) shiny::div(
-      class = "systemic-help", title = paste(change$connected, collapse = "\n"),
-      sprintf(ngettext(connected, "With its %d relationship", "With its %d relationships"), connected)
-    ),
+    if (length(change$connected)) connected_note(change$connected),
     shiny::tags$textarea(
       class = "systemic-why form-control form-control-sm", rows = 1,
       `data-section` = change$section, `data-id` = change$id, `data-change` = change$change,

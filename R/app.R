@@ -148,7 +148,11 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
           id = "panel",
           bslib::nav_panel(label("project"), value = "project", shiny::uiOutput("project")),
           bslib::nav_panel(label("types"), value = "types", shiny::uiOutput("types")),
-          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history"))
+          bslib::nav_panel(label("history"), value = "history", shiny::uiOutput("history")),
+          bslib::nav_panel(
+            shiny::uiOutput("removed_title", inline = TRUE),
+            value = "removed", shiny::uiOutput("removed")
+          )
         )
       ),
       shiny::div(
@@ -229,6 +233,7 @@ app_server <- function(open, templates = find_systemplates()) {
     pending_removal <- NULL
     # Whether to ask before an item is removed. The browser remembers it.
     ask_removal <- shiny::reactiveVal(TRUE)
+    pending_deletion <- NULL
     # What was written for the next version, until it is recorded.
     draft <- shiny::reactiveVal(new_draft())
     # The state of the document when it was opened or saved: its map, its number
@@ -251,6 +256,9 @@ app_server <- function(open, templates = find_systemplates()) {
     update_map <- function(x, refresh = FALSE) {
       map(x)
       set_draft(reasons = current_reasons(draft()$reasons, recorded(), x))
+      # Its status can be edited too.
+      item <- selected()
+      if (!is.null(item) && !item$id %in% item_ids(without_removed(x), item$section)) selected(NULL)
       if (refresh) forms(forms() + 1L)
       send_map()
     }
@@ -561,11 +569,12 @@ app_server <- function(open, templates = find_systemplates()) {
 
     shiny::observeEvent(input$map_remove, attempt({
       id <- input$map_remove
-      if (id %in% item_ids(map(), "entities")) {
+      current <- without_removed(map())
+      if (id %in% item_ids(current, "entities")) {
         section <- "entities"
-        what <- as_text(get_at(map(), c(section, id))$entity_label)
-        connected <- length(map()$relationships) -
-          length(remove_item(map(), section, id)$relationships)
+        what <- as_text(get_at(current, c(section, id))$entity_label)
+        connected <- length(current$relationships) -
+          length(delete_item(current, section, id)$relationships)
         text <- sprintf(
           ngettext(
             connected,
@@ -575,7 +584,7 @@ app_server <- function(open, templates = find_systemplates()) {
           if (nzchar(what)) what else id, connected
         )
       } else {
-        shiny::req(id %in% item_ids(map(), "relationships"))
+        shiny::req(id %in% item_ids(current, "relationships"))
         section <- "relationships"
         text <- gettext("This relationship will be removed.")
       }
@@ -592,6 +601,7 @@ app_server <- function(open, templates = find_systemplates()) {
         # What was added since the last version leaves no trace in the history.
         if (id %in% item_ids(recorded(), section)) shiny::div(
           class = "systemic-why-removed",
+          shiny::p(class = "systemic-help", gettext("It can be restored from the Removed tab.")),
           shiny::textAreaInput("remove_reason", gettext("Why? (optional)"), rows = 2, width = "100%")
         ),
         shiny::div(class = "systemic-dont-ask", shiny::checkboxInput(
@@ -612,7 +622,7 @@ app_server <- function(open, templates = find_systemplates()) {
 
     remove_now <- function(section, id, reason = "") {
       selected(NULL)
-      update_map(remove_item(map(), section, id))
+      update_map(mark_removed(map(), section, id, recorded()))
       reasons <- set_reason(draft()$reasons, section, id, "removed", reason)
       set_draft(reasons = current_reasons(reasons, recorded(), map()))
       forms(forms() + 1L)
@@ -631,6 +641,42 @@ app_server <- function(open, templates = find_systemplates()) {
 
     # From the checkbox in History, or what the browser remembers.
     shiny::observeEvent(input$ask_removal, ask_removal(isTRUE(input$ask_removal)))
+
+    shiny::observeEvent(input$item_restore, attempt({
+      item <- input$item_restore
+      shiny::req(item$id %in% removed_ids(map(), item$section))
+      # The tab stays open, as there can be others to restore.
+      selected(list(section = item$section, id = item$id))
+      update_map(
+        restore_item(map(), item$section, item$id, recorded(), alone = isTRUE(item$alone)),
+        refresh = TRUE
+      )
+    }))
+
+    shiny::observeEvent(input$item_delete, attempt({
+      item <- input$item_delete
+      shiny::req(item$id %in% removed_ids(map(), item$section))
+      pending_deletion <<- item
+      shiny::showModal(shiny::modalDialog(
+        title = gettext("Delete permanently?"),
+        gettextf(
+          "\"%s\" will no longer be in the map. Versions that were recorded before still have it.",
+          item_label(map(), item$section, item$id)
+        ),
+        footer = shiny::tagList(
+          shiny::modalButton(gettext("Cancel")),
+          shiny::actionButton("confirm_delete", gettext("Delete permanently"), class = "btn-danger")
+        ),
+        easyClose = TRUE
+      ))
+    }))
+
+    shiny::observeEvent(input$confirm_delete, {
+      shiny::removeModal()
+      shiny::req(pending_deletion)
+      update_map(delete_item(map(), pending_deletion$section, pending_deletion$id), refresh = TRUE)
+      pending_deletion <<- NULL
+    })
 
     # Properties ------------------------------------------------------------
 
@@ -685,7 +731,7 @@ app_server <- function(open, templates = find_systemplates()) {
       forms()
       item <- selected()
       x <- shiny::isolate(map())
-      if (!is.null(item) && item$id %in% item_ids(x, item$section)) {
+      if (!is.null(item) && item$id %in% item_ids(without_removed(x), item$section)) {
         item_form(x, item$section, item$id)
       }
     }))
@@ -730,6 +776,15 @@ app_server <- function(open, templates = find_systemplates()) {
         lines = if (!is.null(item)) as.list(item_lines(text, item$section, item$id))
       ))
     })
+    removed <- shiny::reactive(list_removed(shiny::req(map()), versions(), draft()))
+    output$removed_title <- shiny::renderUI(localized({
+      n <- length(removed())
+      shiny::tagList(
+        gettext("Removed"), if (n > 0L) shiny::span(class = "badge text-bg-secondary", n)
+      )
+    }))
+    output$removed <- shiny::renderUI(localized(removed_list(removed())))
+    shiny::outputOptions(output, "removed_title", suspendWhenHidden = FALSE)
     output$checks_title <- shiny::renderUI(localized({
       n <- nrow(problems())
       error <- any(problems()$severity == "error")

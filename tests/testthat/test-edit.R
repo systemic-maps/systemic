@@ -36,10 +36,10 @@ test_that("entities and relationships are added and removed", {
   expect_equal(rel$id, "rel_08")
   expect_error(add_relationship(x, added$id, "nope"))
 
-  x <- remove_item(rel$x, "entities", added$id)
+  x <- delete_item(rel$x, "entities", added$id)
   expect_identical(x, example())
 
-  x <- remove_item(example(), "entities", "loneliness_86796mcc")
+  x <- delete_item(example(), "entities", "loneliness_86796mcc")
   expect_length(x$entities, 7)
   expect_length(x$relationships, 0)
 })

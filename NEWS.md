@@ -13,6 +13,9 @@
 * A version can say why each entity or relationship was added, removed or edited.
   The dialog that asks for it when an item is removed can be turned off.
   `.sysmap` files are now version 0.2. Files of version 0.1 can still be opened.
+* Removed entities and relationships stay in the file, with the status `removed`,
+  and can be restored, with or without their relationships, or deleted permanently
+  from the Removed tab.
 * The editor is available in English and Dutch.
 * The Project tab has a form for the contributors of the project.
 * The text of entities is always readable on their fill.

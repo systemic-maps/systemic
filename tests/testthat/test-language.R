@@ -19,7 +19,7 @@ test_that("messages are translated, only where asked", {
   expect_equal(static_labels("en")$file, "File")
   expect_equal(Sys.getenv("LANGUAGE"), "en")
 
-  x <- remove_item(read_systemic(example_systemic()), "entities", "loneliness_86796mcc")
+  x <- delete_item(read_systemic(example_systemic()), "entities", "loneliness_86796mcc")
   changes <- count_changes(read_systemic(example_systemic()), x)
   expect_equal(format_changes(changes), "1 entity removed, 7 relationships removed")
   expect_equal(with_language("nl", format_changes(changes)), "1 entiteit verwijderd, 7 relaties verwijderd")
