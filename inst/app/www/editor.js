@@ -805,20 +805,20 @@ $(function () {
     });
   }).observe(document.getElementById('types'), { childList: true });
 
-  // The parts of the project that are folded, to fold them again when the form is
+  // The parts of the project that are open, to open them again when the form is
   // drawn again.
-  const folded = new Set();
+  const openParts = new Set();
 
   document.addEventListener('toggle', function (event) {
     const part = event.target;
     if (part.matches('.systemic-fold') && part.isConnected) {
-      folded[part.open ? 'delete' : 'add'](part.dataset.fold);
+      openParts[part.open ? 'add' : 'delete'](part.dataset.fold);
     }
   }, true);
 
   new MutationObserver(function () {
     document.querySelectorAll('.systemic-fold').forEach(function (part) {
-      part.open = !folded.has(part.dataset.fold);
+      part.open = openParts.has(part.dataset.fold);
     });
   }).observe(document.getElementById('project'), { childList: true });
 

@@ -17,7 +17,7 @@ test_that("the parts of the project fold, and say how many items they have", {
   html <- as.character(project_form(x))
   parts <- regmatches(html, gregexpr('(?<=data-fold=")[^"]+', html, perl = TRUE))[[1]]
   expect_equal(parts, c("project", "project_contributors", "project_repositories", "others"))
-  expect_length(gregexpr("<details class=\"systemic-fold\"[^>]* open", html)[[1]], 4)
+  expect_no_match(html, "<details[^>]* open")
   counts <- regmatches(html, gregexpr('(?<=systemic-count">)[0-9]+', html, perl = TRUE))[[1]]
   expect_equal(counts, c("2", "1", "1"))
 

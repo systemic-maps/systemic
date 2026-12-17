@@ -66,11 +66,11 @@ as_hex <- function(color, default) {
 }
 
 # Every field that has no control of its own, and a way to add more.
-# A part of a form that folds, open at first. `count` is how many items it has.
-# editor.js remembers the ones that are folded, by `id`.
+# A part of a form that folds, folded at first. `count` is how many items it has.
+# editor.js remembers the ones that are open, by `id`.
 fold <- function(id, title, ..., count = 0L) {
   shiny::tags$details(
-    class = "systemic-fold", `data-fold` = id, open = NA,
+    class = "systemic-fold", `data-fold` = id,
     shiny::tags$summary(
       shiny::h6(title),
       if (count > 0L) shiny::span(class = "systemic-count", count)
