@@ -30,8 +30,14 @@ resolve_path <- function(x, path) {
     }
     path[[2]] <- index
   }
+  # People are known by their place: identifiers can be missing, or shared.
+  if (length(path) >= 3L && identical(as.character(path[1:2]), contributors_path)) {
+    path[[3]] <- as.integer(path[[3]])
+  }
   path
 }
+
+contributors_path <- c("metadata", "project_contributors")
 
 get_at <- function(x, path) {
   Reduce(function(x, key) x[[key]], resolve_path(x, path), unclass(x))
@@ -73,7 +79,7 @@ add_entity <- function(x, position, label = gettext("New entity")) {
   id <- new_id(x, "entity")
   entity <- list(entity_id = id, entity_label = label)
   entity$entity_type <- first_type(x, "entityTypes")
-  entity$entity_position <- as_position(position)
+  entity$entity_layout <- as_position(position)
   x$entities <- c(x$entities, list(entity))
   list(x = x, id = id)
 }
@@ -117,6 +123,20 @@ remove_item <- function(x, section, id) {
   x
 }
 
+add_contributor <- function(x, name) {
+  if (!nzchar(name)) cli::cli_abort(gettext("Give the contributor a name."))
+  people <- c(get_at(x, contributors_path), list(list(person_name = name)))
+  set_field(x, "metadata", "project_contributors", people)
+}
+
+# The field goes with the last contributor.
+remove_contributor <- function(x, index) {
+  people <- get_at(x, contributors_path)
+  stopifnot(index %in% seq_along(people))
+  people <- people[-index]
+  set_field(x, "metadata", "project_contributors", people, remove = length(people) == 0L)
+}
+
 as_position <- function(position) {
   list(x = round(as.numeric(position$x), 1), y = round(as.numeric(position$y), 1))
 }
@@ -125,7 +145,7 @@ as_position <- function(position) {
 set_positions <- function(x, positions) {
   ids <- item_ids(x, "entities")
   for (i in which(ids %in% names(positions))) {
-    x$entities[[i]]$entity_position <- as_position(positions[[ids[[i]]]])
+    x$entities[[i]]$entity_layout <- as_position(positions[[ids[[i]]]])
   }
   x
 }

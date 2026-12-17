@@ -10,10 +10,19 @@
 .systemic-brand { font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 1.25rem; }
 .systemic-bar .dropdown-menu { z-index: 1050; font-size: 0.875rem; }
 .systemic-title { flex: 1; text-align: right; color: #6c757d; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-project-title, .systemic-project-title a { color: #212529; }
+.systemic-project-version, .systemic-title code { margin-left: 0.5rem; color: #6c757d; font-size: 0.8rem; }
 .systemic-hidden { display: none; }
 
 .systemic-canvas { position: relative; width: 100%; height: 100%; min-height: 300px; overflow: hidden; background: #f8f9fa; }
 #systemic-map { position: absolute; inset: 0; }
+#systemic-yaml { position: absolute; inset: 0; z-index: 6; background: #fff; }
+#systemic-yaml[hidden] { display: none; }
+#systemic-yaml bslib-code-editor { height: 100%; }
+.systemic-selected-line { background: #fff3cd; }
+#systemic-view-as { white-space: nowrap; }
+#systemic-view-as i { margin-right: 0.3rem; }
+.systemic-bar [inert] { opacity: 0.35; }
 #systemic-tools { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
 
 .systemic-connect, .systemic-remove { position: absolute; padding: 0; border-radius: 50%; pointer-events: auto; }
@@ -26,11 +35,18 @@
 .systemic-form h6 { margin: 1rem 0 0.5rem; }
 .systemic-form code { color: #6c757d; overflow-wrap: anywhere; }
 .systemic-help { color: #6c757d; }
+#systemic-selected { position: absolute; top: 0; right: 0; bottom: 0; z-index: 7; width: 380px; max-width: 100%; padding: 0 1rem; overflow-y: auto; border-left: 1px solid #dee2e6; background: #f2f2f2; box-shadow: -2px 0 8px rgba(0, 0, 0, 0.08); }
+#systemic-selected[hidden] { display: none; }
+#systemic-deselect { position: absolute; top: 0.85rem; right: 1rem; z-index: 1; font-size: 0.7rem; }
+#systemic-selected .systemic-heading { margin-right: 1.75rem; }
+#help .systemic-form { width: 340px; padding: 0.5rem 1rem 0; }
 .systemic-heading { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .systemic-row { margin-bottom: 0.6rem; }
+.systemic-pair { display: flex; gap: 0.75rem; }
+.systemic-pair .systemic-row { flex: 1; min-width: 0; }
 .systemic-label { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.15rem; color: #495057; font-size: 0.8rem; }
 .systemic-kind { padding: 0 0.3rem; border-radius: 3px; background: #e9ecef; font-size: 0.65rem; }
-.systemic-yaml, #yaml { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75rem; }
+.systemic-yaml { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.75rem; }
 .systemic-remove-field { margin-left: auto; border: 0; background: none; color: #adb5bd; font-size: 1rem; line-height: 1; }
 .systemic-remove-field:hover { color: #b91c1c; }
 .systemic-others { border-top: 1px solid #dee2e6; margin-top: 1rem; }
@@ -56,21 +72,45 @@
 .systemic-ask .form-check-input { margin-right: 0.4rem; }
 .sidebar .nav-underline { gap: 0.65rem; font-size: 0.85rem; flex-wrap: nowrap; }
 .sidebar .nav-underline .nav-link { white-space: nowrap; }
-.systemic-add-field, .systemic-add-type, .systemic-add-version { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
+/* The tabs stay next to the button that closes them, also when scrolling. */
+.bslib-sidebar-layout > .systemic-sidebar > .sidebar-content { padding-top: 0; }
+.systemic-sidebar .nav-underline { position: sticky; top: 0; z-index: 2; margin: 0 -1rem; padding: 0.375rem 3rem 0.25rem 1rem; background: #f2f2f2; }
+.systemic-add-field, .systemic-add-type, .systemic-add-version, .systemic-add-person { display: flex; gap: 0.35rem; margin: 0.5rem 0 1rem; }
 .systemic-ends { padding: 0.5rem; border-radius: 4px; background: #f1f3f5; }
 .systemic-ends span { color: #e8590c; font-weight: 700; padding: 0 0.3rem; }
-.systemic-type { margin-bottom: 0.75rem; padding: 0.6rem; border: 1px solid #dee2e6; border-radius: 6px; }
+.systemic-types { border: 1px solid #dee2e6; border-radius: 6px; overflow: hidden; }
+.systemic-types:empty { display: none; }
+.systemic-type { padding: 0 0.6rem; }
+.systemic-type + .systemic-type { border-top: 1px solid #dee2e6; }
+.systemic-type[open] { padding-bottom: 0.6rem; }
+.systemic-type summary { margin: 0 -0.6rem; padding: 0.35rem 0.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-type summary:hover { background: #e9ecef; }
+.systemic-type summary code { margin-left: 0.5rem; font-size: 0.75rem; }
+.systemic-type-label:empty::before { content: attr(data-empty); color: #6c757d; font-style: italic; }
+.systemic-swatch { display: inline-block; width: 1.1rem; height: 0.8rem; margin: 0 0.4rem 0 0.2rem; border: 1px solid; border-radius: 3px; vertical-align: -0.05rem; }
+.systemic-swatch-line { height: 0; border-width: 2px 0 0; border-radius: 0; vertical-align: 0.25rem; }
 .systemic-colors { display: flex; gap: 1rem; }
+.systemic-person { position: relative; display: flow-root; border: 1px solid #dee2e6; border-bottom: 0; }
+.systemic-person:first-of-type { border-radius: 6px 6px 0 0; }
+.systemic-person:nth-last-of-type(2) { border-bottom: 1px solid #dee2e6; border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; }
+.systemic-person summary { padding: 0.35rem 2rem 0.35rem 0.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-person summary:hover { background: #e9ecef; }
+.systemic-person-name:empty::before { content: attr(data-empty); color: #6c757d; font-style: italic; }
+.systemic-person-link { margin-left: 0.5rem; color: #6c757d; font-size: 0.75rem; }
+.systemic-person .systemic-row { margin: 0.3rem 0.6rem 0.6rem; }
+.systemic-remove-person { position: absolute; top: 0.45rem; right: 0.6rem; }
 .systemic-check { margin-bottom: 0.5rem; padding: 0.5rem; border-left: 3px solid #ffc107; background: #fff9e6; }
 .systemic-check.error { border-color: #dc3545; background: #fdecee; }
 .systemic-check code { margin-left: 0.5rem; }
-#yaml { margin-top: 0.75rem; white-space: pre; }
 .systemic-colors .systemic-row { min-width: 3rem; }
 .systemic-icon { color: #495057; }
 .systemic-icon:hover { background: #e9ecef; }
 
-.systemic-status { display: flex; justify-content: space-between; gap: 1rem; flex: 0 0 auto; padding: 0.25rem 1rem; border-top: 1px solid #dee2e6; background: #fff; color: #6c757d; font-size: 0.8rem; min-height: 1.75rem; }
-.systemic-status > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.systemic-status { display: flex; align-items: center; gap: 1rem; flex: 0 0 auto; padding: 0.25rem 1rem; border-top: 1px solid #dee2e6; background: #fff; color: #6c757d; font-size: 0.8rem; min-height: 1.75rem; }
+.systemic-status > [role="status"] { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#systemic-checks { padding: 0; border: 0; background: none; color: inherit; white-space: nowrap; }
+#systemic-checks:hover { color: #212529; }
+.systemic-status .dropdown-menu { width: 400px; max-width: calc(100vw - 2rem); max-height: 60vh; padding: 0.5rem 0.75rem; overflow-y: auto; font-size: 0.85rem; }
 .systemic-file { margin-right: 1rem; color: #212529; }
 .systemic-unsaved { color: #b35309; }
 #size { flex: none; }

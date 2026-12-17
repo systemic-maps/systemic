@@ -3,7 +3,7 @@
 # - `element`: the CSS selector of what to show, none for the middle of the page
 # - `item`: the id of an entity or a relationship to select. Without `element`,
 #   it is what the step shows on the map
-# - `tab`: the tab of the sidebar to open
+# - `tab`: the tab of the sidebar to open. `"selection"` is the panel of `item`
 #
 # `own_map` is whether the user has a map, or an empty one. It comes back when
 # the tour is ended, from its last step or later.
@@ -37,7 +37,7 @@ tour_steps <- function(own_map) {
     step(
       gettext("Its properties"),
       gettext("What is known about the entity: its label, type, level, description, and so on. You can edit all of it, and add any other field that you need."),
-      element = sidebar, item = entity, tab = "selection"
+      element = "#systemic-selected", item = entity, tab = "selection"
     ),
     step(
       gettext("A relationship"),
@@ -71,8 +71,8 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("Checks"),
-      gettext("Problems in the map. This example uses two levels, personal and neighbourhood, that it does not define."),
-      element = sidebar, tab = "checks"
+      gettext("How many problems the map has, such as a relationship to an entity that does not exist. Click to see them. There are none in this example."),
+      element = "#systemic-checks"
     ),
     step(
       gettext("Files"),
@@ -82,7 +82,7 @@ tour_steps <- function(own_map) {
     step(
       gettext("Is it saved?"),
       gettext("The file, and the changes that are not saved yet."),
-      element = ".systemic-status"
+      element = ".systemic-status [role=status]"
     ),
     step(
       gettext("Your turn"),
