@@ -19,7 +19,7 @@ standard. Each statement here comes from one of these:
 | **A** | Added by this package. Provisional, and not part of the standard |
 | **?** | Our guess |
 
-It describes the editor with #2, #5 and #6, which are ahead of `main`.
+It describes the editor with #2, #5, #6 and #7, which are ahead of `main`.
 
 ## Where the editor differs from the standard
 
@@ -28,7 +28,7 @@ not know, it keeps.
 
 | The standard | The editor |
 | --- | --- |
-| Colors are `pencolor` and `fontcolor` | Only knows `color` and `fgcolor`. **Maps that follow the draft are drawn without these colors** |
+| Colors are `pencolor` and `fontcolor` | Reads them, and adds new ones as `color` and `fgcolor` |
 | Entities and relationships can have their own aesthetics | Not drawn |
 | Levels and clusters have aesthetics | Not drawn |
 | The label of a type is shown for relationships that have none | Nothing is shown |
@@ -179,12 +179,15 @@ The sources do not agree with each other, or with Dot:
 
 | | Draft specification | Example | SYSTEMplate | Editor | Dot |
 | --- | --- | --- | --- | --- | --- |
-| Text | `fontcolor`, `fgcolor` | `fgcolor` | `fontcolor` | `fgcolor` | `fontcolor` |
-| Border or line | `pencolor` | `color` | `pencolor` | `color` | `color` |
+| Text | `fontcolor`, `fgcolor` | `fgcolor` | `fontcolor` | both | `fontcolor` |
+| Border or line | `pencolor` | `color` | `pencolor` | both | `color` |
 | Fill | `fillcolor` | `fillcolor` | `fillcolor` | `fillcolor` | `fillcolor` |
 | Line style | | | `linetype` | `style` | `style` |
 
 In Dot, `pencolor` is only for the border of clusters.
+
+When a color is changed, the editor keeps the name that the map uses. If a map has both
+names for the same thing, `fgcolor` and `color` are used.
 
 The editor also knows `shape`, `fontsize`, `fontname`, `penwidth`, `arrowhead` and
 `arrowtail`. The values of the SYSTEMplate are understood, for shapes and arrows. The
@@ -230,8 +233,8 @@ For the authors of the standard:
    that a `.systemic` file says why too. It would then be shared with the map, which
    people must know when they write it.
 2. **One vocabulary for aesthetics.** Suggestion: the names of Dot, `fontcolor`,
-   `color` and `style`, as the draft says that it uses Dot. Until that is settled, the
-   editor can read all of them.
+   `color` and `style`, as the draft says that it uses Dot. The editor reads both names
+   of the colors, but not `linetype`.
 3. **Status and iterations.** Is a status relative to the previous iteration? When
    does `new` end? Does `removed` mean that the item stays in the file, as the editor
    does?
