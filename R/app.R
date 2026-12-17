@@ -108,6 +108,10 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
         icon_button("systemic-zoom-out", "magnifying-glass-minus", labels$zoom_out),
         icon_button("systemic-fit", "expand", labels$fit)
       ),
+      shiny::tags$button(
+        id = "systemic-view-as", type = "button", class = "btn btn-sm btn-outline-secondary",
+        shiny::icon("code"), label("view_yaml")
+      ),
       shiny::div(class = "systemic-title", shiny::uiOutput("title", inline = TRUE)),
       do.call(menu, c(
         list(label("language")),
@@ -140,14 +144,18 @@ app_ui <- function(language = "en", templates = find_systemplates()) {
           bslib::nav_panel(
             shiny::uiOutput("checks_title", inline = TRUE),
             value = "checks", shiny::uiOutput("checks")
-          ),
-          bslib::nav_panel("YAML", value = "yaml", shiny::verbatimTextOutput("yaml"))
+          )
         )
       ),
       shiny::div(
         class = "systemic-canvas",
         shiny::div(id = "systemic-map"),
-        shiny::div(id = "systemic-tools")
+        shiny::div(id = "systemic-tools"),
+        # Over the map, which keeps its size and place.
+        shiny::div(
+          id = "systemic-yaml", hidden = NA,
+          bslib::input_code_editor("yaml", language = "yaml", read_only = TRUE, height = "100%")
+        )
       )
     ),
     shiny::div(
@@ -617,7 +625,16 @@ app_server <- function(open, templates = find_systemplates()) {
     output$status <- shiny::renderUI(localized(
       status_text(shiny::req(saved()), unsaved(), unsaved_changes())
     ))
-    output$yaml <- shiny::renderText(format_systemic(shiny::req(map())))
+    shiny::observe({
+      shiny::req(input$yaml_view, map())
+      text <- format_systemic(map())
+      item <- selected()
+      session$sendCustomMessage("systemic:yaml", list(
+        text = text,
+        id = if (is.null(item)) "" else item$id,
+        lines = if (!is.null(item)) as.list(item_lines(text, item$section, item$id))
+      ))
+    })
     output$checks_title <- shiny::renderUI(localized({
       n <- nrow(problems())
       error <- any(problems()$severity == "error")

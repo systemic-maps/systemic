@@ -325,6 +325,12 @@ msgstr "Inzoomen"
 msgid "Zoom out"
 msgstr "Uitzoomen"
 
+msgid "View as YAML"
+msgstr "Als YAML bekijken"
+
+msgid "View as map"
+msgstr "Als kaart bekijken"
+
 msgid "Selection"
 msgstr "Selectie"
 

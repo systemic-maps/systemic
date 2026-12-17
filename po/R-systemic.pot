@@ -326,6 +326,12 @@ msgstr ""
 msgid "Zoom out"
 msgstr ""
 
+msgid "View as YAML"
+msgstr ""
+
+msgid "View as map"
+msgstr ""
+
 msgid "Selection"
 msgstr ""
 

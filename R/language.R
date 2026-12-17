@@ -58,6 +58,8 @@ static_labels <- function(language) {
     add_entity = gettext("+ Entity"),
     zoom_in = gettext("Zoom in"),
     zoom_out = gettext("Zoom out"),
+    view_yaml = gettext("View as YAML"),
+    view_map = gettext("View as map"),
     selection = gettext("Selection"),
     types = gettext("Types"),
     project = gettext("Project"),

@@ -347,7 +347,7 @@ $(function () {
     const typing = event.target.closest('input, textarea, select, .modal');
     const selected = cy.elements(':selected').first();
     const touring = document.body.classList.contains('driver-active');
-    if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && !touring && selected.nonempty()) {
+    if ((event.key === 'Delete' || event.key === 'Backspace') && !typing && !touring && !yamlView && selected.nonempty()) {
       event.preventDefault();
       send('map_remove', selected.id());
     }
@@ -383,6 +383,53 @@ $(function () {
     const input = document.getElementById('open_file');
     input.value = ''; // the same file can be opened again
     input.click();
+  });
+
+  // YAML --------------------------------------------------------------------
+
+  // It covers the map. The tools of the map do nothing in the meantime.
+  const yamlBox = document.getElementById('systemic-yaml');
+  const yamlEditor = document.getElementById('yaml');
+  const viewButton = document.getElementById('systemic-view-as');
+  let yamlView = false;
+  let yamlShown = null; // the item that the text was scrolled to
+
+  function viewAsYaml(value) {
+    yamlView = value;
+    yamlShown = null;
+    yamlBox.hidden = !value;
+    [container, tools, 'systemic-arrange', 'add_entity', 'systemic-view'].forEach(function (element) {
+      (element.nodeType ? element : document.getElementById(element)).inert = value;
+    });
+    const label = viewButton.querySelector('[data-label]');
+    label.dataset.label = value ? 'view_map' : 'view_yaml';
+    label.textContent = labels[label.dataset.label] || label.textContent;
+    send('yaml_view', value);
+  }
+
+  viewButton.addEventListener('click', function () {
+    viewAsYaml(!yamlView);
+  });
+
+  Shiny.addCustomMessageHandler('systemic:yaml', async function (message) {
+    await customElements.whenDefined('bslib-code-editor');
+    await yamlEditor.initPromise;
+    const scroller = yamlEditor.querySelector('.prism-code-editor');
+    const top = scroller.scrollTop;
+    yamlEditor.value = message.text;
+    scroller.scrollTop = top;
+    const lines = scroller.querySelectorAll('.pce-line');
+    lines.forEach(function (line, i) {
+      line.classList.toggle('systemic-selected-line',
+        Boolean(message.lines) && i + 1 >= message.lines[0] && i + 1 <= message.lines[1]);
+    });
+    // Not at each edit, only for another item.
+    if (message.lines && message.id !== yamlShown) {
+      const line = lines[message.lines[0] - 1];
+      scroller.scrollTop += line.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top - scroller.clientHeight / 4;
+    }
+    yamlShown = message.id;
   });
 
   // Unsaved changes -------------------------------------------------------
@@ -456,6 +503,9 @@ $(function () {
   });
 
   Shiny.addCustomMessageHandler('systemic:tour', function (steps) {
+    if (yamlView) {
+      viewAsYaml(false);
+    }
     tabBefore = activeTab();
 
     const guide = window.driver.js.driver({

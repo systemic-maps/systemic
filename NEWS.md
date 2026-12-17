@@ -28,6 +28,8 @@
   when the `aesthetics_graph` of the map has `splines: curved`.
 * The editor asks before unsaved changes are lost.
 * A status bar shows the file, what is not saved, and the size of the map.
+* "View as YAML" shows the file in the place of the map, with its syntax highlighted,
+  at what is selected.
 * The Project tab has the title, link, version and identifier of the project, which
   are also at the top of the editor.
 * The Tour button starts a tour of the editor, with the loneliness example.
