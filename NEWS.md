@@ -48,4 +48,5 @@
   at what is selected.
 * The Project tab has the title, link, version and identifier of the project, which
   are also at the top of the editor.
-* The Tour button starts a tour of the editor, with the loneliness example.
+* The Tour button starts a tour of the editor, with the loneliness example. It opens
+  the types where they are edited, and shows the Template menu.

@@ -4,12 +4,14 @@
 # - `item`: the id of an entity or a relationship to select. Without `element`,
 #   it is what the step shows on the map
 # - `tab`: the tab of the sidebar to open. `"selection"` is the panel of `item`
+# - `open`: the parts of the Project tab to open, by the `data-fold` of a fold
+#   or the `data-type` of a type. They are closed again when the tour ends
 #
 # `own_map` is whether the user has a map, or an empty one. It comes back when
 # the tour is ended, from its last step or later.
 tour_steps <- function(own_map) {
-  step <- function(title, text, element = NULL, item = NULL, tab = NULL) {
-    list(title = title, text = text, element = element, item = item, tab = tab)
+  step <- function(title, text, element = NULL, item = NULL, tab = NULL, open = NULL) {
+    list(title = title, text = text, element = element, item = item, tab = tab, open = open)
   }
   sidebar <- ".systemic-sidebar"
   entity <- "loneliness_86796mcc"
@@ -46,8 +48,14 @@ tour_steps <- function(own_map) {
     ),
     step(
       gettext("Types"),
-      gettext("Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."),
-      element = sidebar, tab = "project"
+      gettext("Types give entities their colors. Here, psychological constructs are green, and environmental conditions are purple. Open a type to edit it, or add one with a new identifier. Relationship types, below, also have a line style and an arrow."),
+      element = "[data-fold='entityTypes']", tab = "project",
+      open = c("entityTypes", "entityTypes psych_construct")
+    ),
+    step(
+      gettext("Template"),
+      gettext("A template gives the map the look that the map and its types do not set: its background, the shape of entities, and the colors of those without a type."),
+      element = "#systemic-template"
     ),
     step(
       gettext("Add entities"),

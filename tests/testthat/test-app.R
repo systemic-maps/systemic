@@ -184,3 +184,13 @@ test_that("the tour points at items of the example", {
   items <- unlist(lapply(tour_steps(TRUE), `[[`, "item"))
   expect_in(items, c(item_ids(x, "entities"), item_ids(x, "relationships")))
 })
+
+test_that("the tour opens types of the example", {
+  x <- read_systemic(example_systemic())
+  parts <- unlist(lapply(tour_steps(TRUE), `[[`, "open"))
+  types <- c(
+    paste("entityTypes", item_ids(x, "entityTypes")),
+    paste("relationshipTypes", item_ids(x, "relationshipTypes"))
+  )
+  expect_in(parts, c("entityTypes", "relationshipTypes", types))
+})
