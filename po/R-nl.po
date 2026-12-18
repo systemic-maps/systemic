@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:59\n"
+"POT-Creation-Date: 2026-12-18 09:53\n"
 "PO-Revision-Date: 2026-12-14 09:58\n"
 "Language-Team: Dutch\n"
 "Language: nl\n"
@@ -529,8 +529,11 @@ msgstr "Deze pijl geeft aan dat een klein sociaal netwerk bijdraagt aan eenzaamh
 msgid "Types"
 msgstr "Typen"
 
-msgid "Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."
-msgstr "Typen bepalen de kleuren, lijnen en pijlen van entiteiten en relaties. Hier zijn psychologische constructen groen en omgevingscondities paars."
+msgid "Types give entities their colors. Here, psychological constructs are green, and environmental conditions are purple. Open a type to edit it, or add one with a new identifier. Relationship types, below, also have a line style and an arrow."
+msgstr "Typen geven entiteiten hun kleuren. Hier zijn psychologische constructen groen en omgevingscondities paars. Open een type om het te bewerken, of voeg er een toe met een nieuwe identifier. Relatietypen, hieronder, hebben ook een lijnstijl en een pijl."
+
+msgid "A template gives the map the look that the map and its types do not set: its background, the shape of entities, and the colors of those without a type."
+msgstr "Een sjabloon geeft de kaart het uiterlijk dat de kaart en haar typen niet zelf bepalen: de achtergrond, de vorm van entiteiten, en de kleuren van entiteiten zonder type."
 
 msgid "Add entities"
 msgstr "Entiteiten toevoegen"

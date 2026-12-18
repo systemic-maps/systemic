@@ -748,12 +748,20 @@ $(function () {
     send(touring ? 'tour_end' : 'tour_start', true);
   });
 
+  let partsBefore = null; // what was open in the Project tab
+
   Shiny.addCustomMessageHandler('systemic:touring', function (value) {
     if (touring && !value && tabBefore) {
       showTab(tabBefore);
       if (!tabsWereOpen) {
         tabsToggle.click();
       }
+    }
+    if (touring && !value && partsBefore) {
+      openParts.clear();
+      partsBefore.forEach(function (name) { openParts.add(name); });
+      partsBefore = null;
+      showOpenParts();
     }
     touring = value;
     labelTourButton();
@@ -765,6 +773,7 @@ $(function () {
     }
     tabBefore = activeTab();
     tabsWereOpen = tabsAreOpen();
+    partsBefore = partsBefore || new Set(openParts);
 
     const guide = window.driver.js.driver({
       steps: steps.map(function (step, i) {
@@ -804,6 +813,8 @@ $(function () {
               deselect();
               showTab(step.tab);
             }
+            [].concat(step.open || []).forEach(function (name) { openParts.add(name); });
+            showOpenParts();
           }
         };
       }),
@@ -928,10 +939,14 @@ $(function () {
     }
   }, true); // neither does scroll
 
-  new MutationObserver(function () {
+  function showOpenParts() {
     document.querySelectorAll('#project .systemic-fold, #project .systemic-type').forEach(function (part) {
       part.open = openParts.has(partName(part));
     });
+  }
+
+  new MutationObserver(function () {
+    showOpenParts();
     document.querySelectorAll('.systemic-types').forEach(function (types) {
       types.scrollTop = scrolled[partName(types.closest('.systemic-fold'))] || 0;
       types.querySelectorAll('.systemic-type').forEach(function (type) {

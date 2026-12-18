@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: systemic 0.0.0.9000\n"
-"POT-Creation-Date: 2026-12-17 17:59\n"
+"POT-Creation-Date: 2026-12-18 09:53\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -530,7 +530,10 @@ msgstr ""
 msgid "Types"
 msgstr ""
 
-msgid "Types give entities and relationships their colors, lines and arrows. Here, psychological constructs are green, and environmental conditions are purple."
+msgid "Types give entities their colors. Here, psychological constructs are green, and environmental conditions are purple. Open a type to edit it, or add one with a new identifier. Relationship types, below, also have a line style and an arrow."
+msgstr ""
+
+msgid "A template gives the map the look that the map and its types do not set: its background, the shape of entities, and the colors of those without a type."
 msgstr ""
 
 msgid "Add entities"
